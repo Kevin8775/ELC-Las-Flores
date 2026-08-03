@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
-import { BarChart3, BookOpenText, ChevronLeft, ChevronRight, CreditCard, GraduationCap, LayoutDashboard, Megaphone, MessageSquareText, Settings2, Sliders, ThumbsUp, Users2 } from "lucide-react";
+import { BarChart3, BookOpenText, ChevronLeft, ChevronRight, CreditCard, GraduationCap, LayoutDashboard, Megaphone, MessageSquareText, Sliders, ThumbsUp, Users2 } from "lucide-react";
 
 const links = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -16,7 +16,6 @@ const links = [
   { href: "/noticias", label: "Noticias", icon: Megaphone },
   { href: "/slides", label: "Carrusel", icon: Sliders },
   { href: "/reportes", label: "Reportes", icon: BarChart3 },
-  { href: "/configuracion", label: "Configuracion", icon: Settings2 },
 ];
 
 export function DashboardSidebar({ open, onClose }: { open: boolean; onClose: () => void }) {

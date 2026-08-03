@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, LogOut, Menu, User2 } from "lucide-react";
+import Link from "next/link";
+import { ChevronDown, LogOut, Menu, Settings2, User2 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 
 export function DashboardHeader({ onToggleSidebar }: { onToggleSidebar: () => void }) {
@@ -69,10 +70,21 @@ export function DashboardHeader({ onToggleSidebar }: { onToggleSidebar: () => vo
               </div>
             </div>
 
+            <div className="mt-4 border-t border-white/10 pt-4">
+              <Link
+                href="/configuracion"
+                onClick={() => setOpen(false)}
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+              >
+                <Settings2 className="h-4 w-4 text-[#F4C430]" />
+                Configuración
+              </Link>
+            </div>
+
             <button
               type="button"
               onClick={logout}
-              className="mt-4 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+              className="mt-2 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
             >
               <LogOut className="h-4 w-4 text-[#F4C430]" />
               Cerrar sesión
