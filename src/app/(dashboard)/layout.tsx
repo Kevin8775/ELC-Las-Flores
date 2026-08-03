@@ -13,7 +13,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     <AuthGuard>
       <Toaster position="top-right" richColors />
       <div className="min-h-screen bg-[linear-gradient(180deg,#eef4fb_0%,#f8fbff_100%)]">
-        <div className="flex min-h-screen">
+        <div className="flex">
           <DashboardSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
           <div className="min-w-0 flex-1">
             <div className="bg-transparent px-4 pt-4 md:px-8 md:pt-8">
