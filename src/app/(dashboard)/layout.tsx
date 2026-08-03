@@ -15,7 +15,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <div className="min-h-screen bg-[linear-gradient(180deg,#eef4fb_0%,#f8fbff_100%)]">
         <div className="flex">
           <DashboardSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 lg:ml-72">
             <div className="bg-transparent px-4 pt-4 md:px-8 md:pt-8">
               <div className="mx-auto max-w-7xl">
                 <DashboardHeader onToggleSidebar={() => setSidebarOpen((v) => !v)} />
