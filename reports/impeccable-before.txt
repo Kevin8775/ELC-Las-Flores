@@ -1,0 +1,61 @@
+# BASELINE (codigo original, commit 41441ce) — regenerado el 2026-12-21
+# Resultado: 21 anti-patterns + 2 advisories
+
+
+http://localhost:3000
+  [low-contrast] 2.0:1 (need 4.5:1) — text #ffffff on #25d366 (and 1 more)
+    → Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.
+  [hero-eyebrow-chip] eyebrow chip (tracked-caps) "The English Language Center" above h1 "Tu futuro no tiene fronteras. Aprende inglés en ELC Las Flor"
+    → A tiny uppercase letter-spaced label sitting immediately above an oversized hero headline — or the same shape rendered as a pill chip — is now the default AI SaaS hero. Drop the eyebrow, integrate the kicker into the headline, or run it as a navigation breadcrumb instead.
+  [oversized-h1] 72px h1, 63 chars, 30vh "Tu futuro no tiene fronteras. Aprende inglés en ELC Las Flor"
+    → A full-sentence headline set at display size ends up dominating the viewport, leaving no room for anything else above the fold. A punchy one- or two-word headline at that size is fine — the problem is a long headline blown up too large. Set long headlines smaller, or tighten the copy.
+  [icon-tile-stack] 56x56px icon tile above h3 "Acompañamiento humano"
+    → A small rounded-square icon container above a heading is the universal AI feature-card template — every generator outputs this exact shape. Try a side-by-side icon and heading, or let the icon sit in flow without its own container.
+  [icon-tile-stack] 56x56px icon tile above h3 "Inglés para el mundo"
+    → A small rounded-square icon container above a heading is the universal AI feature-card template — every generator outputs this exact shape. Try a side-by-side icon and heading, or let the icon sit in flow without its own container.
+  [icon-tile-stack] 56x56px icon tile above h3 "Examen de ubicación"
+    → A small rounded-square icon container above a heading is the universal AI feature-card template — every generator outputs this exact shape. Try a side-by-side icon and heading, or let the icon sit in flow without its own container.
+  [low-contrast] 2.6:1 (need 4.5:1) — text #90a1b9 on #ffffff (and 6 more)
+    → Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.
+  [low-contrast] placeholder "Tu nombre" 3.4:1 (need 4.5:1) — text #878b95 on #ffffff
+    → Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.
+  [low-contrast] placeholder "Escribe tu experiencia..." 3.4:1 (need 4.5:1) — text #878b95 on #ffffff
+    → Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.
+  [low-contrast] placeholder "Tu rol (ej: Madre de familia, Estudiante) — opcional" 3.4:1 (need 4.5:1) — text #878b95 on #ffffff
+    → Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.
+  [low-contrast] placeholder "Tu correo electrónico" 3.4:1 (need 4.5:1) — text #878b95 on #ffffff
+    → Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.
+  [low-contrast] placeholder "Escribe tu comentario..." 3.4:1 (need 4.5:1) — text #878b95 on #ffffff
+    → Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.
+  [kicker-above-heading] kicker "Redes sociales" above h2 "Conéctate con nosotros"
+    → A tiny tracked uppercase or small-caps label sitting as its own block directly above a heading is banned outright, repeated or not. Generated kickers never earn their place: the heading carries its own weight. Delete the label and let the heading speak; if the words matter, work them into the heading or the body.
+  [kicker-above-heading] kicker "Contacto" above h2 "Tu futuro te espera. ¿Estás listo?"
+    → A tiny tracked uppercase or small-caps label sitting as its own block directly above a heading is banned outright, repeated or not. Generated kickers never earn their place: the heading carries its own weight. Delete the label and let the heading speak; if the words matter, work them into the heading or the body.
+  [overused-font] Primary font: lato (90% of text)
+    → Inter, Roboto, Fraunces, Geist, Plus Jakarta Sans, and Space Grotesk are used on so many sites they no longer feel distinctive. Each new wave of AI-generated UIs converges on the same handful of faces. Choose a face that gives your interface personality.
+  [kicker-above-heading] kicker "Sobre nosotros" above h2 "El inglés que abre puertas, el acompañamiento que necesitas."
+    → A tiny tracked uppercase or small-caps label sitting as its own block directly above a heading is banned outright, repeated or not. Generated kickers never earn their place: the heading carries its own weight. Delete the label and let the heading speak; if the words matter, work them into the heading or the body.
+  [kicker-above-heading] kicker "¿Por qué ELC?" above h2 "Lo que nos hace diferentes"
+    → A tiny tracked uppercase or small-caps label sitting as its own block directly above a heading is banned outright, repeated or not. Generated kickers never earn their place: the heading carries its own weight. Delete the label and let the heading speak; if the words matter, work them into the heading or the body.
+  [kicker-above-heading] kicker "Testimonios" above h2 "Lo que dicen de nosotros"
+    → A tiny tracked uppercase or small-caps label sitting as its own block directly above a heading is banned outright, repeated or not. Generated kickers never earn their place: the heading carries its own weight. Delete the label and let the heading speak; if the words matter, work them into the heading or the body.
+  [kicker-above-heading] kicker "Noticias y anuncios" above h2 "Noticias y novedades"
+    → A tiny tracked uppercase or small-caps label sitting as its own block directly above a heading is banned outright, repeated or not. Generated kickers never earn their place: the heading carries its own weight. Delete the label and let the heading speak; if the words matter, work them into the heading or the body.
+  [kicker-above-heading] kicker "Preguntas frecuentes" above h2 "Resolvemos tus dudas"
+    → A tiny tracked uppercase or small-caps label sitting as its own block directly above a heading is banned outright, repeated or not. Generated kickers never earn their place: the heading carries its own weight. Delete the label and let the heading speak; if the words matter, work them into the heading or the body.
+  [low-contrast] pixel contrast 3.9:1 median 3.9:1 (need 4.5:1) on gradient background "The English Language Center"
+    → Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.
+
+21 anti-patterns found.
+
+── Advisory (not counted as failures) ──
+
+http://localhost:3000
+  [low-contrast] 4.2:1 (need 4.5:1) — text #8f9daf on #1e3a5f (and 1 more)
+    → Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.
+  [low-contrast] 4.4:1 (need 4.5:1) — text #acb7c4 on #304a6c (and 2 more)
+    → Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.
+
+2 advisory notes. Suppress with --no-advisory.
+
+Capture note: hover-layout-shift hovered and focused the first 21 of 76 controls on http://localhost:3000 (the check's 1500ms budget ran out); the rest were not checked.
