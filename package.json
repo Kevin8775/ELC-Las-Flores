@@ -9,6 +9,7 @@
     "deploy:gh-pages": "npm run build:gh-pages && gh-pages -d out",
     "start": "next start",
     "lint": "eslint",
+    "typecheck": "tsc --noEmit",
     "db:seed-admin": "node prisma/seed.mjs"
   },
   "prisma": {

@@ -66,6 +66,20 @@ npm run dev
 
 ## Pendiente para produccion
 
-- Flujo real de recuperacion de contrasena
 - Carga de imagenes a Cloudinary/Supabase (la subida por blob ya esta implementada)
 - Exportacion Excel/PDF completa para todos los reportes
+
+## Variables de entorno
+
+Frontend (`.env`):
+- `DATABASE_URL`
+- `JWT_SECRET`
+- `FRONTEND_URL`
+- `RESEND_API_KEY`
+- `EMAIL_FROM`
+- `BLOB_READ_WRITE_TOKEN`
+- `NEXTAUTH_URL`, `NEXTAUTH_SECRET`
+- `NEXT_PUBLIC_API_URL` (URL base del backend; por defecto `http://localhost:4000/api`)
+
+Backend (`backend/.env`):
+- `DATABASE_URL`, `JWT_SECRET`, `PORT`
