@@ -94,6 +94,27 @@ html {
   animation: gradient 6s linear infinite;
 }
 
+.elc-hero-enter {
+  animation: hero-enter 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .elc-hero-enter {
+    animation: none;
+  }
+}
+
 .elc-section-alt {
   background: linear-gradient(180deg, #f0f6ff 0%, #f8fbff 100%);
 }
