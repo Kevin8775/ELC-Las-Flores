@@ -99,8 +99,15 @@ html {
   border-color: rgb(30 58 95 / 0.15);
 }
 
-.elc-hero-enter {
-  animation: hero-enter 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+/* Entrada escalonada del hero: un paso por elemento, una sola vez (sin repeat en scroll). */
+.elc-hero-step {
+  animation: hero-step 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Press feedback en los CTAs del landing: escala suave mientras se mantiene pulsado.
+   La transición la aporta la clase `transition` de Tailwind (incluye `scale`). */
+.landing-type :is(a, button):is(.rounded-full, .rounded-xl):active {
+  scale: 0.97;
 }
 
 /* Botón magnético: el CTA sigue al cursor unos píxeles y vuelve al lugar. */
@@ -109,10 +116,15 @@ html {
   will-change: transform;
 }
 
-@keyframes hero-enter {
+/* Ken-burns lento en la slide activa del carrusel (se reinicia en cada cambio). */
+.elc-kb {
+  animation: kenburns 7s ease-out both;
+}
+
+@keyframes hero-step {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -120,8 +132,18 @@ html {
   }
 }
 
+@keyframes kenburns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .elc-hero-enter {
+  .elc-hero-step,
+  .elc-kb {
     animation: none;
   }
 

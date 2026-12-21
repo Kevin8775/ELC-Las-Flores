@@ -129,7 +129,7 @@ export function LandingCarousel() {
             src={slide.src}
             alt={slide.alt || ""}
             fill
-            className="object-contain"
+            className={`object-contain ${i === activeIndex ? "elc-kb" : ""}`}
             priority={i <= 1}
             sizes="100vw"
           />
