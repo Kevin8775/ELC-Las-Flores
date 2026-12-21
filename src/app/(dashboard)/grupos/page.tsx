@@ -1,38 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { api } from "@/lib/api";
+import { useState } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { AssignTeacherModal } from "@/components/grupo/AssignTeacherModal";
 import { TeacherWarningModal } from "@/components/grupo/TeacherWarningModal";
 import { UserCheck, AlertCircle } from "lucide-react";
-
-interface Docente {
-  id: string;
-  nombre: string;
-  email: string;
-}
-
-interface GrupoEstudiante {
-  id: string;
-  nombre: string;
-  numeroMatricula: string;
-}
-
-interface Grupo {
-  id: string;
-  nivel: string;
-  turno: string;
-  docente: Docente | null;
-  estudiantes: GrupoEstudiante[];
-  estudianteCount: number;
-}
-
-interface ExistingGroup {
-  id: string;
-  nivel: string;
-  turno: string;
-}
+import { useGrupos, type Grupo, type ExistingGroup } from "@/hooks/useGrupos";
 
 const turnoLabel: Record<string, string> = {
   MATUTINO: "Mañana",
@@ -41,8 +14,7 @@ const turnoLabel: Record<string, string> = {
 };
 
 export default function GruposPage() {
-  const [grupos, setGrupos] = useState<Grupo[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { grupos, loading, loadGrupos, reassignTeacher } = useGrupos();
   const { user } = useAuth();
   
   // Modal states
@@ -58,27 +30,6 @@ export default function GruposPage() {
   const [reassigningId, setReassigningId] = useState<string | null>(null);
 
   const isAdmin = user?.role === "ADMIN" || user?.role === "SUPER_ADMIN";
-
-  const loadGrupos = async () => {
-    try {
-      setLoading(true);
-      const data = await api<{ grupos: Grupo[] }>("/grupos");
-      setGrupos(data.grupos);
-    } catch (err) {
-      console.error("Error loading grupos:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Load grupos on mount
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      void loadGrupos();
-    }, 0);
-
-    return () => clearTimeout(timer);
-  }, []);
 
   const handleAssignClick = (grupo: Grupo) => {
     setSelectedGrupo(grupo);
@@ -111,10 +62,7 @@ export default function GruposPage() {
 
     setReassigningId(warningData.docenteId);
     try {
-      await api(`/grupos/${warningData.newGrupo.id}/reassign-teacher`, {
-        method: "POST",
-        body: JSON.stringify({ docenteId: warningData.docenteId }),
-      });
+      await reassignTeacher(warningData.newGrupo.id, warningData.docenteId);
 
       await loadGrupos();
       setWarningModalOpen(false);
