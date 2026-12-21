@@ -103,6 +103,12 @@ html {
   animation: hero-enter 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Botón magnético: el CTA sigue al cursor unos píxeles y vuelve al lugar. */
+.elc-magnetic {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
 @keyframes hero-enter {
   from {
     opacity: 0;
@@ -117,6 +123,19 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .elc-hero-enter {
     animation: none;
+  }
+
+  .elc-magnetic {
+    transition: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

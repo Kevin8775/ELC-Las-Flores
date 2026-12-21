@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { MessageCircle } from "lucide-react";
+import { MagneticLink } from "./MagneticLink";
 
 const WHATSAPP_NUMBER = "50578421018";
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("¡Hola! Quiero inscribirme en ELC Las Flores.")}`;
@@ -43,15 +44,15 @@ export function HeroSection() {
         </p>
 
         <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
-          <a
+          <MagneticLink
             href={WHATSAPP_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2.5 rounded-full bg-primary px-7 py-4 text-sm font-bold text-white shadow-xl shadow-primary/25 transition hover:-translate-y-0.5 hover:bg-primary-light"
+            className="inline-flex items-center gap-2.5 rounded-full bg-primary px-7 py-4 text-sm font-bold text-white shadow-xl shadow-primary/25 transition hover:bg-primary-light"
           >
             <MessageCircle className="h-4 w-4" />
             Inscribirme por WhatsApp
-          </a>
+          </MagneticLink>
           <a
             href="#sobre"
             className="inline-flex items-center rounded-full border border-slate-200 bg-white px-7 py-4 text-sm font-semibold text-primary transition hover:border-primary/40 hover:bg-slate-50"

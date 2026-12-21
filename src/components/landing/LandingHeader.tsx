@@ -73,8 +73,10 @@ export function LandingHeader() {
       </nav>
 
       <div
-        className={`overflow-hidden border-t border-slate-200 bg-white lg:hidden transition-all duration-300 ease-out ${
-          open ? "max-h-[400px] opacity-100" : "max-h-0 opacity-0 border-t-0"
+        className={`origin-top-right overflow-hidden border-t border-slate-200 bg-white transition-all duration-300 ease-out lg:hidden ${
+          open
+            ? "max-h-[400px] translate-y-0 scale-100 opacity-100"
+            : "max-h-0 -translate-y-2 scale-95 border-t-0 opacity-0"
         }`}
       >
         <div className="flex flex-col gap-4 px-4 py-6">

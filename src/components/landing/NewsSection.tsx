@@ -79,7 +79,10 @@ export function NewsSection() {
           <p className="max-w-xl text-slate-500">Comunicados, eventos y logros que publica el centro.</p>
         </div>
 
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
+        <div
+          key={loading ? "skeleton" : "content"}
+          className="mt-10 grid animate-fade-in gap-5 md:grid-cols-3"
+        >
           {loading
             ? Array.from({ length: 3 }).map((_, i) => (
                 <div key={i} className="animate-pulse rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">

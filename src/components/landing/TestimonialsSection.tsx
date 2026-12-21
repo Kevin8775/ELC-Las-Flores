@@ -61,7 +61,10 @@ export function TestimonialsSection() {
           <h2 className="font-serif text-3xl font-black text-primary md:text-4xl">Lo que dicen de nosotros</h2>
         </div>
 
-        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div
+          key={loading ? "skeleton" : "content"}
+          className="mt-12 grid animate-fade-in gap-6 md:grid-cols-2 lg:grid-cols-3"
+        >
           {loading
             ? Array.from({ length: 3 }).map((_, i) => (
                 <div key={i} className="animate-pulse rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -77,7 +80,7 @@ export function TestimonialsSection() {
                 </div>
               ))
             : items.length === 0
-            ? <p className="col-span-full py-8 text-center text-sm text-slate-500">Aún no hay testimonios publicados.</p>
+            ? <p className="col-span-full py-8 text-center text-sm text-slate-500">Todavía no hay testimonios publicados. Puedes dejar el primero.</p>
             : items.map((item) => (
                 <article
                   key={item.id}
