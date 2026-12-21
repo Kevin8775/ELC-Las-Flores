@@ -66,7 +66,6 @@ npm run dev
 
 ## Pendiente para produccion
 
-- Conectar formularios CRUD a API routes/actions
 - Flujo real de recuperacion de contrasena
-- Carga de imagenes a Cloudinary/Supabase
+- Carga de imagenes a Cloudinary/Supabase (la subida por blob ya esta implementada)
 - Exportacion Excel/PDF completa para todos los reportes
