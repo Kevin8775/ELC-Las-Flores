@@ -56,3 +56,32 @@ export async function apiUpload<T>(path: string, formData: FormData): Promise<T>
 
   return res.json();
 }
+
+export async function apiGet<T>(path: string): Promise<T> {
+  return api<T>(path);
+}
+
+export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
+  return api<T>(path, {
+    method: "POST",
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}
+
+export async function apiPut<T>(path: string, body?: unknown): Promise<T> {
+  return api<T>(path, {
+    method: "PUT",
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}
+
+export async function apiPatch<T>(path: string, body?: unknown): Promise<T> {
+  return api<T>(path, {
+    method: "PATCH",
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}
+
+export async function apiDelete(path: string): Promise<void> {
+  await api(path, { method: "DELETE" });
+}

@@ -2,7 +2,7 @@
 
 import { FormEvent, Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { api } from "@/lib/api";
+import { apiPost } from "@/lib/api";
 import { toast } from "sonner";
 
 function RestablecerContent() {
@@ -30,10 +30,7 @@ function RestablecerContent() {
     }
     setLoading(true);
     try {
-      await api("/auth/reset-password", {
-        method: "POST",
-        body: JSON.stringify({ token, newPassword }),
-      });
+      await apiPost("/auth/reset-password", { token, newPassword });
       toast.success("Contrasena actualizada. Inicia sesion con tu nueva contrasena.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error al restablecer la contrasena");

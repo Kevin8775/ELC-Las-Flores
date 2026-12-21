@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { api } from "@/lib/api";
+import { apiGet, apiDelete, apiPatch } from "@/lib/api";
 import { Check, Loader2, Mail, MailOpen, Trash2 } from "lucide-react";
 
 type Comentario = {
@@ -17,22 +17,24 @@ export default function ComentariosAdminPage() {
   const [loading, setLoading] = useState(true);
 
   const load = () => {
-    setLoading(true);
-    api<{ comentarios: Comentario[] }>("/comentarios")
+    apiGet<{ comentarios: Comentario[] }>("/comentarios")
       .then((data) => setItems(data.comentarios))
+      .catch(() => setItems([]))
       .finally(() => setLoading(false));
   };
 
   useEffect(() => { load(); }, []);
 
   const marcarLeido = async (id: string) => {
-    await api(`/comentarios/${id}/leido`, { method: "PATCH" });
+    setLoading(true);
+    await apiPatch(`/comentarios/${id}/leido`);
     load();
   };
 
   const eliminar = async (id: string) => {
     if (!confirm("¿Eliminar este comentario?")) return;
-    await api(`/comentarios/${id}`, { method: "DELETE" });
+    setLoading(true);
+    await apiDelete(`/comentarios/${id}`);
     load();
   };
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { api } from "@/lib/api";
+import { apiGet, apiPut } from "@/lib/api";
 import { toast } from "sonner";
 
 interface Configuracion {
@@ -24,7 +24,7 @@ export default function ConfiguracionPage() {
   const [tarifaSemanal, setTarifaSemanal] = useState("");
 
   useEffect(() => {
-    api<{ config: Configuracion }>("/configuracion")
+    apiGet<{ config: Configuracion }>("/configuracion")
       .then((data) => {
         const c = data.config;
         if (!c) return;
@@ -39,14 +39,11 @@ export default function ConfiguracionPage() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     try {
-      await api("/configuracion", {
-        method: "PUT",
-        body: JSON.stringify({
-          nombreAcademia,
-          telefono,
-          tarifaMensual: Number(tarifaMensual) || 0,
-          tarifaSemanal: Number(tarifaSemanal) || 0,
-        }),
+      await apiPut("/configuracion", {
+        nombreAcademia,
+        telefono,
+        tarifaMensual: Number(tarifaMensual) || 0,
+        tarifaSemanal: Number(tarifaSemanal) || 0,
       });
       toast.success("Configuracion guardada");
     } catch (err) {

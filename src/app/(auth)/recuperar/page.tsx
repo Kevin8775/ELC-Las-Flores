@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
-import { api } from "@/lib/api";
+import { apiPost } from "@/lib/api";
 
 export default function RecuperarPage() {
   const [email, setEmail] = useState("");
@@ -13,10 +13,7 @@ export default function RecuperarPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      await api("/auth/forgot-password", {
-        method: "POST",
-        body: JSON.stringify({ email }),
-      });
+      await apiPost("/auth/forgot-password", { email });
       setMessage("Si el correo existe, te enviamos un enlace de recuperacion.");
     } catch (err) {
       setMessage(err instanceof Error ? err.message : "Error al enviar el correo");

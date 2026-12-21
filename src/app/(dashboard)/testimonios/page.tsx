@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { api } from "@/lib/api";
+import { apiGet, apiPatch, apiDelete } from "@/lib/api";
 import { Check, Loader2, Trash2, X } from "lucide-react";
 
 type Testimonio = {
@@ -18,25 +18,24 @@ export default function TestimoniosAdminPage() {
   const [loading, setLoading] = useState(true);
 
   const load = () => {
-    setLoading(true);
-    api<{ testimonios: Testimonio[] }>("/testimonios/todos")
+    apiGet<{ testimonios: Testimonio[] }>("/testimonios/todos")
       .then((data) => setItems(data.testimonios))
+      .catch(() => setItems([]))
       .finally(() => setLoading(false));
   };
 
   useEffect(() => { load(); }, []);
 
   const toggleAprobar = async (id: string, aprobado: boolean) => {
-    await api(`/testimonios/${id}`, {
-      method: "PATCH",
-      body: JSON.stringify({ aprobado: !aprobado }),
-    });
+    setLoading(true);
+    await apiPatch(`/testimonios/${id}`, { aprobado: !aprobado });
     load();
   };
 
   const eliminar = async (id: string) => {
     if (!confirm("¿Eliminar este testimonio?")) return;
-    await api(`/testimonios/${id}`, { method: "DELETE" });
+    setLoading(true);
+    await apiDelete(`/testimonios/${id}`);
     load();
   };
 
