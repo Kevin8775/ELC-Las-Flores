@@ -13,7 +13,7 @@ export function LandingFooter() {
                 <Image src="/LogoELCLFM.webp" alt="ELC Las Flores" width={48} height={48} className="h-full w-full object-contain p-0.5" />
               </span>
               <div>
-                <p className="text-xs uppercase tracking-[0.2em] text-slate-400">ELC</p>
+                <p className="text-xs uppercase tracking-[0.2em] text-slate-500">ELC</p>
                 <p className="text-sm font-semibold text-primary">Las Flores</p>
               </div>
             </div>
@@ -23,7 +23,7 @@ export function LandingFooter() {
           </div>
 
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Enlaces</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Enlaces</p>
             <ul className="mt-4 space-y-3">
               {[
                 { href: "#sobre", label: "Sobre nosotros" },
@@ -38,7 +38,7 @@ export function LandingFooter() {
                 </li>
               ))}
               <li className="pt-2">
-                <a href="/login" className="text-xs text-slate-400 transition hover:text-primary">
+                <a href="/login" className="text-xs text-slate-500 transition hover:text-primary">
                   Acceso admin
                 </a>
               </li>
@@ -46,13 +46,13 @@ export function LandingFooter() {
           </div>
 
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Síguenos</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Síguenos</p>
             <div className="mt-4 flex gap-3">
               <a
                 href="https://www.facebook.com/profile.php?id=100063896447056"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 text-slate-400 ring-1 ring-slate-100 transition hover:bg-[#1877f2]/10 hover:text-[#1877f2] hover:ring-[#1877f2]/20"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 text-slate-500 ring-1 ring-slate-100 transition hover:bg-[#1877f2]/10 hover:text-[#1877f2] hover:ring-[#1877f2]/20"
                 aria-label="Facebook"
               >
                 <FacebookIcon className="h-4.5 w-4.5" />
@@ -61,7 +61,7 @@ export function LandingFooter() {
                 href="https://vm.tiktok.com/ZS9jmxdV4nxRF-KNxhM/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 text-slate-400 ring-1 ring-slate-100 transition hover:bg-black/5 hover:text-black hover:ring-black/15"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 text-slate-500 ring-1 ring-slate-100 transition hover:bg-black/5 hover:text-black hover:ring-black/15"
                 aria-label="TikTok"
               >
                 <TikTokIcon className="h-4.5 w-4.5" />
@@ -70,7 +70,7 @@ export function LandingFooter() {
                 href="https://wa.me/50578421018"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 text-slate-400 ring-1 ring-slate-100 transition hover:bg-whatsapp/10 hover:text-whatsapp hover:ring-whatsapp/20"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 text-slate-500 ring-1 ring-slate-100 transition hover:bg-whatsapp/10 hover:text-whatsapp hover:ring-whatsapp/20"
                 aria-label="WhatsApp"
               >
                 <WhatsAppIcon className="h-4.5 w-4.5" />
@@ -81,7 +81,7 @@ export function LandingFooter() {
 
         <div className="mt-12 border-t border-slate-100 pt-8 text-center">
           <p className="text-sm font-semibold text-primary">The English Language Center - Las Flores - Masaya</p>
-          <p className="mt-1.5 text-xs text-slate-400">{new Date().getFullYear()} ELC Las Flores. Todos los derechos reservados.</p>
+          <p className="mt-1.5 text-xs text-slate-500">{new Date().getFullYear()} ELC Las Flores. Todos los derechos reservados.</p>
         </div>
       </div>
     </footer>

@@ -11,18 +11,6 @@ type Testimonial = {
   rol?: string;
 };
 
-const borderColors = [
-  "from-primary to-primary-light",
-  "from-accent to-amber-500",
-  "from-[#25d366] to-[#20bd5a]",
-];
-
-const avatarColors = [
-  "from-primary to-primary-light",
-  "from-accent to-amber-500",
-  "from-[#25d366] to-[#20bd5a]",
-];
-
 export function TestimonialsSection() {
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [loading, setLoading] = useState(true);
@@ -69,9 +57,8 @@ export function TestimonialsSection() {
     <section id="testimonios" className="relative bg-white py-20">
       <div className="absolute inset-0 bg-[linear-gradient(180deg,#f8fbff_0%,#f0f6ff_50%,#f8fbff_100%)]" />
       <div className="relative mx-auto max-w-6xl px-4">
-        <div className="text-center" data-aos="fade-up">
-          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-primary-light">Testimonios</p>
-          <h2 className="mt-3 font-serif text-3xl font-black text-primary md:text-4xl">Lo que dicen de nosotros</h2>
+        <div className="text-center">
+          <h2 className="font-serif text-3xl font-black text-primary md:text-4xl">Lo que dicen de nosotros</h2>
         </div>
 
         <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -90,19 +77,16 @@ export function TestimonialsSection() {
                 </div>
               ))
             : items.length === 0
-            ? <p className="col-span-full py-8 text-center text-sm text-slate-400">Aún no hay testimonios publicados.</p>
-            : items.map((item, i) => (
+            ? <p className="col-span-full py-8 text-center text-sm text-slate-500">Aún no hay testimonios publicados.</p>
+            : items.map((item) => (
                 <article
                   key={item.id}
                   className="elc-card-pro relative overflow-hidden p-7"
-                  data-aos="fade-up"
-                  data-aos-delay={i * 100}
                 >
-                  <div className={`absolute left-0 top-0 h-full w-1.5 rounded-l-2xl bg-gradient-to-b ${borderColors[i % borderColors.length]}`} />
                   <Quote className="h-8 w-8 text-primary/10" />
                   <p className="mt-4 leading-7 text-slate-600">&ldquo;{item.texto}&rdquo;</p>
                   <div className="mt-6 flex items-center gap-3 border-t border-slate-100 pt-4">
-                    <div className={`flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br ${avatarColors[i % avatarColors.length]} text-sm font-bold text-white shadow-md`}>
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
                       {item.nombre.charAt(0)}
                     </div>
                     <div>
@@ -114,7 +98,7 @@ export function TestimonialsSection() {
               ))}
         </div>
 
-        <div className="mx-auto mt-14 max-w-lg" data-aos="fade-up">
+        <div className="mx-auto mt-14 max-w-lg">
           <div className="elc-card-pro p-8">
             <h3 className="text-center font-serif text-xl font-bold text-primary">Comparte tu experiencia</h3>
             <p className="mt-2 text-center text-sm text-slate-500">Tu opinión ayuda a otros a conocer nuestra institución.</p>
@@ -135,7 +119,7 @@ export function TestimonialsSection() {
                     value={nombre}
                     onChange={(e) => setNombre(e.target.value)}
                     required
-                    className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
+                    className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm placeholder:text-slate-500 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
                   />
                 </div>
                 <div>
@@ -147,7 +131,7 @@ export function TestimonialsSection() {
                     value={texto}
                     onChange={(e) => setTexto(e.target.value)}
                     required
-                    className="w-full resize-none rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
+                    className="w-full resize-none rounded-xl border border-slate-200 px-4 py-3 text-sm placeholder:text-slate-500 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
                   />
                 </div>
                 <div>
@@ -158,7 +142,7 @@ export function TestimonialsSection() {
                     placeholder="Tu rol (ej: Madre de familia, Estudiante) — opcional"
                     value={rol}
                     onChange={(e) => setRol(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
+                    className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm placeholder:text-slate-500 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
                   />
                 </div>
                 {error && <p className="text-sm text-red-600">{error}</p>}

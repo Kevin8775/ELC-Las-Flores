@@ -60,12 +60,11 @@ export function FaqSection() {
           }),
         }}
       />
-      <div className="text-center" data-aos="fade-up">
-        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-primary-light">Preguntas frecuentes</p>
-        <h2 className="mt-3 font-serif text-3xl font-black text-primary md:text-4xl">Resolvemos tus dudas</h2>
-      </div>
+      <h2 className="text-center font-serif text-3xl font-black text-primary md:text-4xl">
+        Resolvemos tus dudas
+      </h2>
 
-      <div className="mx-auto mt-10 max-w-3xl space-y-3" data-aos="fade-up" data-aos-delay="100">
+      <div className="mx-auto mt-10 max-w-3xl space-y-3">
         {faqs.map((faq, i) => {
           const isOpen = openIndex === i;
           return (
@@ -81,7 +80,7 @@ export function FaqSection() {
               >
                 <span className="text-sm font-semibold text-slate-900 md:text-base">{faq.pregunta}</span>
                 <ChevronDown
-                  className={`h-5 w-5 shrink-0 text-slate-400 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
+                  className={`h-5 w-5 shrink-0 text-slate-500 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
                 />
               </button>
               <div
@@ -99,7 +98,7 @@ export function FaqSection() {
       </div>
 
       {openIndex === LOCATION_INDEX && (
-        <div className="mx-auto mt-8 max-w-3xl space-y-4" data-aos="fade-up">
+        <div className="mx-auto mt-8 max-w-3xl space-y-4">
           <div className="overflow-hidden rounded-2xl shadow-lg ring-1 ring-slate-100">
             <iframe
               src="https://maps.google.com/maps?q=11.9911762,-86.0314609&z=17&output=embed"

@@ -17,7 +17,7 @@ export function HeroSection() {
       {cornerData.map((item) => (
         <span
           key={item.label}
-          className={`absolute hidden text-xs font-medium text-slate-400 lg:block ${item.position}`}
+          className={`absolute hidden text-xs font-medium text-slate-500 lg:block ${item.position}`}
         >
           {item.label}
         </span>

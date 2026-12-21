@@ -19,13 +19,6 @@ type Noticia = {
   imagenes: NoticiaImagen[];
 };
 
-const categoryColors: Record<string, { bg: string; text: string }> = {
-  Noticia: { bg: "bg-primary/10", text: "text-primary" },
-  Evento: { bg: "bg-green-50", text: "text-green-700" },
-  Comunicado: { bg: "bg-accent/15", text: "text-amber-700" },
-  Logro: { bg: "bg-purple-50", text: "text-purple-700" },
-};
-
 export function NewsSection() {
   const [noticias, setNoticias] = useState<Noticia[]>([]);
   const [loading, setLoading] = useState(true);
@@ -81,11 +74,8 @@ export function NewsSection() {
   return (
     <section id="noticias" className="bg-white py-16">
       <div className="mx-auto max-w-6xl px-4">
-        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between" data-aos="fade-up">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-primary-light">Noticias y anuncios</p>
-            <h2 className="mt-3 font-serif text-3xl font-black text-primary md:text-4xl">Noticias y novedades</h2>
-          </div>
+        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+          <h2 className="font-serif text-3xl font-black text-primary md:text-4xl">Noticias y novedades</h2>
           <p className="max-w-xl text-slate-500">Mantente al día con los comunicados, eventos y actividades de nuestra institución.</p>
         </div>
 
@@ -102,16 +92,13 @@ export function NewsSection() {
                 </div>
               ))
             : items.length === 0
-            ? <p className="col-span-full py-8 text-center text-sm text-slate-400">Aún no hay noticias publicadas.</p>
-            : items.slice(0, 6).map((item, i) => {
-                const colors = categoryColors[item.categoria] ?? { bg: "bg-slate-100", text: "text-slate-700" };
+            ? <p className="col-span-full py-8 text-center text-sm text-slate-500">Aún no hay noticias publicadas.</p>
+            : items.slice(0, 6).map((item) => {
                 const firstImage = item.imagenes?.[0];
                 return (
                   <article
                     key={item.id}
                     className="elc-card-pro overflow-hidden"
-                    data-aos="fade-up"
-                    data-aos-delay={i * 80}
                   >
                     {firstImage && (
                       <div className="relative aspect-video w-full">
@@ -126,7 +113,7 @@ export function NewsSection() {
                     )}
                     <div className="p-6">
                       <div className="flex items-center justify-between gap-3">
-                        <span className={`rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] ${colors.bg} ${colors.text}`}>
+                        <span className="text-xs font-semibold uppercase tracking-[0.14em] text-primary-light">
                           {item.categoria}
                         </span>
                         <span className="text-xs text-slate-500">{formatDate(item.createdAt)}</span>
@@ -138,7 +125,7 @@ export function NewsSection() {
               })}
         </div>
 
-        <div className="mx-auto mt-14 max-w-lg" data-aos="fade-up">
+        <div className="mx-auto mt-14 max-w-lg">
           <div className="elc-card-pro p-8">
             <h3 className="text-center font-serif text-xl font-bold text-primary">Déjanos tu comentario</h3>
             <p className="mt-2 text-center text-sm text-slate-500">¿Qué opinas de nuestras noticias? Te leemos.</p>
@@ -159,7 +146,7 @@ export function NewsSection() {
                     value={correo}
                     onChange={(e) => setCorreo(e.target.value)}
                     required
-                    className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
+                    className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm placeholder:text-slate-500 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
                   />
                 </div>
                 <div>
@@ -171,7 +158,7 @@ export function NewsSection() {
                     value={mensaje}
                     onChange={(e) => setMensaje(e.target.value)}
                     required
-                    className="w-full resize-none rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
+                    className="w-full resize-none rounded-xl border border-slate-200 px-4 py-3 text-sm placeholder:text-slate-500 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
                   />
                 </div>
                 {error && <p className="text-sm text-red-600">{error}</p>}

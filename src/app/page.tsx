@@ -1,4 +1,3 @@
-import { AOSInit } from "@/components/landing/AOSInit";
 import { LandingHeader } from "@/components/landing/LandingHeader";
 import { HeroSection } from "@/components/landing/HeroSection";
 import { AboutSection } from "@/components/landing/AboutSection";
@@ -14,8 +13,7 @@ import { LandingCarousel } from "@/components/home/LandingCarousel";
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-[linear-gradient(180deg,#f8fbff_0%,#eef4fb_100%)] text-slate-900">
-      <AOSInit />
+    <div className="landing-type min-h-screen bg-[linear-gradient(180deg,#f8fbff_0%,#eef4fb_100%)] text-slate-900">
       <LandingHeader />
       <main>
         <HeroSection />

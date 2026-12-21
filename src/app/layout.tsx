@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Lato, Merriweather } from "next/font/google";
+import { Karla, Lato, Merriweather } from "next/font/google";
 import Providers from "./providers";
 import "./globals.css";
 
@@ -13,6 +13,12 @@ const merriweather = Merriweather({
   variable: "--font-merriweather",
   subsets: ["latin"],
   weight: ["400", "700"],
+});
+
+// Tipografía del landing. El dashboard mantiene Lato.
+const karla = Karla({
+  variable: "--font-karla",
+  subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
@@ -67,7 +73,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={`${lato.variable} ${merriweather.variable} h-full antialiased`} data-scroll-behavior="smooth">
+    <html lang="es" className={`${lato.variable} ${merriweather.variable} ${karla.variable} h-full antialiased`} data-scroll-behavior="smooth">
       <head>
         <script
           type="application/ld+json"

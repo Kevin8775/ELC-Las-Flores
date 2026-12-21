@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Menu, MessageCircle, X } from "lucide-react";
 
@@ -32,7 +33,7 @@ export function LandingHeader() {
       }`}
     >
       <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-        <a href="/" className="flex items-center gap-3">
+        <Link href="/" className="flex items-center gap-3">
           <span className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-lg shadow-slate-900/10">
             <Image src="/LogoELCLFM.webp" alt="ELC Las Flores" width={56} height={56} className="h-full w-full object-contain p-0.5" />
           </span>
@@ -40,7 +41,7 @@ export function LandingHeader() {
             <p className="text-xs uppercase tracking-[0.28em] text-slate-500">The English Language Center</p>
             <p className="text-sm font-semibold text-primary">Las Flores - Masaya</p>
           </div>
-        </a>
+        </Link>
 
         <div className="hidden items-center gap-8 text-sm text-slate-600 md:flex">
           {navLinks.map((link) => (
@@ -55,7 +56,7 @@ export function LandingHeader() {
             href={WHATSAPP_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden items-center gap-2 rounded-full bg-whatsapp px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-whatsapp/20 transition hover:-translate-y-0.5 hover:bg-whatsapp-dark md:inline-flex"
+            className="hidden items-center gap-2 rounded-full bg-whatsapp px-4 py-2.5 text-sm font-bold text-[#052e16] shadow-lg shadow-whatsapp/20 transition hover:-translate-y-0.5 hover:bg-whatsapp-dark md:inline-flex"
           >
             <MessageCircle className="h-4 w-4" />
             Contactar
@@ -91,7 +92,7 @@ export function LandingHeader() {
             href={WHATSAPP_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-whatsapp px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-whatsapp-dark"
+            className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-whatsapp px-4 py-2.5 text-sm font-bold text-[#052e16] transition hover:bg-whatsapp-dark"
             onClick={() => setOpen(false)}
           >
             <MessageCircle className="h-4 w-4" />
