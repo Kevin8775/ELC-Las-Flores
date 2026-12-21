@@ -69,6 +69,11 @@ export default function LoginPage() {
             {loading ? "Entrando..." : "Entrar"}
           </button>
           <p className="text-center text-sm">
+            <Link href="/recuperar" className="text-[#2E5587] underline">
+              ¿Olvidaste tu contrasena?
+            </Link>
+          </p>
+          <p className="text-center text-sm">
             <Link href="/" className="text-[#2E5587] underline">
               Volver a la pagina principal
             </Link>

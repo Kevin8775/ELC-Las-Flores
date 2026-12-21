@@ -30,3 +30,15 @@ export async function sendNewCommentNotification(correo: string) {
 <p>Revisalo en el panel de administración: <a href="https://elc-las-flores.netlify.app/comentarios">Admin Comentarios</a></p>`,
   });
 }
+
+export async function sendPasswordResetEmail(email: string, resetUrl: string) {
+  if (!resend) return;
+
+  await resend.emails.send({
+    from: FROM,
+    to: email,
+    subject: "Recuperacion de contrasena - ELC Las Flores",
+    html: `<p>Se ha solicitado la recuperacion de la contrasena para <strong>${email}</strong>.</p>
+<p>Revisa tu correo para restablecerla: <a href="${resetUrl}">Restablecer contrasena</a></p>`,
+  });
+}

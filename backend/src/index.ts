@@ -16,6 +16,7 @@ import { configuracionRouter } from "./routes/configuracion";
 import { testimoniosRouter } from "./routes/testimonios";
 import { comentariosRouter } from "./routes/comentarios";
 import { slidesRouter } from "./routes/slides";
+import { recuperacionRouter } from "./routes/recuperacion";
 
 const app = express();
 
@@ -28,6 +29,7 @@ app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use(express.json());
 
 app.use("/api/auth", authRouter);
+app.use("/api/auth", recuperacionRouter);
 app.use("/api/estudiantes", estudiantesRouter);
 app.use("/api/docentes", docentesRouter);
 app.use("/api/pagos", pagosRouter);
