@@ -1,42 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useFormContext } from "react-hook-form";
 import { z } from "zod";
-import { api } from "@/lib/api";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { MultiStepForm, Step } from "@/components/ui/MultiStepForm";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
-
-interface Estudiante {
-  id: string;
-  numeroMatricula: string;
-  nombre: string;
-  fechaNacimiento: string;
-  genero: string;
-  correoElectronico?: string;
-  telefono?: string;
-  direccion: string;
-  nivel: string;
-  turno: string;
-  estado: string;
-  tutorNombre: string;
-  tutorParentesco: string;
-  tutorCorreo?: string;
-  tutorTelefono: string;
-  tutorDireccion?: string;
-}
-
-interface GrupoDisponible {
-  id: string;
-  nivel: string;
-  turno: string;
-  docente?: { id: string; nombre: string; email: string } | null;
-  estudianteCount: number;
-}
+import { useEstudiantes, type GrupoDisponible } from "@/hooks/useEstudiantes";
 
 const step1Schema = z.object({
   nombre: z.string().min(1, "Nombre requerido"),
@@ -64,26 +37,11 @@ const step4Schema = z.object({
 });
 
 export default function EstudiantesPage() {
-  const [estudiantes, setEstudiantes] = useState<Estudiante[]>([]);
-  const [grupos, setGrupos] = useState<GrupoDisponible[]>([]);
+  const { estudiantes, grupos, loading, submit, remove } = useEstudiantes();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
-  const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const editingEstudiante = estudiantes.find((e) => e.id === editingId) ?? null;
-
-  useEffect(() => {
-    Promise.all([
-      api<{ estudiantes: Estudiante[] }>("/estudiantes"),
-      api<{ grupos: GrupoDisponible[] }>("/grupos"),
-    ])
-      .then(([estudiantesData, gruposData]) => {
-        setEstudiantes(estudiantesData.estudiantes);
-        setGrupos(gruposData.grupos);
-      })
-      .catch(() => toast.error("Error al cargar estudiantes"))
-      .finally(() => setLoading(false));
-  }, []);
 
   const defaultValues = useMemo(() => {
     if (editingEstudiante) {
@@ -123,21 +81,8 @@ export default function EstudiantesPage() {
   async function handleSubmit(data: any) {
     setSubmitting(true);
     try {
-      if (editingId) {
-        const result = await api<{ estudiante: Estudiante }>(`/estudiantes/${editingId}`, {
-          method: "PUT",
-          body: JSON.stringify(data),
-        });
-        setEstudiantes((prev) => prev.map((s) => (s.id === editingId ? result.estudiante : s)));
-        toast.success("Estudiante actualizado");
-      } else {
-        const result = await api<{ estudiante: Estudiante }>("/estudiantes", {
-          method: "POST",
-          body: JSON.stringify(data),
-        });
-        setEstudiantes((prev) => [...prev, result.estudiante]);
-        toast.success("Estudiante creado");
-      }
+      await submit(data, editingId);
+      toast.success(editingId ? "Estudiante actualizado" : "Estudiante creado");
       setShowForm(false);
       setEditingId(null);
     } catch (err) {
@@ -150,8 +95,7 @@ export default function EstudiantesPage() {
   async function handleDelete(id: string) {
     if (!confirm("Eliminar este estudiante?")) return;
     try {
-      await api(`/estudiantes/${id}`, { method: "DELETE" });
-      setEstudiantes((prev) => prev.filter((s) => s.id !== id));
+      await remove(id);
       toast.success("Estudiante eliminado");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Error al eliminar estudiante");
