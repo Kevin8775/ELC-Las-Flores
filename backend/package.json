@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
-    "db:seed": "node prisma/seed.mjs"
+    "db:seed": "node ../prisma/seed.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
