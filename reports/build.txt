@@ -1,0 +1,49 @@
+﻿
+> elc-las-flores@0.1.0 build
+> next build
+
+Γû▓ Next.js 16.2.5 (Turbopack)
+- Environments: .env
+
+  Creating an optimized production build ...
+Γ£ô Compiled successfully in 32.5s
+  Running TypeScript ...
+  Finished TypeScript in 25.8s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/26) ...
+  Generating static pages using 3 workers (6/26) 
+  Generating static pages using 3 workers (12/26) 
+  Generating static pages using 3 workers (19/26) 
+Γ£ô Generating static pages using 3 workers (26/26) in 5.7s
+  Finalizing page optimization ...
+
+Route (app)
+Γöî Γùï /
+Γö£ Γùï /_not-found
+Γö£ ╞Æ /api/blob/upload
+Γö£ Γùï /comentarios
+Γö£ Γùï /configuracion
+Γö£ Γùï /dashboard
+Γö£ Γùï /docentes
+Γö£ Γùï /estudiantes
+Γö£ Γùï /grupos
+Γö£ Γùï /login
+Γö£ Γùï /noticias
+Γö£ Γùï /pagos
+Γö£ Γùï /recuperar
+Γö£ Γùï /reportes
+Γö£ Γùï /reportes/asistencia
+Γö£ Γùï /reportes/constancia
+Γö£ Γùï /reportes/control-pagos
+Γö£ Γùï /reportes/notas
+Γö£ Γùï /reportes/pagos
+Γö£ Γùï /restablecer
+Γö£ Γùï /robots.txt
+Γö£ Γùï /sitemap.xml
+Γö£ Γùï /slides
+Γöö Γùï /testimonios
+
+
+Γùï  (Static)   prerendered as static content
+╞Æ  (Dynamic)  server-rendered on demand
+

@@ -1,0 +1,448 @@
+﻿
+> elc-las-flores@0.1.0 lint
+> eslint
+
+
+C:\dev\elc-las-flores\backend\dist\index.js
+   6:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   8:35  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   9:32  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  10:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  11:16  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  12:23  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  13:20  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  14:17  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  15:25  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  16:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  17:21  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  18:20  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  19:25  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  20:23  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  21:23  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  22:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  23:24  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\dev\elc-las-flores\backend\dist\lib\email.js
+  6:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\dev\elc-las-flores\backend\dist\lib\imagekit.js
+  7:34  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\dev\elc-las-flores\backend\dist\lib\prisma.js
+  4:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\dev\elc-las-flores\backend\dist\lib\upload.js
+  8:34  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  9:20  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\dev\elc-las-flores\backend\dist\middleware\auth.d.ts
+  15:104  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  15:124  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  16:120  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  16:140  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\dev\elc-las-flores\backend\dist\middleware\auth.js
+  5:16  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  6:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\dev\elc-las-flores\backend\dist\routes\auth.js
+  37:19  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  38:20  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  39:16  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  40:15  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  41:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  42:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  90:79  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\dev\elc-las-flores\backend\dist\routes\comentarios.js
+  4:19  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  5:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  6:16  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  7:17  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\dev\elc-las-flores\backend\dist\routes\configuracion.js
+  4:19  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  5:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  6:16  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\dev\elc-las-flores\backend\dist\routes\control-pagos.js
+  4:19  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  5:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  6:16  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\dev\elc-las-flores\backend\dist\routes\dashboard.js
+  4:19  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  5:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  6:16  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\dev\elc-las-flores\backend\dist\routes\docentes.js
+  4:19  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  5:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  6:16  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  7:15  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  8:20  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\dev\elc-las-flores\backend\dist\routes\estudiantes.js
+  4:19  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  5:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  6:16  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  7:15  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\dev\elc-las-flores\backend\dist\routes\grupos.js
+    4:19  error    A `require()` style import is forbidden          @typescript-eslint/no-require-imports
+    5:18  error    A `require()` style import is forbidden          @typescript-eslint/no-require-imports
+    6:16  error    A `require()` style import is forbidden          @typescript-eslint/no-require-imports
+  148:15  warning  'oldDocente' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+C:\dev\elc-las-flores\backend\dist\routes\noticias.js
+   4:19  error    A `require()` style import is forbidden       @typescript-eslint/no-require-imports
+   5:18  error    A `require()` style import is forbidden       @typescript-eslint/no-require-imports
+   6:16  error    A `require()` style import is forbidden       @typescript-eslint/no-require-imports
+  63:15  warning  'noticia' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+C:\dev\elc-las-flores\backend\dist\routes\pagos.js
+  4:19  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  5:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  6:16  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  7:15  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\dev\elc-las-flores\backend\dist\routes\recuperacion.js
+   4:19  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   5:16  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   6:15  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   7:20  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   8:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   9:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  10:17  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\dev\elc-las-flores\backend\dist\routes\slides.js
+  4:19  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  5:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  6:16  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\dev\elc-las-flores\backend\dist\routes\testimonios.js
+  4:19  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  5:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  6:16  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  7:17  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\dev\elc-las-flores\backend\src\middleware\auth.ts
+  13:3  error  ES2015 module syntax is preferred over namespaces  @typescript-eslint/no-namespace
+
+C:\dev\elc-las-flores\backend\src\routes\grupos.ts
+   21:37  error    Unexpected any. Specify a different type         @typescript-eslint/no-explicit-any
+   44:51  error    Unexpected any. Specify a different type         @typescript-eslint/no-explicit-any
+   48:59  error    Unexpected any. Specify a different type         @typescript-eslint/no-explicit-any
+   75:37  error    Unexpected any. Specify a different type         @typescript-eslint/no-explicit-any
+   84:51  error    Unexpected any. Specify a different type         @typescript-eslint/no-explicit-any
+  130:36  error    Unexpected any. Specify a different type         @typescript-eslint/no-explicit-any
+  148:45  error    Unexpected any. Specify a different type         @typescript-eslint/no-explicit-any
+  171:11  warning  'oldDocente' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  174:43  error    Unexpected any. Specify a different type         @typescript-eslint/no-explicit-any
+  192:12  error    Unexpected any. Specify a different type         @typescript-eslint/no-explicit-any
+  227:42  error    Unexpected any. Specify a different type         @typescript-eslint/no-explicit-any
+  236:51  error    Unexpected any. Specify a different type         @typescript-eslint/no-explicit-any
+  247:26  error    Unexpected any. Specify a different type         @typescript-eslint/no-explicit-any
+  254:50  error    Unexpected any. Specify a different type         @typescript-eslint/no-explicit-any
+  261:43  error    Unexpected any. Specify a different type         @typescript-eslint/no-explicit-any
+  279:12  error    Unexpected any. Specify a different type         @typescript-eslint/no-explicit-any
+
+C:\dev\elc-las-flores\backend\src\routes\noticias.ts
+  63:11  warning  'noticia' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+C:\dev\elc-las-flores\src\app\(dashboard)\dashboard\page.tsx
+  64:26  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\dev\elc-las-flores\src\app\(dashboard)\docentes\page.tsx
+   73:37  error  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            @typescript-eslint/no-explicit-any
+  134:66  error  Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+C:\dev\elc-las-flores\src\app\(dashboard)\docentes\page.tsx:134:66
+  132 |
+  133 |   const steps: Step[] = [
+> 134 |     { label: "Datos personales", schema: step1Schema, children: <Step1 /> },
+      |                                                                  ^^^^^ This component is created during render
+  135 |     { label: "Detalles", schema: step2Schema, children: <Step2 /> },
+  136 |   ];
+  137 |
+
+C:\dev\elc-las-flores\src\app\(dashboard)\docentes\page.tsx:111:3
+  109 |   }
+  110 |
+> 111 |   function Step1() {
+      |   ^^^^^^^^^^^^^^^^^^
+> 112 |     const { register } = useFormContext();
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 113 |     return (
+      ΓÇª
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 120 |     );
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 121 |   }
+      | ^^^^ The component is created during render here
+  122 |
+  123 |   function Step2() {
+  124 |     const { register } = useFormContext();                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          react-hooks/static-components
+  135:58  error  Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+C:\dev\elc-las-flores\src\app\(dashboard)\docentes\page.tsx:135:58
+  133 |   const steps: Step[] = [
+  134 |     { label: "Datos personales", schema: step1Schema, children: <Step1 /> },
+> 135 |     { label: "Detalles", schema: step2Schema, children: <Step2 /> },
+      |                                                          ^^^^^ This component is created during render
+  136 |   ];
+  137 |
+  138 |   return (
+
+C:\dev\elc-las-flores\src\app\(dashboard)\docentes\page.tsx:123:3
+  121 |   }
+  122 |
+> 123 |   function Step2() {
+      |   ^^^^^^^^^^^^^^^^^^
+> 124 |     const { register } = useFormContext();
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 125 |     return (
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 126 |       <div className="grid gap-4 sm:grid-cols-2">
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 127 |         <Input name="direccion" label="Direccion" className="sm:col-span-2" registerReturn={register("direccion")} />
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 128 |         <Input name="especialidad" label="Especialidad" registerReturn={register("especialidad")} />
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 129 |       </div>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 130 |     );
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 131 |   }
+      | ^^^^ The component is created during render here
+  132 |
+  133 |   const steps: Step[] = [
+  134 |     { label: "Datos personales", schema: step1Schema, children: <Step1 /> },  react-hooks/static-components
+
+C:\dev\elc-las-flores\src\app\(dashboard)\estudiantes\page.tsx
+   81:37  error  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         @typescript-eslint/no-explicit-any
+  191:66  error  Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+C:\dev\elc-las-flores\src\app\(dashboard)\estudiantes\page.tsx:191:66
+  189 |
+  190 |   const steps: Step[] = [
+> 191 |     { label: "Datos personales", schema: step1Schema, children: <Step1 /> },
+      |                                                                  ^^^^^ This component is created during render
+  192 |     { label: "Academico", schema: step2Schema, children: <Step2 /> },
+  193 |     { label: "Contacto", schema: step3Schema, children: <Step3 /> },
+  194 |     { label: "Tutor", schema: step4Schema, children: <Step4 /> },
+
+C:\dev\elc-las-flores\src\app\(dashboard)\estudiantes\page.tsx:133:3
+  131 |   }
+  132 |
+> 133 |   function Step1() {
+      |   ^^^^^^^^^^^^^^^^^^
+> 134 |     const { register } = useFormContext();
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 135 |     return (
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 136 |       <div className="grid gap-4 sm:grid-cols-2">
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 137 |         <Input name="nombre" label="Nombre completo" required registerReturn={register("nombre")} />
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 138 |         <Input name="fechaNacimiento" label="Fecha de nacimiento" type="date" required registerReturn={register("fechaNacimiento")} />
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 139 |         <Select name="genero" label="Genero" options={["M", "F"]} required registerReturn={register("genero")} />
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 140 |       </div>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 141 |     );
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 142 |   }
+      | ^^^^ The component is created during render here
+  143 |
+  144 |   function Step2() {
+  145 |     const { register } = useFormContext();  react-hooks/static-components
+  192:59  error  Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+C:\dev\elc-las-flores\src\app\(dashboard)\estudiantes\page.tsx:192:59
+  190 |   const steps: Step[] = [
+  191 |     { label: "Datos personales", schema: step1Schema, children: <Step1 /> },
+> 192 |     { label: "Academico", schema: step2Schema, children: <Step2 /> },
+      |                                                           ^^^^^ This component is created during render
+  193 |     { label: "Contacto", schema: step3Schema, children: <Step3 /> },
+  194 |     { label: "Tutor", schema: step4Schema, children: <Step4 /> },
+  195 |   ];
+
+C:\dev\elc-las-flores\src\app\(dashboard)\estudiantes\page.tsx:144:3
+  142 |   }
+  143 |
+> 144 |   function Step2() {
+      |   ^^^^^^^^^^^^^^^^^^
+> 145 |     const { register } = useFormContext();
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 146 |     return (
+      ΓÇª
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 163 |     );
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 164 |   }
+      | ^^^^ The component is created during render here
+  165 |
+  166 |   function Step3() {
+  167 |     const { register } = useFormContext();                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                react-hooks/static-components
+  193:58  error  Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+C:\dev\elc-las-flores\src\app\(dashboard)\estudiantes\page.tsx:193:58
+  191 |     { label: "Datos personales", schema: step1Schema, children: <Step1 /> },
+  192 |     { label: "Academico", schema: step2Schema, children: <Step2 /> },
+> 193 |     { label: "Contacto", schema: step3Schema, children: <Step3 /> },
+      |                                                          ^^^^^ This component is created during render
+  194 |     { label: "Tutor", schema: step4Schema, children: <Step4 /> },
+  195 |   ];
+  196 |
+
+C:\dev\elc-las-flores\src\app\(dashboard)\estudiantes\page.tsx:166:3
+  164 |   }
+  165 |
+> 166 |   function Step3() {
+      |   ^^^^^^^^^^^^^^^^^^
+> 167 |     const { register } = useFormContext();
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 168 |     return (
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 169 |       <div className="grid gap-4 sm:grid-cols-2">
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 170 |         <Input name="correoElectronico" label="Correo electronico" type="email" registerReturn={register("correoElectronico")} />
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 171 |         <Input name="telefono" label="Telefono" registerReturn={register("telefono")} />
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 172 |         <Input name="direccion" label="Direccion completa" className="sm:col-span-2" required registerReturn={register("direccion")} />
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 173 |       </div>
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 174 |     );
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 175 |   }
+      | ^^^^ The component is created during render here
+  176 |
+  177 |   function Step4() {
+  178 |     const { register } = useFormContext();                          react-hooks/static-components
+  194:55  error  Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+C:\dev\elc-las-flores\src\app\(dashboard)\estudiantes\page.tsx:194:55
+  192 |     { label: "Academico", schema: step2Schema, children: <Step2 /> },
+  193 |     { label: "Contacto", schema: step3Schema, children: <Step3 /> },
+> 194 |     { label: "Tutor", schema: step4Schema, children: <Step4 /> },
+      |                                                       ^^^^^ This component is created during render
+  195 |   ];
+  196 |
+  197 |   return (
+
+C:\dev\elc-las-flores\src\app\(dashboard)\estudiantes\page.tsx:177:3
+  175 |   }
+  176 |
+> 177 |   function Step4() {
+      |   ^^^^^^^^^^^^^^^^^^
+> 178 |     const { register } = useFormContext();
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 179 |     return (
+      ΓÇª
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 187 |     );
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 188 |   }
+      | ^^^^ The component is created during render here
+  189 |
+  190 |   const steps: Step[] = [
+  191 |     { label: "Datos personales", schema: step1Schema, children: <Step1 /> },                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         react-hooks/static-components
+
+C:\dev\elc-las-flores\src\app\(dashboard)\noticias\page.tsx
+   5:10  warning  'useForm' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         @typescript-eslint/no-unused-vars
+  61:21  error    Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\dev\elc-las-flores\src\app\(dashboard)\noticias\page.tsx:61:21
+  59 |   };
+  60 |
+> 61 |   useEffect(() => { load(); }, []);
+     |                     ^^^^ Avoid calling setState() directly within an effect
+  62 |
+  63 |   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  64 |     const newFiles = Array.from(e.target.files || []);  react-hooks/set-state-in-effect
+  75:37  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    @typescript-eslint/no-explicit-any
+
+C:\dev\elc-las-flores\src\app\(dashboard)\pagos\page.tsx
+  3:10  warning  'FormEvent' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\dev\elc-las-flores\src\app\(dashboard)\slides\page.tsx
+  32:21  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\dev\elc-las-flores\src\app\(dashboard)\slides\page.tsx:32:21
+  30 |   };
+  31 |
+> 32 |   useEffect(() => { load(); }, []);
+     |                     ^^^^ Avoid calling setState() directly within an effect
+  33 |
+  34 |   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  35 |     const f = e.target.files?.[0];  react-hooks/set-state-in-effect
+
+C:\dev\elc-las-flores\src\app\api\blob\upload\route.ts
+  7:9  warning  'folder' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+C:\dev\elc-las-flores\src\components\pdf\ControlPagosSabatino.tsx
+  167:26  warning  Image elements must have an alt prop, either with meaningful text, or an empty string for decorative images  jsx-a11y/alt-text
+  168:21  warning  Image elements must have an alt prop, either with meaningful text, or an empty string for decorative images  jsx-a11y/alt-text
+
+C:\dev\elc-las-flores\src\components\ui\Input.tsx
+  7:20  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\dev\elc-las-flores\src\components\ui\MultiStepForm.tsx
+  19:20  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  20:34  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  75:31  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\dev\elc-las-flores\src\components\ui\Select.tsx
+  11:20  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\dev\elc-las-flores\src\components\ui\Textarea.tsx
+  7:20  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\dev\elc-las-flores\src\lib\auth-context.tsx
+  32:7  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\dev\elc-las-flores\src\lib\auth-context.tsx:32:7
+  30 |     const token = Cookies.get("session_token");
+  31 |     if (!token) {
+> 32 |       setLoading(false);
+     |       ^^^^^^^^^^ Avoid calling setState() directly within an effect
+  33 |       return;
+  34 |     }
+  35 |     api<{ user: User }>("/auth/me")  react-hooks/set-state-in-effect
+
+Γ£û 125 problems (116 errors, 9 warnings)
+
