@@ -10,10 +10,11 @@ export function FooterContactSection() {
         <div className="relative grid items-center gap-10 px-8 py-14 md:grid-cols-2 md:px-12">
           <div>
             <h2 className="font-serif text-3xl font-black text-white leading-tight md:text-4xl">
-              Tu futuro te espera. ¿Estás listo?
+              Inscríbete por WhatsApp
             </h2>
             <p className="mt-4 max-w-md text-white/75">
-              Da el primer paso hacia un futuro sin fronteras. Contáctanos y te guiaremos en todo el proceso.
+              Escríbenos y te decimos en qué nivel empiezas. El examen de
+              ubicación es gratis.
             </p>
             <a
               href={WHATSAPP_URL}
@@ -21,7 +22,7 @@ export function FooterContactSection() {
               rel="noopener noreferrer"
               className="mt-8 inline-flex items-center gap-2.5 rounded-full bg-whatsapp px-7 py-3.5 text-sm font-bold text-[#052e16] shadow-lg shadow-whatsapp/20 transition hover:-translate-y-0.5 hover:shadow-xl hover:bg-whatsapp-dark"
             >
-              Inscribirme ahora <MessageCircle className="h-4 w-4" />
+              Inscribirme por WhatsApp <MessageCircle className="h-4 w-4" />
             </a>
           </div>
 

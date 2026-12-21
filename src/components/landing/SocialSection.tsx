@@ -10,10 +10,10 @@ export function SocialSection() {
     <section className="relative overflow-hidden bg-primary py-20">
       <div className="relative mx-auto max-w-6xl px-4 text-center">
         <h2 className="font-serif text-3xl font-black text-white md:text-4xl">
-          Conéctate con nosotros
+          Síguenos en redes
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-white/60">
-          Forma parte de nuestra comunidad y descubre contenido que impulsa tu aprendizaje.
+          Nuestras cuentas oficiales de Facebook y TikTok.
         </p>
         <div className="mt-10 flex flex-wrap justify-center gap-4">
           {socialLinks.map((link) => {

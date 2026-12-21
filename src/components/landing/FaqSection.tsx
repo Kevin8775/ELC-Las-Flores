@@ -8,31 +8,31 @@ const MAPS_URL = "https://maps.app.goo.gl/Hq9XxSydeXZN1dAz6";
 const faqs = [
   {
     pregunta: "¿Cómo puedo inscribir a mi hijo en ELC Las Flores?",
-    respuesta: "Puedes contactarnos a través de nuestro formulario en línea, por WhatsApp o visitarnos directamente en nuestras instalaciones en Las Flores, Masaya. Te guiaremos en todo el proceso de matrícula.",
+    respuesta: "Escríbenos por WhatsApp, llena el formulario de esta página o visítanos en Las Flores, Masaya. Te acompañamos en todo el proceso de matrícula.",
   },
   {
     pregunta: "¿Cuáles son los horarios de clases?",
-    respuesta: "Nuestra modalidad principal es sabatina. Las clases se llevan a cabo todos los sábados, con horarios específicos según el nivel y la edad del estudiante.",
+    respuesta: "Las clases son todos los sábados. El horario depende del nivel y de la edad del estudiante.",
   },
   {
     pregunta: "¿Qué niveles de inglés ofrecen?",
-    respuesta: "Manejamos los niveles A1, A2, B1 y B2 del Marco Común Europeo (MCER), organizados por grupos según la edad y nivel del estudiante.",
+    respuesta: "A1, A2, B1 y B2 del Marco Común Europeo (MCER), en grupos por edad y nivel del estudiante.",
   },
   {
     pregunta: "¿Ofrecen examen de ubicación?",
-    respuesta: "Sí, ofrecemos un examen de ubicación completamente gratis y presencial. Con él evaluamos tu nivel actual de inglés para colocarte en el grupo adecuado.",
+    respuesta: "Sí. Es gratis y presencial: con él evaluamos tu nivel actual y te colocamos en el grupo que corresponde.",
   },
   {
     pregunta: "¿Cómo puedo realizar el pago de matrícula o mensualidad?",
-    respuesta: "Los pagos se realizan únicamente en nuestras instalaciones en Las Flores, Masaya. Puedes consultar tus recibos y dar seguimiento a través de WhatsApp.",
+    respuesta: "Los pagos se hacen en nuestras instalaciones en Las Flores, Masaya. Por WhatsApp puedes consultar tus recibos.",
   },
   {
     pregunta: "¿Ofrecen clases en línea o solo presenciales?",
-    respuesta: "Actualmente nuestra modalidad es presencial sabatina. Sin embargo, complementamos la enseñanza con recursos digitales y comunicación constante a través de WhatsApp.",
+    respuesta: "Solo presenciales, los sábados. Complementamos con recursos digitales y con los avisos que enviamos por WhatsApp.",
   },
   {
     pregunta: "¿Dónde están ubicados?",
-    respuesta: "Estamos ubicados en Las Flores, Masaya, Nicaragua. Puedes visitarnos durante los sábados en horario de clases o contactarnos para agendar una cita.",
+    respuesta: "En Las Flores, Masaya, Nicaragua. Visítanos un sábado en horario de clases o escríbenos para agendar una cita.",
   },
 ];
 
@@ -61,7 +61,7 @@ export function FaqSection() {
         }}
       />
       <h2 className="text-center font-serif text-3xl font-black text-primary md:text-4xl">
-        Resolvemos tus dudas
+        Preguntas frecuentes
       </h2>
 
       <div className="mx-auto mt-10 max-w-3xl space-y-3">

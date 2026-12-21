@@ -18,7 +18,7 @@ export function LandingFooter() {
               </div>
             </div>
             <p className="mt-4 max-w-xs text-sm leading-6 text-slate-500">
-              Aprende inglés con excelencia académica y acompañamiento cercano. Las Flores, Masaya, Nicaragua.
+              Clases de inglés los sábados en Las Flores, Masaya, Nicaragua.
             </p>
           </div>
 

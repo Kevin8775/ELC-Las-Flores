@@ -7,15 +7,16 @@ export function AboutSection() {
         <div className="grid items-center gap-12 lg:grid-cols-2">
           <div>
             <h2 className="font-serif text-3xl font-black leading-tight text-primary md:text-4xl">
-              El inglés que abre puertas, el acompañamiento que necesitas.
+              Un centro de inglés en Las Flores, con clases los sábados
             </h2>
             <p className="mt-6 text-base leading-7 text-slate-600">
-              ELC Las Flores combina excelencia académica y un acompañamiento
-              cercano para guiarte paso a paso en tu aprendizaje.
+              The English Language Center da clases de inglés en Las Flores,
+              Masaya, para niños, jóvenes y adultos.
             </p>
             <p className="mt-4 text-base leading-7 text-slate-600">
-              Fundado en 2026 en Las Flores, Masaya, ofrecemos grupos sabatinos
-              de A1 a B2 con docentes que te conocen por tu nombre.
+              Abrimos en 2026 con grupos de A1 a B2 todos los sábados. Antes de
+              empezar haces un examen de ubicación gratis para saber en qué
+              nivel entras.
             </p>
           </div>
 

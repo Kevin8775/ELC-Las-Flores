@@ -43,7 +43,7 @@ export function LandingHeader() {
           </div>
         </Link>
 
-        <div className="hidden items-center gap-8 text-sm text-slate-600 md:flex">
+        <div className="hidden items-center gap-8 text-sm text-slate-600 lg:flex">
           {navLinks.map((link) => (
             <a key={link.href} className="transition hover:text-primary" href={link.href}>
               {link.label}
@@ -56,14 +56,14 @@ export function LandingHeader() {
             href={WHATSAPP_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden items-center gap-2 rounded-full bg-whatsapp px-4 py-2.5 text-sm font-bold text-[#052e16] shadow-lg shadow-whatsapp/20 transition hover:-translate-y-0.5 hover:bg-whatsapp-dark md:inline-flex"
+            className="hidden items-center gap-2 rounded-full bg-whatsapp px-4 py-2.5 text-sm font-bold text-[#052e16] shadow-lg shadow-whatsapp/20 transition hover:-translate-y-0.5 hover:bg-whatsapp-dark lg:inline-flex"
           >
             <MessageCircle className="h-4 w-4" />
-            Contactar
+            Escribir por WhatsApp
           </a>
           <button
             type="button"
-            className="flex items-center justify-center rounded-full p-2 text-slate-600 transition hover:bg-slate-100 md:hidden"
+            className="flex items-center justify-center rounded-full p-2 text-slate-600 transition hover:bg-slate-100 lg:hidden"
             onClick={() => setOpen(!open)}
             aria-label={open ? "Cerrar menú" : "Abrir menú"}
           >
@@ -73,7 +73,7 @@ export function LandingHeader() {
       </nav>
 
       <div
-        className={`overflow-hidden border-t border-slate-200 bg-white md:hidden transition-all duration-300 ease-out ${
+        className={`overflow-hidden border-t border-slate-200 bg-white lg:hidden transition-all duration-300 ease-out ${
           open ? "max-h-[400px] opacity-100" : "max-h-0 opacity-0 border-t-0"
         }`}
       >
@@ -96,7 +96,7 @@ export function LandingHeader() {
             onClick={() => setOpen(false)}
           >
             <MessageCircle className="h-4 w-4" />
-            Contactar por WhatsApp
+            Escribir por WhatsApp
           </a>
         </div>
       </div>

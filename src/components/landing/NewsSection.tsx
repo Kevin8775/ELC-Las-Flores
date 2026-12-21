@@ -76,7 +76,7 @@ export function NewsSection() {
       <div className="mx-auto max-w-6xl px-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <h2 className="font-serif text-3xl font-black text-primary md:text-4xl">Noticias y novedades</h2>
-          <p className="max-w-xl text-slate-500">Mantente al día con los comunicados, eventos y actividades de nuestra institución.</p>
+          <p className="max-w-xl text-slate-500">Comunicados, eventos y logros que publica el centro.</p>
         </div>
 
         <div className="mt-10 grid gap-5 md:grid-cols-3">
@@ -127,8 +127,8 @@ export function NewsSection() {
 
         <div className="mx-auto mt-14 max-w-lg">
           <div className="elc-card-pro p-8">
-            <h3 className="text-center font-serif text-xl font-bold text-primary">Déjanos tu comentario</h3>
-            <p className="mt-2 text-center text-sm text-slate-500">¿Qué opinas de nuestras noticias? Te leemos.</p>
+            <h3 className="text-center font-serif text-xl font-bold text-primary">Comenta una noticia</h3>
+            <p className="mt-2 text-center text-sm text-slate-500">Tu comentario lo revisa el equipo antes de publicarlo.</p>
 
             {sent ? (
               <div className="mt-6 rounded-2xl bg-green-50 p-6 text-center">

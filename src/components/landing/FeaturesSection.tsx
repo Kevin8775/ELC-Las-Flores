@@ -1,15 +1,15 @@
 const features = [
   {
-    title: "Acompañamiento humano",
-    text: "Te guiamos paso a paso con atención personalizada para que alcances tus metas.",
+    title: "Examen de ubicación gratis",
+    text: "Es presencial y sin costo: con él sabes en qué nivel empiezas.",
   },
   {
-    title: "Inglés para el mundo",
-    text: "Desarrolla habilidades reales de comunicación para conectar con oportunidades internacionales.",
+    title: "Clases los sábados",
+    text: "Una vez por semana, con el horario que corresponde a tu nivel y edad.",
   },
   {
-    title: "Examen de ubicación",
-    text: "Evaluamos tu nivel de inglés sin costo para colocarte en el grupo adecuado.",
+    title: "Niveles A1 a B2",
+    text: "Cuatro niveles del Marco Común Europeo, en grupos por edad y nivel.",
   },
 ];
 
@@ -18,7 +18,7 @@ export function FeaturesSection() {
     <section className="elc-section-alt relative py-20">
       <div className="relative mx-auto max-w-4xl px-4">
         <h2 className="font-serif text-3xl font-black text-primary md:text-4xl">
-          Lo que nos hace diferentes
+          Qué ofrecemos
         </h2>
 
         <dl className="mt-10 divide-y divide-slate-200/80 border-y border-slate-200/80">
