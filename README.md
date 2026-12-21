@@ -9,6 +9,12 @@ Aplicacion web full-stack para **The English Language Center - Las Flores - Masa
 - NextAuth (credenciales con roles)
 - React PDF / jsPDF para reportes y recibos
 
+## Deployment
+
+- Frontend: Vercel (deploys from the connected branch).
+- Backend: Render via `backend/render.yaml` (deploys only from the `main` branch).
+- All work happens on the `dev` branch; `main` is only for deployable merges.
+
 ## Modulos implementados (base inicial)
 
 - Landing page publica con secciones institucionales y noticias
