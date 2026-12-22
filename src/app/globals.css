@@ -159,6 +159,53 @@ html {
   }
 }
 
+/* Coverflow 3D del carrusel: escena con perspectiva y bordes desvanecidos. */
+.elc-cover-scene {
+  perspective: 1200px;
+  perspective-origin: center;
+}
+
+.elc-cover-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+
+/* Un solo número manda: --offset (distancia con vuelta en anillo al índice activo)
+   y --abs (su valor absoluto) colocan, rotan y escalan cada tarjeta.
+   La rotación se acota a ±45°: más allá de un paso la tarjeta quedaría de canto. */
+.elc-cover-item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  backface-visibility: hidden;
+  transform:
+    translate(-50%, -50%)
+    translateX(calc(var(--offset) * 46%))
+    translateZ(calc(var(--abs) * -120px))
+    rotateY(calc(clamp(-1, var(--offset), 1) * -45deg))
+    scale(calc(1 - var(--abs) * 0.12));
+  transition:
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Solo las tarjetas cerca del centro ganan capa propia de composición. */
+.elc-cover-near {
+  will-change: transform, opacity;
+}
+
+/* Móvil: ángulos y profundidad reducidos para que la central respire. */
+@media (max-width: 640px) {
+  .elc-cover-item {
+    transform:
+      translate(-50%, -50%)
+      translateX(calc(var(--offset) * 42%))
+      translateZ(calc(var(--abs) * -60px))
+      rotateY(calc(clamp(-1, var(--offset), 1) * -30deg))
+      scale(calc(1 - var(--abs) * 0.15));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .elc-hero-step,
   .elc-kb {
@@ -167,6 +214,12 @@ html {
 
   .elc-magnetic {
     transition: none;
+  }
+
+  /* Sin rotación ni profundidad: todas las tarjetas quedan planas, apiladas
+     detrás de la central (opacidad 1) — el cambio es un simple swap. */
+  .elc-cover-item {
+    transform: translate(-50%, -50%);
   }
 
   *,

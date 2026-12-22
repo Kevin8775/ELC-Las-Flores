@@ -22,6 +22,8 @@ type SlideData = {
 
 const AUTO_INTERVAL = 5000;
 const SWIPE_THRESHOLD = 50;
+/** Imágenes montadas hasta esta distancia al centro (offset). */
+const RENDER_RANGE = 3;
 
 export function LandingCarousel() {
   const [slides, setSlides] = useState<SlideData[]>([]);
@@ -60,7 +62,9 @@ export function LandingCarousel() {
   }, [clearTimer, total]);
 
   useEffect(() => {
-    if (!paused && total > 0) startTimer();
+    // Sin autoplay para quien pidió reducir el movimiento.
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!paused && total > 0 && !reduced) startTimer();
     else clearTimer();
     return clearTimer;
   }, [paused, startTimer, clearTimer, total]);
@@ -100,12 +104,21 @@ export function LandingCarousel() {
     setTouchDeltaX(0);
   };
 
+  /** Distancia más corta al índice activo, con vuelta en anillo (-total/2 .. total/2). */
+  const offsetFor = (i: number) => {
+    let d = i - activeIndex;
+    if (total > 0) {
+      if (d > total / 2) d -= total;
+      else if (d < -total / 2) d += total;
+    }
+    return d;
+  };
+
   if (slides.length === 0) return null;
 
   return (
     <section
-      className="relative w-full overflow-hidden"
-      style={{ height: "clamp(50vh, 75vh, 100vh)" }}
+      className="group relative h-[340px] w-full overflow-hidden sm:h-[440px] lg:h-[500px]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onTouchStart={handleTouchStart}
@@ -115,33 +128,55 @@ export function LandingCarousel() {
       aria-roledescription="carrusel"
       aria-label="Galería de imágenes institucionales"
     >
-      {slides.map((slide, i) => (
-        <div
-          key={slide.id}
-          className="absolute inset-0 transition-opacity duration-1000 ease-in-out"
-          style={{ opacity: i === activeIndex ? 1 : 0 }}
-          role="group"
-          aria-roledescription="slide"
-          aria-label={`Imagen ${i + 1} de ${total}`}
-          aria-hidden={i !== activeIndex}
-        >
-          <Image
-            src={slide.src}
-            alt={slide.alt || ""}
-            fill
-            className={`object-contain ${i === activeIndex ? "elc-kb" : ""}`}
-            priority={i <= 1}
-            sizes="100vw"
-          />
+      {/* Máscara solo sobre la escena: las flechas y los dots quedan fuera. */}
+      <div className="elc-cover-mask absolute inset-0">
+        <div className="elc-cover-scene h-full w-full">
+          <ul className="relative h-full w-full list-none">
+            {slides.map((slide, i) => {
+              const offset = offsetFor(i);
+              const abs = Math.abs(offset);
+              const isActive = offset === 0;
+              return (
+                <li
+                  key={slide.id}
+                  className={`elc-cover-item aspect-video w-[86vw] overflow-hidden rounded-2xl shadow-[0_25px_50px_-12px_rgba(30,58,95,0.35)] sm:w-[62vw] lg:w-[min(640px,58vw)] ${
+                    abs <= 2 ? "elc-cover-near" : ""
+                  }`}
+                  style={
+                    {
+                      "--offset": offset,
+                      "--abs": abs,
+                      opacity: abs > RENDER_RANGE ? 0 : 1 - abs * 0.3,
+                      zIndex: 20 - Math.min(abs, 10),
+                      pointerEvents: isActive ? "auto" : "none",
+                    } as React.CSSProperties
+                  }
+                  role="group"
+                  aria-roledescription="slide"
+                  aria-label={`Imagen ${i + 1} de ${total}`}
+                  aria-hidden={!isActive}
+                >
+                  {abs <= RENDER_RANGE && (
+                    <Image
+                      src={slide.src}
+                      alt={slide.alt || ""}
+                      fill
+                      className={`object-cover ${isActive ? "elc-kb" : ""}`}
+                      priority={abs <= 1}
+                      sizes="(max-width: 640px) 86vw, (max-width: 1024px) 62vw, 640px"
+                    />
+                  )}
+                </li>
+              );
+            })}
+          </ul>
         </div>
-      ))}
-
-      <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/30" />
+      </div>
 
       <button
         type="button"
         onClick={prev}
-        className="absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white opacity-100 backdrop-blur-sm transition-[opacity,background-color] duration-300 hover:bg-black/50 sm:opacity-0 sm:group-hover:opacity-100 sm:left-5 sm:h-12 sm:w-12"
+        className="absolute left-3 top-1/2 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-slate-700 shadow-lg ring-1 ring-slate-200 transition-[opacity,background-color] duration-300 hover:bg-white sm:left-5 sm:h-12 sm:w-12"
         aria-label="Imagen anterior"
       >
         <ChevronLeft className="h-5 w-5" />
@@ -149,13 +184,13 @@ export function LandingCarousel() {
       <button
         type="button"
         onClick={next}
-        className="absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white opacity-100 backdrop-blur-sm transition-[opacity,background-color] duration-300 hover:bg-black/50 sm:opacity-0 sm:group-hover:opacity-100 sm:right-5 sm:h-12 sm:w-12"
+        className="absolute right-3 top-1/2 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-slate-700 shadow-lg ring-1 ring-slate-200 transition-[opacity,background-color] duration-300 hover:bg-white sm:right-5 sm:h-12 sm:w-12"
         aria-label="Imagen siguiente"
       >
         <ChevronRight className="h-5 w-5" />
       </button>
 
-      <div className="absolute bottom-4 left-0 right-0 z-20 hidden items-center justify-center gap-2 sm:flex">
+      <div className="absolute bottom-4 left-0 right-0 z-30 hidden items-center justify-center gap-2 sm:flex">
         {slides.map((slide, i) => (
           <button
             key={slide.id}
@@ -163,10 +198,8 @@ export function LandingCarousel() {
             aria-label={`Ir a la imagen ${i + 1}`}
             aria-current={i === activeIndex ? "true" : undefined}
             onClick={() => goTo(i)}
-            className={`relative h-2 w-2 rounded-full after:absolute after:-inset-2 after:content-[''] transition-[scale,background-color] duration-300 ${
-              i === activeIndex
-                ? "scale-x-[2.5] bg-white"
-                : "bg-white/50 hover:bg-white/80"
+            className={`relative after:absolute after:-inset-2 after:content-[''] h-2 w-2 rounded-full transition-[scale,background-color] duration-300 ${
+              i === activeIndex ? "scale-x-[2.5] bg-primary" : "bg-slate-300 hover:bg-slate-400"
             }`}
           />
         ))}
