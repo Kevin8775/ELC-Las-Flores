@@ -22,11 +22,8 @@ type SlideData = {
 
 const AUTO_INTERVAL = 5000;
 const SWIPE_THRESHOLD = 50;
-/** Imágenes montadas hasta esta distancia al centro (offset). Más allá de 2
-   la tarjeta queda de canto (90°) o por detrás: no pinta. */
-const RENDER_RANGE = 2;
-/** Opacidad por distancia al centro: la profundidad se lee también en el tono. */
-const OPACITY_BY_DISTANCE = [1, 0.8, 0.55];
+/** Imágenes montadas hasta esta distancia al centro (offset). */
+const RENDER_RANGE = 3;
 
 export function LandingCarousel() {
   const [slides, setSlides] = useState<SlideData[]>([]);
@@ -134,7 +131,7 @@ export function LandingCarousel() {
       {/* Máscara solo sobre la escena: las flechas y los dots quedan fuera. */}
       <div className="elc-cover-mask absolute inset-0">
         <div className="elc-cover-scene h-full w-full">
-          <ul className="elc-cover-track relative h-full w-full list-none">
+          <ul className="relative h-full w-full list-none">
             {slides.map((slide, i) => {
               const offset = offsetFor(i);
               const abs = Math.abs(offset);
@@ -142,13 +139,14 @@ export function LandingCarousel() {
               return (
                 <li
                   key={slide.id}
-                  className={`elc-cover-item aspect-video w-[86vw] overflow-hidden rounded-2xl shadow-[0_25px_50px_-12px_rgba(30,58,95,0.35)] sm:w-[78vw] lg:w-[min(760px,52vw)] ${
-                    abs <= RENDER_RANGE ? "elc-cover-near" : ""
+                  className={`elc-cover-item aspect-video w-[86vw] overflow-hidden rounded-2xl shadow-[0_25px_50px_-12px_rgba(30,58,95,0.35)] sm:w-[62vw] lg:w-[min(640px,58vw)] ${
+                    abs <= 2 ? "elc-cover-near" : ""
                   }`}
                   style={
                     {
                       "--offset": offset,
-                      opacity: OPACITY_BY_DISTANCE[abs] ?? 0,
+                      "--abs": abs,
+                      opacity: abs > RENDER_RANGE ? 0 : 1 - abs * 0.3,
                       zIndex: 20 - Math.min(abs, 10),
                       pointerEvents: isActive ? "auto" : "none",
                     } as React.CSSProperties
@@ -165,7 +163,7 @@ export function LandingCarousel() {
                       fill
                       className={`object-cover ${isActive ? "elc-kb" : ""}`}
                       priority={abs <= 1}
-                      sizes="(max-width: 640px) 86vw, (max-width: 1024px) 78vw, 760px"
+                      sizes="(max-width: 640px) 86vw, (max-width: 1024px) 62vw, 640px"
                     />
                   )}
                 </li>
