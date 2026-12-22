@@ -88,8 +88,8 @@ export function FaqSection() {
                   isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
                 }`}
               >
-                <div className="min-h-0 overflow-hidden px-6 pb-5">
-                  <p className="max-w-[68ch] text-sm leading-7 text-slate-600">{faq.respuesta}</p>
+                <div className="min-h-0 overflow-hidden">
+                  <p className="max-w-[68ch] px-6 pb-5 text-sm leading-7 text-slate-600">{faq.respuesta}</p>
                 </div>
               </div>
             </div>

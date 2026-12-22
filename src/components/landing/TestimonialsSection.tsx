@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { Loader2, Quote, Send } from "lucide-react";
+import { Modal } from "@/components/ui/Modal";
 
 type Testimonial = {
   id: string;
@@ -10,6 +11,57 @@ type Testimonial = {
   texto: string;
   rol?: string;
 };
+
+/** Tarjeta de testimonio: texto recortado a 4 líneas (todas iguales) y
+    "Leer más" solo cuando de verdad quedó algo cortado. */
+function TestimonialCard({ item }: { item: Testimonial }) {
+  const textRef = useRef<HTMLParagraphElement>(null);
+  const [truncated, setTruncated] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const el = textRef.current;
+    if (el) setTruncated(el.scrollHeight > el.clientHeight + 1);
+  }, [item.texto]);
+
+  return (
+    <>
+      <article className="elc-card-pro relative flex h-full flex-col overflow-hidden p-7">
+        <Quote className="h-8 w-8 text-primary/10" />
+        {/* Altura fija de 4 líneas: todas las tarjetas miden igual, corto o largo. */}
+        <p ref={textRef} className="mt-4 min-h-[112px] line-clamp-4 leading-7 text-slate-600">
+          &ldquo;{item.texto}&rdquo;
+        </p>
+        <div className="mt-2 h-5">
+          {truncated && (
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              className="text-sm font-semibold text-primary transition hover:text-primary-light"
+            >
+              Leer más
+            </button>
+          )}
+        </div>
+        <div className="mt-auto flex items-center gap-3 border-t border-slate-100 pt-4">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
+            {item.nombre.charAt(0)}
+          </div>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-slate-900">{item.nombre}</p>
+            <p className="min-h-[16px] truncate text-xs text-slate-500">{item.rol || "\u00A0"}</p>
+          </div>
+        </div>
+      </article>
+
+      <Modal open={open} onClose={() => setOpen(false)} title={item.nombre} className="max-w-lg">
+        <p className="text-slate-600">&ldquo;{item.texto}&rdquo;</p>
+        <p className="mt-4 text-sm font-semibold text-slate-900">{item.nombre}</p>
+        {item.rol && <p className="text-xs text-slate-500">{item.rol}</p>}
+      </Modal>
+    </>
+  );
+}
 
 export function TestimonialsSection() {
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
@@ -81,24 +133,7 @@ export function TestimonialsSection() {
               ))
             : items.length === 0
             ? <p className="col-span-full py-8 text-center text-sm text-slate-500">Todavía no hay testimonios publicados. Puedes dejar el primero.</p>
-            : items.map((item) => (
-                <article
-                  key={item.id}
-                  className="elc-card-pro relative overflow-hidden p-7"
-                >
-                  <Quote className="h-8 w-8 text-primary/10" />
-                  <p className="mt-4 leading-7 text-slate-600">&ldquo;{item.texto}&rdquo;</p>
-                  <div className="mt-6 flex items-center gap-3 border-t border-slate-100 pt-4">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
-                      {item.nombre.charAt(0)}
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-slate-900">{item.nombre}</p>
-                      {item.rol && <p className="text-xs text-slate-500">{item.rol}</p>}
-                    </div>
-                  </div>
-                </article>
-              ))}
+            : items.map((item) => <TestimonialCard key={item.id} item={item} />)}
         </div>
 
         <div className="mx-auto mt-14 max-w-lg">
