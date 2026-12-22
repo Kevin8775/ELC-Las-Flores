@@ -15,7 +15,7 @@ const features = [
 
 export function FeaturesSection() {
   return (
-    <section className="elc-section-alt relative py-20">
+    <section className="elc-section-alt relative py-12 sm:py-16">
       <div className="relative mx-auto max-w-4xl px-4">
         <h2 className="font-serif text-3xl font-black text-primary md:text-4xl">
           Qué ofrecemos

@@ -32,13 +32,13 @@ export function LandingFooter() {
                 { href: "#faq", label: "Preguntas frecuentes" },
               ].map((link) => (
                 <li key={link.href}>
-                  <a href={link.href} className="text-sm text-slate-500 transition hover:text-primary">
+                  <a href={link.href} className="inline-block py-1.5 text-sm text-slate-500 transition hover:text-primary">
                     {link.label}
                   </a>
                 </li>
               ))}
-              <li className="pt-2">
-                <a href="/login" className="text-xs text-slate-500 transition hover:text-primary">
+              <li>
+                <a href="/login" className="inline-block py-2 text-xs text-slate-500 transition hover:text-primary">
                   Acceso admin
                 </a>
               </li>

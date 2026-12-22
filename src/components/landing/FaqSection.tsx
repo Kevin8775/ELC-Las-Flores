@@ -42,7 +42,7 @@ export function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <section id="faq" className="elc-section-alt mx-auto max-w-6xl px-4 py-20">
+    <section id="faq" className="elc-section-alt mx-auto max-w-6xl px-4 py-16 sm:py-24">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -84,12 +84,12 @@ export function FaqSection() {
                 />
               </button>
               <div
-                className={`overflow-hidden transition-all duration-300 ease-out ${
-                  isOpen ? "max-h-[300px] opacity-100" : "max-h-0 opacity-0"
+                className={`grid transition-[grid-template-rows] duration-300 ease-out ${
+                  isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
                 }`}
               >
-                <div className="px-6 pb-5">
-                  <p className="text-sm leading-7 text-slate-600">{faq.respuesta}</p>
+                <div className="min-h-0 overflow-hidden px-6 pb-5">
+                  <p className="max-w-[68ch] text-sm leading-7 text-slate-600">{faq.respuesta}</p>
                 </div>
               </div>
             </div>

@@ -141,7 +141,7 @@ export function LandingCarousel() {
       <button
         type="button"
         onClick={prev}
-        className="absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white opacity-100 backdrop-blur-sm transition-all hover:bg-black/50 sm:opacity-0 sm:group-hover:opacity-100 sm:left-5 sm:h-12 sm:w-12"
+        className="absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white opacity-100 backdrop-blur-sm transition-[opacity,background-color] duration-300 hover:bg-black/50 sm:opacity-0 sm:group-hover:opacity-100 sm:left-5 sm:h-12 sm:w-12"
         aria-label="Imagen anterior"
       >
         <ChevronLeft className="h-5 w-5" />
@@ -149,7 +149,7 @@ export function LandingCarousel() {
       <button
         type="button"
         onClick={next}
-        className="absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white opacity-100 backdrop-blur-sm transition-all hover:bg-black/50 sm:opacity-0 sm:group-hover:opacity-100 sm:right-5 sm:h-12 sm:w-12"
+        className="absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white opacity-100 backdrop-blur-sm transition-[opacity,background-color] duration-300 hover:bg-black/50 sm:opacity-0 sm:group-hover:opacity-100 sm:right-5 sm:h-12 sm:w-12"
         aria-label="Imagen siguiente"
       >
         <ChevronRight className="h-5 w-5" />
@@ -163,10 +163,10 @@ export function LandingCarousel() {
             aria-label={`Ir a la imagen ${i + 1}`}
             aria-current={i === activeIndex ? "true" : undefined}
             onClick={() => goTo(i)}
-            className={`rounded-full transition-all duration-300 ${
+            className={`relative h-2 w-2 rounded-full after:absolute after:-inset-2 after:content-[''] transition-[scale,background-color] duration-300 ${
               i === activeIndex
-                ? "h-2.5 w-8 bg-white"
-                : "h-2 w-2 bg-white/50 hover:bg-white/80"
+                ? "scale-x-[2.5] bg-white"
+                : "bg-white/50 hover:bg-white/80"
             }`}
           />
         ))}

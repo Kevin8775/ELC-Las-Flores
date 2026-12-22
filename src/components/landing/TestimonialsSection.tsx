@@ -54,7 +54,7 @@ export function TestimonialsSection() {
   const items = testimonials;
 
   return (
-    <section id="testimonios" className="relative bg-white py-20">
+    <section id="testimonios" className="relative bg-white py-16 sm:py-24">
       <div className="absolute inset-0 bg-[linear-gradient(180deg,#f8fbff_0%,#f0f6ff_50%,#f8fbff_100%)]" />
       <div className="relative mx-auto max-w-6xl px-4">
         <div className="text-center">
@@ -142,7 +142,7 @@ export function TestimonialsSection() {
                   <input
                     id="t-rol"
                     type="text"
-                    placeholder="Tu rol (ej: Madre de familia, Estudiante) — opcional"
+                    placeholder="Tu rol (opcional): Madre de familia, Estudiante"
                     value={rol}
                     onChange={(e) => setRol(e.target.value)}
                     className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm placeholder:text-slate-500 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"

@@ -15,7 +15,7 @@ export function BackToTop() {
 
   return (
     <div
-      className={`fixed bottom-5 left-5 z-40 transition-all duration-300 ${
+      className={`fixed bottom-5 left-5 z-40 transition-[opacity,scale] duration-300 ${
         visible ? "opacity-100 scale-100" : "opacity-0 scale-90 pointer-events-none"
       }`}
     >

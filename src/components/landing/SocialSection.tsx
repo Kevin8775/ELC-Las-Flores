@@ -7,7 +7,7 @@ const socialLinks = [
 
 export function SocialSection() {
   return (
-    <section className="relative overflow-hidden bg-primary py-20">
+    <section className="relative overflow-hidden bg-primary py-14 sm:py-20 elc-on-dark">
       <div className="relative mx-auto max-w-6xl px-4 text-center">
         <h2 className="font-serif text-3xl font-black text-white md:text-4xl">
           Síguenos en redes

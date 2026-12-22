@@ -110,6 +110,24 @@ html {
   scale: 0.97;
 }
 
+/* Focus visible temático (taste.md: anillo del color de marca, con offset). */
+.landing-type :is(a, button):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* En secciones oscuras el anillo usa el accent claro: el azul no se vería. */
+.landing-type .elc-on-dark :is(a, button):focus-visible {
+  outline-color: var(--accent-light);
+}
+
+/* En pantallas táctiles no hay hover: neutraliza el lift de los CTAs. */
+@media (hover: none) {
+  .landing-type .hover\:-translate-y-0\.5:hover {
+    translate: none;
+  }
+}
+
 /* Botón magnético: el CTA sigue al cursor unos píxeles y vuelve al lugar. */
 .elc-magnetic {
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
@@ -179,6 +197,39 @@ html {
   box-shadow:
     0 2px 6px rgb(0 0 0 / 0.05),
     0 12px 32px -8px rgb(0 0 0 / 0.12);
+}
+
+/* Superficies del navegador (taste.md: el paso que más se salta). */
+::selection {
+  background: var(--primary);
+  color: #fff;
+}
+
+:root {
+  caret-color: var(--primary);
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+  background-clip: padding-box;
 }
 
 

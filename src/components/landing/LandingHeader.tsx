@@ -73,7 +73,7 @@ export function LandingHeader() {
       </nav>
 
       <div
-        className={`origin-top-right overflow-hidden border-t border-slate-200 bg-white transition-all duration-300 ease-out lg:hidden ${
+        className={`origin-top-right overflow-hidden border-t border-slate-200 bg-white transition-[max-height,opacity,transform] duration-300 ease-out lg:hidden ${
           open
             ? "max-h-[400px] translate-y-0 scale-100 opacity-100"
             : "max-h-0 -translate-y-2 scale-95 border-t-0 opacity-0"
@@ -84,7 +84,7 @@ export function LandingHeader() {
             <a
               key={link.href}
               href={link.href}
-              className="text-sm font-medium text-slate-700 transition hover:text-primary"
+              className="py-2.5 text-sm font-medium text-slate-700 transition hover:text-primary"
               onClick={() => setOpen(false)}
             >
               {link.label}

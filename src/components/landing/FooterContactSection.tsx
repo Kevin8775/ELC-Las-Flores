@@ -5,8 +5,8 @@ const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent
 
 export function FooterContactSection() {
   return (
-    <section id="contacto" className="mx-auto max-w-6xl px-4 pt-20 pb-16">
-      <div className="relative overflow-hidden rounded-[28px] bg-primary shadow-2xl shadow-primary/20">
+    <section id="contacto" className="mx-auto max-w-6xl px-4 pt-16 pb-14 sm:pt-24 sm:pb-20">
+      <div className="elc-on-dark relative overflow-hidden rounded-[28px] bg-primary shadow-2xl shadow-primary/20">
         <div className="relative grid items-center gap-10 px-8 py-14 md:grid-cols-2 md:px-12">
           <div>
             <h2 className="font-serif text-3xl font-black text-white leading-tight md:text-4xl">

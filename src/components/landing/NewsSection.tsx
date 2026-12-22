@@ -72,7 +72,7 @@ export function NewsSection() {
   const items = noticias;
 
   return (
-    <section id="noticias" className="bg-white py-16">
+    <section id="noticias" className="bg-white py-12 sm:py-16">
       <div className="mx-auto max-w-6xl px-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <h2 className="font-serif text-3xl font-black text-primary md:text-4xl">Noticias y novedades</h2>
@@ -81,47 +81,46 @@ export function NewsSection() {
 
         <div
           key={loading ? "skeleton" : "content"}
-          className="mt-10 grid animate-fade-in gap-5 md:grid-cols-3"
+          className="mt-10 animate-fade-in border-t border-slate-200"
         >
           {loading
             ? Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="animate-pulse rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <div className="h-5 w-20 rounded-full bg-slate-200" />
+                <div key={i} className="flex animate-pulse items-center gap-6 border-b border-slate-200 py-6">
+                  <div className="h-20 w-32 shrink-0 rounded-xl bg-slate-200 md:h-24 md:w-56" />
+                  <div className="flex-1 space-y-3">
                     <div className="h-4 w-24 rounded bg-slate-200" />
+                    <div className="h-6 w-2/3 rounded bg-slate-200" />
                   </div>
-                  <div className="mt-5 h-6 w-3/4 rounded bg-slate-200" />
-                  <div className="mt-3 h-4 w-full rounded bg-slate-200" />
                 </div>
               ))
             : items.length === 0
-            ? <p className="col-span-full py-8 text-center text-sm text-slate-500">Aún no hay noticias publicadas.</p>
+            ? <p className="py-8 text-center text-sm text-slate-500">Aún no hay noticias publicadas.</p>
             : items.slice(0, 6).map((item) => {
                 const firstImage = item.imagenes?.[0];
                 return (
                   <article
                     key={item.id}
-                    className="elc-card-pro overflow-hidden"
+                    className="flex flex-col gap-4 border-b border-slate-200 py-6 md:flex-row md:items-center md:gap-6"
                   >
                     {firstImage && (
-                      <div className="relative aspect-video w-full">
+                      <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-xl md:w-56">
                         <Image
                           src={firstImage.url}
                           alt={firstImage.alt || item.titulo}
                           fill
                           className="object-cover"
-                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 33vw, 400px"
+                          sizes="(max-width: 768px) 100vw, 224px"
                         />
                       </div>
                     )}
-                    <div className="p-6">
+                    <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-3">
                         <span className="text-xs font-semibold uppercase tracking-[0.14em] text-primary-light">
                           {item.categoria}
                         </span>
                         <span className="text-xs text-slate-500">{formatDate(item.createdAt)}</span>
                       </div>
-                      <h3 className="mt-5 text-xl font-bold text-slate-900">{item.titulo}</h3>
+                      <h3 className="mt-2 text-lg font-bold text-slate-900 md:text-xl">{item.titulo}</h3>
                     </div>
                   </article>
                 );
