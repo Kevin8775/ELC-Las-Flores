@@ -50,6 +50,7 @@ prisma/              # legacy seed script (root)
 - Naming: PascalCase for React components; kebab/camel for backend route files (e.g. `control-pagos.ts`, `docentes.ts`).
 - Add `"use client"` only when the component needs interactivity/browser APIs.
 - Fetch data via the wrappers in `src/lib/api.ts` (`api`, `apiUpload`). Auth token is read from the `session_token` cookie and sent as `Authorization: Bearer <token>`.
+- Animation: `gsap` is installed as an approved exception to the no-animation-libraries preference — it powers `FoldText` (landing hero headline). Everything else animates with CSS/Tailwind or the existing rAF patterns (`PhotoRowsSection`, `CardSwap`); always respect `prefers-reduced-motion`.
 
 ### Backend
 
