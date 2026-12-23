@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
-import { Loader2, Quote, Send } from "lucide-react";
+import { Loader2, Pause, Play, Quote, Send } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
+import CardSwap, { Card } from "./CardSwap";
 
 type Testimonial = {
   id: string;
@@ -12,12 +13,11 @@ type Testimonial = {
   rol?: string;
 };
 
-/** Tarjeta de testimonio: texto recortado a 4 líneas (todas iguales) y
-    "Leer más" solo cuando de verdad quedó algo cortado. */
-function TestimonialCard({ item }: { item: Testimonial }) {
+/** Contenido de una tarjeta del mazo: texto recortado a 4 líneas (todas
+    iguales) y "Leer más" solo cuando de verdad quedó algo cortado. */
+function TestimonialBody({ item, onReadMore }: { item: Testimonial; onReadMore: () => void }) {
   const textRef = useRef<HTMLParagraphElement>(null);
   const [truncated, setTruncated] = useState(false);
-  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const el = textRef.current;
@@ -25,41 +25,33 @@ function TestimonialCard({ item }: { item: Testimonial }) {
   }, [item.texto]);
 
   return (
-    <>
-      <article className="elc-card-pro relative flex h-full flex-col overflow-hidden p-7">
-        <Quote className="h-8 w-8 text-primary/10" />
-        {/* Altura fija de 4 líneas: todas las tarjetas miden igual, corto o largo. */}
-        <p ref={textRef} className="mt-4 min-h-[112px] line-clamp-4 leading-7 text-slate-600">
-          &ldquo;{item.texto}&rdquo;
-        </p>
-        <div className="mt-2 h-5">
-          {truncated && (
-            <button
-              type="button"
-              onClick={() => setOpen(true)}
-              className="text-sm font-semibold text-primary transition hover:text-primary-light"
-            >
-              Leer más
-            </button>
-          )}
+    <div className="flex h-full flex-col p-5 sm:p-6">
+      <Quote className="h-7 w-7 text-primary/10" />
+      {/* Altura fija de 4 líneas: todas las tarjetas miden igual, corto o largo. */}
+      <p ref={textRef} className="mt-3 line-clamp-4 text-sm leading-6 text-slate-600">
+        &ldquo;{item.texto}&rdquo;
+      </p>
+      <div className="mt-2 h-5">
+        {truncated && (
+          <button
+            type="button"
+            onClick={onReadMore}
+            className="text-sm font-semibold text-primary transition hover:text-primary-light"
+          >
+            Leer más
+          </button>
+        )}
+      </div>
+      <div className="mt-auto flex items-center gap-3 border-t border-slate-100 pt-3">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
+          {item.nombre.charAt(0)}
         </div>
-        <div className="mt-auto flex items-center gap-3 border-t border-slate-100 pt-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
-            {item.nombre.charAt(0)}
-          </div>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-slate-900">{item.nombre}</p>
-            <p className="min-h-[16px] truncate text-xs text-slate-500">{item.rol || "\u00A0"}</p>
-          </div>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold text-slate-900">{item.nombre}</p>
+          <p className="min-h-[16px] truncate text-xs text-slate-500">{item.rol || "\u00A0"}</p>
         </div>
-      </article>
-
-      <Modal open={open} onClose={() => setOpen(false)} title={item.nombre} className="max-w-lg">
-        <p className="text-slate-600">&ldquo;{item.texto}&rdquo;</p>
-        <p className="mt-4 text-sm font-semibold text-slate-900">{item.nombre}</p>
-        {item.rol && <p className="text-xs text-slate-500">{item.rol}</p>}
-      </Modal>
-    </>
+      </div>
+    </div>
   );
 }
 
@@ -72,12 +64,23 @@ export function TestimonialsSection() {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [paused, setPaused] = useState(false);
+  const [reduce, setReduce] = useState(false);
 
   useEffect(() => {
     api<{ testimonios: Testimonial[] }>("/testimonios")
       .then((data) => setTestimonials(data.testimonios))
       .catch(() => {})
       .finally(() => setLoading(false));
+  }, []);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduce(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -103,7 +106,7 @@ export function TestimonialsSection() {
     }
   };
 
-  const items = testimonials;
+  const open = openIndex !== null ? testimonials[openIndex] : null;
 
   return (
     <section id="testimonios" className="relative bg-white py-16 sm:py-24">
@@ -113,28 +116,62 @@ export function TestimonialsSection() {
           <h2 className="font-serif text-3xl font-black text-primary md:text-4xl">Lo que dicen de nosotros</h2>
         </div>
 
-        <div
-          key={loading ? "skeleton" : "content"}
-          className="mt-12 grid animate-fade-in gap-6 md:grid-cols-2 lg:grid-cols-3"
-        >
-          {loading
-            ? Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="animate-pulse rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                  <div className="h-4 w-3/4 rounded bg-slate-200" />
-                  <div className="mt-4 space-y-2">
-                    <div className="h-3 w-full rounded bg-slate-200" />
-                    <div className="h-3 w-5/6 rounded bg-slate-200" />
-                  </div>
-                  <div className="mt-4 flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-full bg-slate-200" />
-                    <div className="h-3 w-24 rounded bg-slate-200" />
-                  </div>
+        {loading ? (
+          <div className="mt-12 grid animate-fade-in gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="animate-pulse rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <div className="h-4 w-3/4 rounded bg-slate-200" />
+                <div className="mt-4 space-y-2">
+                  <div className="h-3 w-full rounded bg-slate-200" />
+                  <div className="h-3 w-5/6 rounded bg-slate-200" />
                 </div>
-              ))
-            : items.length === 0
-            ? <p className="col-span-full py-8 text-center text-sm text-slate-500">Todavía no hay testimonios publicados. Puedes dejar el primero.</p>
-            : items.map((item) => <TestimonialCard key={item.id} item={item} />)}
-        </div>
+                <div className="mt-4 flex items-center gap-3">
+                  <div className="h-10 w-10 rounded-full bg-slate-200" />
+                  <div className="h-3 w-24 rounded bg-slate-200" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : testimonials.length === 0 ? (
+          <p className="mt-12 py-8 text-center text-sm text-slate-500">
+            Todavía no hay testimonios publicados. Puedes dejar el primero.
+          </p>
+        ) : (
+          <div className="mt-12 animate-fade-in">
+            {/* Altura fija: el mazo calcula su escala con base en este contenedor. */}
+            <div className="h-[480px] sm:h-[600px]">
+              <CardSwap
+                label="Testimonios"
+                autoplay={!paused}
+                onCardClick={(index, isFront) => {
+                  if (isFront) setOpenIndex(index);
+                }}
+              >
+                {testimonials.map((item, index) => (
+                  <Card key={item.id}>
+                    <TestimonialBody item={item} onReadMore={() => setOpenIndex(index)} />
+                  </Card>
+                ))}
+              </CardSwap>
+            </div>
+
+            {/* Pausa manual (WCAG 2.2.2): el mazo se mueve solo de forma
+                indefinida. Con movimiento reducido nunca arranca, no hace falta. */}
+            {testimonials.length >= 2 && !reduce && (
+              <div className="mt-2 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setPaused((p) => !p)}
+                  aria-pressed={paused}
+                  className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 shadow-sm transition hover:border-primary/40 hover:text-primary"
+                >
+                  {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+                  {paused ? "Reanudar" : "Pausar"}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
 
         <div className="mx-auto mt-14 max-w-lg">
           <div className="elc-card-pro p-8">
@@ -197,6 +234,17 @@ export function TestimonialsSection() {
           </div>
         </div>
       </div>
+
+      <Modal
+        open={open !== null}
+        onClose={() => setOpenIndex(null)}
+        title={open?.nombre ?? ""}
+        className="max-w-lg"
+      >
+        <p className="text-slate-600">&ldquo;{open?.texto}&rdquo;</p>
+        <p className="mt-4 text-sm font-semibold text-slate-900">{open?.nombre}</p>
+        {open?.rol && <p className="text-xs text-slate-500">{open.rol}</p>}
+      </Modal>
     </section>
   );
 }
