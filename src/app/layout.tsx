@@ -38,9 +38,8 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
-  icons: {
-    icon: "/LogoELCLFM.webp",
-  },
+  // Iconos vía file conventions (src/app/favicon.ico + src/app/apple-icon.png):
+  // declararlos aquí generaba un <link> competidor con el .ico de la academia.
   openGraph: {
     title: "ELC Las Flores - Centro de Inglés Sabatino | Las Flores, Masaya",
     description:
