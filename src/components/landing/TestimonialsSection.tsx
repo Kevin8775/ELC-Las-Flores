@@ -139,7 +139,7 @@ export function TestimonialsSection() {
         ) : (
           <div className="mt-12 animate-fade-in">
             {/* Altura fija: el mazo calcula su escala con base en este contenedor. */}
-            <div className="h-[480px] sm:h-[600px]">
+            <div className="h-[480px] md:h-[720px]">
               <CardSwap
                 label="Testimonios"
                 autoplay={!paused}

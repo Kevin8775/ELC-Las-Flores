@@ -241,10 +241,10 @@ Card.displayName = "Card";
 const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
   (
     {
-      width = 440,
-      height = 340,
-      cardDistance = 60,
-      verticalDistance = 70,
+      width = 520,
+      height = 380,
+      cardDistance = 85,
+      verticalDistance = 85,
       depth = 90,
       skewAmount = 6,
       visibleCards = 3,
@@ -291,8 +291,8 @@ const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
       [children]
     );
     const count = cards.length;
-    const cardWidth = compact ? 310 : Math.max(40, Number(width) || 440);
-    const cardHeight = compact ? 300 : Math.max(40, Number(height) || 340);
+    const cardWidth = compact ? 310 : Math.max(40, Number(width) || 520);
+    const cardHeight = compact ? 300 : Math.max(40, Number(height) || 380);
     const visible = clamp(Math.round(visibleCards), 1, Math.max(1, count));
     // En móvil la pila va más apretada (menos distancia entre tarjetas).
     const dx = compact ? Math.min(cardDistance, 45) : cardDistance;
@@ -646,7 +646,9 @@ const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
         const s = settingsRef.current;
         const w = root.clientWidth;
         const h = root.clientHeight;
-        const scale = Math.min(1, w / s.bounds.width, h > 0 ? h / s.bounds.height : 1);
+        // Hasta 1.15: en pantallas grandes el mazo crece para llenar el
+        // contenedor en vez de quedarse pequeño y centrado con huecos.
+        const scale = Math.min(1.15, w / s.bounds.width, h > 0 ? h / s.bounds.height : 1);
         state.scale = scale > 0 ? scale : 1;
         stage.style.transform = `translate(-50%, -50%) scale(${state.scale.toFixed(4)})`;
       };
