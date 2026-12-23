@@ -17,9 +17,20 @@ const shots = [
 
 for (const { name, width, height } of shots) {
   const page = await browser.newPage({ viewport: { width, height } });
-  await page.goto(base, { waitUntil: "networkidle", timeout: 60000 });
-  // esperar animaciones de entrada (AOS) y que imagenes carguen
-  await page.waitForTimeout(2500);
+  // domcontentloaded + espera explícita: networkidle nunca se cumple en dev
+  // (el optimizer de imágenes y el HMR mantienen actividad continua).
+  await page.goto(base, { waitUntil: "domcontentloaded", timeout: 60000 });
+  await page
+    .waitForFunction(
+      () => {
+        const img = document.querySelector("main > section:first-child img");
+        return !img || img.complete;
+      },
+      { timeout: 30000 }
+    )
+    .catch(() => {});
+  // esperar animaciones de entrada y que las imágenes terminen
+  await page.waitForTimeout(3000);
   await page.screenshot({ path: `${outDir}/${name}-fold.png` });
   await page.screenshot({ path: `${outDir}/${name}-full.png`, fullPage: true });
   await page.close();
