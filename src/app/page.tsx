@@ -9,7 +9,7 @@ import { SocialSection } from "@/components/landing/SocialSection";
 import { FooterContactSection } from "@/components/landing/FooterContactSection";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import { BackToTop } from "@/components/landing/BackToTop";
-import { LandingCarousel } from "@/components/home/LandingCarousel";
+import { PhotoRowsSection } from "@/components/landing/PhotoRowsSection";
 
 export default function Home() {
   return (
@@ -17,7 +17,7 @@ export default function Home() {
       <LandingHeader />
       <main>
         <HeroSection />
-        <LandingCarousel />
+        <PhotoRowsSection />
         <AboutSection />
         <FeaturesSection />
         <TestimonialsSection />
