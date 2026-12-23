@@ -432,4 +432,268 @@ html {
   pointer-events: none;
 }
 
+/* ============================================================
+   BookCatalog — flipbook del "Material didáctico".
+   Hojas 3D puras (CSS transform + backface-visibility), sin
+   librerías. Regla del diseño: esquinas rectas en todo el libro,
+   sin border-radius en hojas ni caras (libro físico de verdad).
+   ============================================================ */
+
+.book-root:focus-visible {
+  outline: 2px solid #1e3a5f;
+  outline-offset: 6px;
+}
+
+.book-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2588 / 729;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Vista móvil: una sola página a la vez (sin lomo ni doble página). */
+.book-stage--single {
+  aspect-ratio: 1294 / 729;
+}
+
+/* Sombra del conjunto de hojas; sigue al libro (se desplaza con is-closed). */
+.book-shadow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  box-shadow: 0 26px 50px -22px rgb(15 23 42 / 0.4);
+  pointer-events: none;
+  transition: transform 0.75s cubic-bezier(0.42, 0, 0.28, 1);
+}
+
+.book-stage.is-closed .book-shadow {
+  transform: translateX(-25%);
+}
+
+/* Contenedor de las hojas: centrado cuando el libro está cerrado
+   (la portada ocupa la mitad derecha y queremos verla centrada).
+   La perspectiva vive aquí porque es el padre directo de las hojas. */
+.book-spread {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  perspective: 2600px;
+  -webkit-perspective: 2600px;
+  transition: transform 0.75s cubic-bezier(0.42, 0, 0.28, 1);
+}
+
+.book-stage.is-closed .book-spread {
+  transform: translateX(-25%);
+}
+
+/* Lomo: degradado vertical en el centro del pliego abierto. */
+.book-gutter {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: 5;
+  width: 34px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    90deg,
+    rgb(15 23 42 / 0) 0%,
+    rgb(15 23 42 / 0.07) 28%,
+    rgb(15 23 42 / 0.16) 50%,
+    rgb(15 23 42 / 0.07) 72%,
+    rgb(15 23 42 / 0) 100%
+  );
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.book-stage.is-closed .book-gutter,
+.book-stage--single .book-gutter {
+  opacity: 0;
+}
+
+/* Hoja: media página con el eje de giro en el lomo (borde izquierdo). */
+.book-leaf {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transform: rotateY(0deg);
+  transition: transform 0.75s cubic-bezier(0.42, 0, 0.28, 1);
+}
+
+.book-leaf.is-turned {
+  transform: rotateY(-180deg);
+}
+
+/* Durante el giro la hoja pasa por encima del resto (z transitorio). */
+.book-leaf.is-turning {
+  z-index: 50 !important;
+}
+
+/* Cara de la hoja: sin border-radius, volumen con sombra propia. */
+.book-face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: #fff;
+  box-shadow: 0 22px 44px -18px rgb(15 23 42 / 0.38);
+  cursor: zoom-in;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+
+.book-face--back {
+  transform: rotateY(180deg);
+}
+
+/* Sombra del lomo en el canto interior de cada cara. */
+.book-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.book-face--front::after {
+  background: linear-gradient(
+    90deg,
+    rgb(15 23 42 / 0.16) 0%,
+    rgb(15 23 42 / 0.05) 5%,
+    transparent 13%
+  );
+}
+
+.book-face--back::after {
+  background: linear-gradient(
+    270deg,
+    rgb(15 23 42 / 0.16) 0%,
+    rgb(15 23 42 / 0.05) 5%,
+    transparent 13%
+  );
+}
+
+/* Página única (móvil): sin sombra de lomo. */
+.book-stage--single .book-face::after {
+  display: none;
+}
+
+/* Sin arrastre nativo de imágenes: rompería el swipe (pointercancel). */
+.book-stage img,
+.book-zoom img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.book-face:focus-visible {
+  outline: 2px solid #1e3a5f;
+  outline-offset: -3px;
+}
+
+/* Flechas de navegación al costado del libro. */
+.book-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  color: #1e3a5f;
+  background: #fff;
+  border: 1px solid rgb(226 232 240 / 0.9);
+  box-shadow: 0 8px 20px -12px rgb(15 23 42 / 0.4);
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.book-nav:hover:not(:disabled) {
+  background: #f0f6ff;
+  transform: translateY(-1px);
+}
+
+.book-nav:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.book-nav:focus-visible {
+  outline: 2px solid #1e3a5f;
+  outline-offset: 2px;
+}
+
+/* Entrada de la página única al cambiar (móvil). */
+.book-single-page {
+  animation: book-single-in 0.35s ease-out;
+}
+
+@keyframes book-single-in {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Libro miniatura colapsado: portada ligeramente inclinada. */
+.book-mini {
+  transform: rotateY(-14deg) rotateX(4deg);
+  transform-style: preserve-3d;
+  transition: transform 0.35s ease;
+}
+
+.book-mini:hover {
+  transform: rotateY(-6deg) rotateX(2deg);
+}
+
+/* Zoom de página (lupa): overlay a pantalla completa. */
+.book-zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgb(2 6 23 / 0.88);
+}
+
+.book-zoom:focus-visible {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-leaf,
+  .book-spread,
+  .book-shadow,
+  .book-gutter,
+  .book-nav,
+  .book-mini,
+  .book-face {
+    transition: none !important;
+  }
+
+  .book-single-page {
+    animation: none;
+  }
+
+  .book-mini,
+  .book-mini:hover {
+    transform: none;
+  }
+}
+
 

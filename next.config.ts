@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "*.blob.vercel-storage.com" },
       { protocol: "https", hostname: "ik.imagekit.io" },
     ],
+    // Calidades usadas en el landing: 75 por defecto y 85 en imágenes
+    // destacadas (hero y ampliación del catálogo de material).
+    qualities: [75, 85],
   },
 };
 

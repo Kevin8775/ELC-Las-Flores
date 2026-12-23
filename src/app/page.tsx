@@ -2,6 +2,7 @@ import { LandingHeader } from "@/components/landing/LandingHeader";
 import { HeroSection } from "@/components/landing/HeroSection";
 import { AboutSection } from "@/components/landing/AboutSection";
 import { FeaturesSection } from "@/components/landing/FeaturesSection";
+import { MaterialSection } from "@/components/landing/MaterialSection";
 import { TestimonialsSection } from "@/components/landing/TestimonialsSection";
 import { NewsSection } from "@/components/landing/NewsSection";
 import { FaqSection } from "@/components/landing/FaqSection";
@@ -20,6 +21,7 @@ export default function Home() {
         <PhotoRowsSection />
         <AboutSection />
         <FeaturesSection />
+        <MaterialSection />
         <TestimonialsSection />
         <NewsSection />
         <FaqSection />

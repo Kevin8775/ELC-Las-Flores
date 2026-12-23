@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# capturas fuente del catalogo de material (en el repo solo van los WebP optimizados)
+/public/GeneralSectionOfAmericanEnglishFile.png
+/public/AmericanEnglishFile*.png
