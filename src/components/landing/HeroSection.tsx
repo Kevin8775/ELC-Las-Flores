@@ -59,8 +59,9 @@ export function HeroSection() {
           alt="Estudiantes de ELC Las Flores en el mirador del Valle con el volcán y el lago a sus espaldas"
           fill
           priority
+          quality={85}
           sizes="100vw"
-          className="object-cover object-[center_65%]"
+          className="object-cover object-[center_65%] contrast-[1.03] saturate-[1.05]"
         />
         {/* Degradado para que el texto blanco quede legible sobre la foto. */}
         <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/65 to-slate-900/45" />
