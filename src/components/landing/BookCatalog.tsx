@@ -303,7 +303,7 @@ export function BookCatalog({ autoFocus = false }: BookCatalogProps) {
       onKeyDown={onKeyDown}
       className="book-root"
     >
-      <div className="flex items-center justify-center gap-2 sm:gap-4">
+      <div className="book-row flex items-center justify-center gap-2 sm:gap-4">
         <button
           type="button"
           className="book-nav"
