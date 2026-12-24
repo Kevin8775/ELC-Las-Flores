@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { Loader2, Pause, Play, Quote, Send } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import CardSwap, { Card } from "./CardSwap";
+import Folder from "./Folder";
 
 type Testimonial = {
   id: string;
@@ -13,9 +14,10 @@ type Testimonial = {
   rol?: string;
 };
 
-/** Contenido de una tarjeta del mazo: texto recortado a 4 líneas (todas
-    iguales) y "Leer más" solo cuando de verdad quedó algo cortado. */
-function TestimonialBody({ item, onReadMore }: { item: Testimonial; onReadMore: () => void }) {
+/** Contenido de una tarjeta: texto recortado a 4 líneas (todas iguales).
+    En el mazo se pasa onReadMore para el "Leer más" (abre el Modal); en la
+    carpeta de desktop no, porque el clic ya hace zoom con el texto completo. */
+function TestimonialBody({ item, onReadMore }: { item: Testimonial; onReadMore?: () => void }) {
   const textRef = useRef<HTMLParagraphElement>(null);
   const [truncated, setTruncated] = useState(false);
 
@@ -28,11 +30,11 @@ function TestimonialBody({ item, onReadMore }: { item: Testimonial; onReadMore: 
     <div className="flex h-full flex-col p-5 sm:p-6">
       <Quote className="h-7 w-7 text-primary/10" />
       {/* Altura fija de 4 líneas: todas las tarjetas miden igual, corto o largo. */}
-      <p ref={textRef} className="mt-3 line-clamp-4 text-sm leading-6 text-slate-600">
+      <p ref={textRef} className="testimonial-text mt-3 line-clamp-4 text-sm leading-6 text-slate-600">
         &ldquo;{item.texto}&rdquo;
       </p>
       <div className="mt-2 h-5">
-        {truncated && (
+        {truncated && onReadMore && (
           <button
             type="button"
             onClick={onReadMore}
@@ -82,6 +84,37 @@ export function TestimonialsSection() {
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
   }, []);
+
+  // Breakpoints de la carpeta de desktop: definen cuántos testimonios entran
+  // en el abanico y a qué tamaño se dibuja, para que quepa siempre sin
+  // desbordar el contenedor (el abanico mide ~2.4× el ancho de la carpeta).
+  const [wide, setWide] = useState(false);
+  const [roomy, setRoomy] = useState(false);
+  useEffect(() => {
+    const mqWide = window.matchMedia("(min-width: 1024px)");
+    const mqRoomy = window.matchMedia("(min-width: 1200px)");
+    const update = () => {
+      setWide(mqWide.matches);
+      setRoomy(mqRoomy.matches);
+    };
+    update();
+    mqWide.addEventListener("change", update);
+    mqRoomy.addEventListener("change", update);
+    return () => {
+      mqWide.removeEventListener("change", update);
+      mqRoomy.removeEventListener("change", update);
+    };
+  }, []);
+
+  // Desktop: hasta 6 testimonios en la carpeta; tablet (768–1023): 4, para
+  // que las tarjetas no queden diminutas. El mazo móvil muestra todos.
+  const folderItems = useMemo(
+    () =>
+      testimonials
+        .slice(0, wide ? 6 : 4)
+        .map((item) => ({ content: <TestimonialBody item={item} /> })),
+    [testimonials, wide]
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -138,8 +171,32 @@ export function TestimonialsSection() {
           </p>
         ) : (
           <div className="mt-12 animate-fade-in">
-            {/* Altura fija: el mazo calcula su escala con base en este contenedor. */}
-            <div className="h-[480px] md:h-[720px]">
+            {/* Desktop: carpeta animada con el abanico de testimonios.
+                pt-16: las tarjetas abanicadas sobresalen por encima de la
+                carpeta y no deben tocar el título. */}
+            <div className="hidden justify-center pt-16 md:flex">
+              <Folder
+                mode="flap"
+                variant="solid"
+                layout="spread"
+                color="#1e3a5f"
+                theme="light"
+                label="Testimonios"
+                items={folderItems}
+                size={roomy ? 2.05 : wide ? 1.85 : 1.45}
+                defaultOpen
+                openOn="click"
+                peek
+                intro
+                draggable={false}
+                zoomOnClick
+              />
+            </div>
+
+            {/* Móvil: mazo de tarjetas. Sin altura fija: el sizer calcula su
+                alto con el aspect-ratio y el escalado queda idéntico (antes
+                el contenedor fijo dejaba ~100px de aire fantasma). */}
+            <div className="md:hidden">
               <CardSwap
                 label="Testimonios"
                 autoplay={!paused}
@@ -155,10 +212,11 @@ export function TestimonialsSection() {
               </CardSwap>
             </div>
 
-            {/* Pausa manual (WCAG 2.2.2): el mazo se mueve solo de forma
-                indefinida. Con movimiento reducido nunca arranca, no hace falta. */}
+            {/* Pausa manual (WCAG 2.2.2): solo el mazo se mueve solo de
+                forma indefinida; la carpeta no tiene autoplay y es de
+                desktop. Con movimiento reducido nunca arranca. */}
             {testimonials.length >= 2 && !reduce && (
-              <div className="mt-2 flex justify-center">
+              <div className="mt-2 flex justify-center md:hidden">
                 <button
                   type="button"
                   onClick={() => setPaused((p) => !p)}
