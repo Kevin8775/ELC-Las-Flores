@@ -41,6 +41,10 @@ export interface FolderProps {
   paperColor?: string;
   tabPosition?: 'left' | 'center' | 'right';
   layout?: 'spread' | 'stack' | 'row';
+  /** Calcula el fit del abanico como si hubiera este número de tarjetas:
+      mantiene el tamaño constante cuando hay menos (p. ej. la última
+      página) y evita que el abanico suba hasta tocar el título. */
+  fitCount?: number;
   size?: number;
   openOn?: 'click' | 'hover';
   open?: boolean;
@@ -48,6 +52,10 @@ export interface FolderProps {
   onOpenChange?: (open: boolean) => void;
   onItemClick?: (item: FolderEntry, index: number) => void;
   onItemDrop?: (item: FolderEntry, index: number, inside: boolean) => void;
+  /** Cambia cuando una tarjeta entra o sale del zoom (índice, -1 = ninguna). */
+  onFocusChange?: (index: number) => void;
+  /** Cambia cuando el cursor entra o sale de la carpeta. */
+  onHoverChange?: (hovered: boolean) => void;
   draggable?: boolean;
   zoomOnClick?: boolean;
   peek?: boolean;
@@ -248,6 +256,9 @@ interface Settings {
   closeOnOutsideClick: boolean;
   onItemClick?: (item: FolderEntry, index: number) => void;
   onItemDrop?: (item: FolderEntry, index: number, inside: boolean) => void;
+  onFocusChange?: (index: number) => void;
+  onHoverChange?: (hovered: boolean) => void;
+  fitCount?: number;
   tilt: number;
   bounce: number;
   speed: number;
@@ -1027,7 +1038,8 @@ const placeFlap = (
   phase: Phase,
   layout: string,
   g: Geometry,
-  pointer: number | null
+  pointer: number | null,
+  fitCount?: number
 ): Slot => {
   const rest = FLAP_REST[rank] ?? FLAP_REST[FLAP_REST.length - 1];
   const floor = g.tabH + g.h - 5 * g.scale - g.docH / 2;
@@ -1047,7 +1059,12 @@ const placeFlap = (
       };
     }
     const gap = 12 * g.scale;
-    const fit = Math.min(0.94, (g.w * 2.3 - gap * (count - 1)) / (count * g.docW));
+    // Con menos tarjetas que las de una página completa el fit crecería
+    // (tarjetas más grandes) y el abanico subiría hasta tocar el título;
+    // fitCount calcula el fit como si la página estuviera completa para
+    // mantener el tamaño constante entre páginas.
+    const ref = Math.max(count, fitCount ?? 0);
+    const fit = Math.min(0.94, (g.w * 2.3 - gap * (ref - 1)) / (ref * g.docW));
     const step = g.docW * fit + gap;
     const tidy = layout === 'row';
     return {
@@ -1076,6 +1093,7 @@ const Folder = ({
   paperColor = '#ffffff',
   tabPosition = 'right',
   layout = 'spread',
+  fitCount,
   size = 1,
   openOn = 'click',
   open,
@@ -1083,6 +1101,8 @@ const Folder = ({
   onOpenChange,
   onItemClick,
   onItemDrop,
+  onFocusChange,
+  onHoverChange,
   draggable = true,
   zoomOnClick = true,
   peek = true,
@@ -1179,6 +1199,9 @@ const Folder = ({
     closeOnOutsideClick,
     onItemClick,
     onItemDrop,
+    onFocusChange,
+    onHoverChange,
+    fitCount,
     tilt: clamp(tilt, 0, 1.5),
     bounce: clamp(bounce, 0, 1),
     speed: clamp(speed, 0.2, 3),
@@ -1240,6 +1263,14 @@ const Folder = ({
       content: { key: '', entries: null, renderer: null }
     };
 
+    // Único punto de cambio de foco: notifica al consumidor para que pueda
+    // pausar comportamientos externos (p. ej. la rotación de testimonios).
+    const focusTo = (index: number) => {
+      if (state.focus === index) return;
+      state.focus = index;
+      settingsRef.current.onFocusChange?.(index);
+    };
+
     const ensureItems = (n: number) => {
       while (state.items.length < n) {
         state.items.push({
@@ -1271,7 +1302,7 @@ const Folder = ({
       }
       if (state.items.length > n) {
         state.items.length = n;
-        if (state.focus >= n) state.focus = -1;
+        if (state.focus >= n) focusTo(-1);
         syncOutside();
       }
     };
@@ -1392,7 +1423,7 @@ const Folder = ({
     const place = (rank: number, inside: number, phase: Phase, s: Settings) => {
       if (s.g.book) return placeBook(rank, inside, phase, s.layout, s.g);
       const pointer = state.hovered ? ((state.pointerX + 1) / 2) * s.g.w : null;
-      return placeFlap(rank, inside, phase, s.layout, s.g, pointer);
+      return placeFlap(rank, inside, phase, s.layout, s.g, pointer, s.fitCount);
     };
 
     const approach = (item: ItemState, slot: Slot, s: Settings): Slot => {
@@ -1432,7 +1463,7 @@ const Folder = ({
       ranks.forEach((index, rank) => {
         state.items[index].rank = rank;
       });
-      if (state.focus >= 0 && phase !== 'open' && state.items[state.focus]?.place === 'inside') state.focus = -1;
+      if (state.focus >= 0 && phase !== 'open' && state.items[state.focus]?.place === 'inside') focusTo(-1);
 
       const intro = state.intro;
       if (!state.ready) intro.opening = s.open;
@@ -1865,7 +1896,7 @@ const Folder = ({
       drag.scale = item.place === 'out' ? item.outS : item.s.value;
       drag.clip = clipBounds();
       state.suppressClick = true;
-      if (state.focus === drag.index) state.focus = -1;
+      if (state.focus === drag.index) focusTo(-1);
       item.elevated = item.place === 'out' || !inPocket(item);
       root.dataset.dragging = '';
     };
@@ -1945,6 +1976,7 @@ const Folder = ({
       }
       if (!state.hovered) {
         state.hovered = true;
+        settingsRef.current.onHoverChange?.(true);
         if (settingsRef.current.openOn === 'hover') setOpenRef.current(true);
       }
       wake();
@@ -1952,6 +1984,7 @@ const Folder = ({
 
     const onLeave = (event: PointerEvent) => {
       if (event.pointerType === 'touch' || state.drag?.active) return;
+      if (state.hovered) settingsRef.current.onHoverChange?.(false);
       state.hovered = false;
       state.pressed = false;
       state.hoveredItem = -1;
@@ -2006,7 +2039,7 @@ const Folder = ({
       if (root.contains(event.target as Node)) return;
       const s = settingsRef.current;
       if (state.focus >= 0) {
-        state.focus = -1;
+        focusTo(-1);
         wake();
       }
       if (s.open && s.closeOnOutsideClick) setOpenRef.current(false);
@@ -2015,7 +2048,7 @@ const Folder = ({
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       if (state.focus >= 0) {
-        state.focus = -1;
+        focusTo(-1);
         wake();
         return;
       }
@@ -2062,13 +2095,13 @@ const Folder = ({
       interactive: index => settingsRef.current.open || state.items[index]?.place === 'out' || state.focus === index,
       select: index => {
         const s = settingsRef.current;
-        if (s.zoomOnClick) state.focus = state.focus === index ? -1 : index;
+        if (s.zoomOnClick) focusTo(state.focus === index ? -1 : index);
         s.onItemClick?.(s.entries[index], index);
         wake();
       },
       blur: () => {
         if (state.focus < 0) return false;
-        state.focus = -1;
+        focusTo(-1);
         wake();
         return true;
       }

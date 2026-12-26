@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { Loader2, Pause, Play, Quote, Send } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
@@ -57,6 +57,15 @@ function TestimonialBody({ item, onReadMore }: { item: Testimonial; onReadMore?:
   );
 }
 
+/** El botón de pausa vive fuera de la carpeta: sin cortar la propagación,
+    su clic cuenta como "clic fuera" (closeOnOutsideClick), cierra la
+    carpeta y marca el cierre manual que detiene la rotación. Se usa un
+    listener nativo porque el stopPropagation sintético de React no corta
+    la propagación nativa que escucha el documento. */
+function stopPointerPropagation(e: PointerEvent) {
+  e.stopPropagation();
+}
+
 export function TestimonialsSection() {
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [loading, setLoading] = useState(true);
@@ -69,6 +78,21 @@ export function TestimonialsSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [paused, setPaused] = useState(false);
   const [reduce, setReduce] = useState(false);
+  // Carpeta controlada + guards de la rotación (leídos desde los timers,
+  // por eso van en refs y no en estado).
+  const [folderOpen, setFolderOpen] = useState(true);
+  const [page, setPage] = useState(0);
+  const userClosedRef = useRef(false);
+  const focusRef = useRef(-1);
+  const hoverRef = useRef(false);
+  const pauseRef = useRef<HTMLButtonElement | null>(null);
+  // Ref callback: el botón se monta/desmonta con los datos, así que el
+  // listener se engancha y desengancha con él.
+  const attachPauseRef = useCallback((el: HTMLButtonElement | null) => {
+    pauseRef.current?.removeEventListener("pointerdown", stopPointerPropagation);
+    pauseRef.current = el;
+    el?.addEventListener("pointerdown", stopPointerPropagation);
+  }, []);
 
   useEffect(() => {
     api<{ testimonios: Testimonial[] }>("/testimonios")
@@ -90,31 +114,93 @@ export function TestimonialsSection() {
   // desbordar el contenedor (el abanico mide ~2.4× el ancho de la carpeta).
   const [wide, setWide] = useState(false);
   const [roomy, setRoomy] = useState(false);
+  const [onFolder, setOnFolder] = useState(false);
   useEffect(() => {
     const mqWide = window.matchMedia("(min-width: 1024px)");
     const mqRoomy = window.matchMedia("(min-width: 1200px)");
+    const mqFolder = window.matchMedia("(min-width: 768px)");
     const update = () => {
       setWide(mqWide.matches);
       setRoomy(mqRoomy.matches);
+      setOnFolder(mqFolder.matches);
     };
     update();
     mqWide.addEventListener("change", update);
     mqRoomy.addEventListener("change", update);
+    mqFolder.addEventListener("change", update);
     return () => {
       mqWide.removeEventListener("change", update);
       mqRoomy.removeEventListener("change", update);
+      mqFolder.removeEventListener("change", update);
     };
   }, []);
 
-  // Desktop: hasta 6 testimonios en la carpeta; tablet (768–1023): 4, para
-  // que las tarjetas no queden diminutas. El mazo móvil muestra todos.
-  const folderItems = useMemo(
-    () =>
-      testimonials
-        .slice(0, wide ? 6 : 4)
-        .map((item) => ({ content: <TestimonialBody item={item} /> })),
-    [testimonials, wide]
-  );
+  // Desktop: páginas de 6 tarjetas (≥1024) o 4 (768–1023), para que no
+  // queden diminutas. Por debajo de 768 no hay carpeta (la sección usa el
+  // mazo móvil, que muestra todos los testimonios).
+  const pageSize = wide ? 6 : 4;
+  const pages = onFolder ? Math.max(1, Math.ceil(testimonials.length / pageSize)) : 1;
+
+  // Si la ventana (o los datos) reducen las páginas, se muestra la primera
+  // sin un effect: valor derivado en render (el estado crudo se recupera con
+  // el módulo de la rotación).
+  const currentPage = page >= pages ? 0 : page;
+
+  const folderItems = useMemo(() => {
+    const start = onFolder ? currentPage * pageSize : 0;
+    return testimonials
+      .slice(start, start + pageSize)
+      .map((item) => ({ content: <TestimonialBody item={item} /> }));
+  }, [testimonials, onFolder, currentPage, pageSize]);
+
+  // Rotación automática de la carpeta (solo desktop): cierra, avanza de
+  // página y reabre. Guards: pausa manual, movimiento reducido, carpeta
+  // cerrada a mano, zoom activo o cursor encima — si uno está activo se
+  // reintenta en 4s en vez de descartar el ciclo.
+  useEffect(() => {
+    if (!onFolder || reduce || paused || pages < 2) return;
+    const ROTATE_MS = 10000;
+    const RETRY_MS = 4000;
+    let timers: number[] = [];
+    let closing = false;
+    function clear() {
+      timers.forEach((t) => clearTimeout(t));
+      timers = [];
+    }
+    function schedule(ms: number) {
+      clear();
+      timers.push(window.setTimeout(run, ms));
+    }
+    function run() {
+      if (userClosedRef.current || focusRef.current >= 0 || hoverRef.current) {
+        schedule(RETRY_MS);
+        return;
+      }
+      closing = true;
+      setFolderOpen(false);
+      timers.push(
+        window.setTimeout(() => {
+          // Avanza desde la página efectiva (si el estado quedó fuera de
+          // rango tras un resize, el módulo lo normaliza igual).
+          setPage((p) => (((p >= pages ? 0 : p) + 1) % pages));
+          timers.push(
+            window.setTimeout(() => {
+              // Si el usuario cerró la carpeta a mano durante el ciclo,
+              // la rotación no la vuelve a abrir.
+              if (!userClosedRef.current) setFolderOpen(true);
+              closing = false;
+              schedule(ROTATE_MS);
+            }, 1600)
+          );
+        }, 1400)
+      );
+    }
+    schedule(ROTATE_MS);
+    return () => {
+      clear();
+      if (closing) setFolderOpen(true);
+    };
+  }, [onFolder, reduce, paused, pages]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -184,7 +270,21 @@ export function TestimonialsSection() {
                 label="Testimonios"
                 items={folderItems}
                 size={roomy ? 2.05 : wide ? 1.85 : 1.45}
-                defaultOpen
+                fitCount={pageSize}
+                open={folderOpen}
+                onOpenChange={(v) => {
+                  // Solo los cierres/aperturas del usuario (clic, Esc, clic
+                  // fuera) pasan por aquí; la rotación cambia el estado desde
+                  // el padre y no dispara este callback.
+                  userClosedRef.current = !v;
+                  setFolderOpen(v);
+                }}
+                onFocusChange={(i) => {
+                  focusRef.current = i;
+                }}
+                onHoverChange={(h) => {
+                  hoverRef.current = h;
+                }}
                 openOn="click"
                 peek
                 intro
@@ -212,12 +312,14 @@ export function TestimonialsSection() {
               </CardSwap>
             </div>
 
-            {/* Pausa manual (WCAG 2.2.2): solo el mazo se mueve solo de
-                forma indefinida; la carpeta no tiene autoplay y es de
-                desktop. Con movimiento reducido nunca arranca. */}
-            {testimonials.length >= 2 && !reduce && (
-              <div className="mt-2 flex justify-center md:hidden">
+            {/* Pausa manual (WCAG 2.2.2): en móvil detiene el mazo y en
+                desktop la rotación de páginas de la carpeta. Con movimiento
+                reducido nunca arranca (no hay nada que pausar); en desktop
+                solo se muestra si hay más de una página que rotar. */}
+            {testimonials.length >= 2 && !reduce && (!onFolder || testimonials.length > pageSize) && (
+              <div className="mt-2 flex justify-center md:justify-end">
                 <button
+                  ref={attachPauseRef}
                   type="button"
                   onClick={() => setPaused((p) => !p)}
                   aria-pressed={paused}
