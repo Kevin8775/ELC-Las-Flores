@@ -1508,7 +1508,9 @@ const Folder = ({
       if (elapsed < frontDelay) busy = true;
       busy = integrate(state.anchor, staged ? 1 : 0, frontOmega, 1, dt) || busy;
 
-      const engaged = state.hovered && !reduce;
+      // Con una tarjeta en foco el tilt se desactiva: el zoom debe quedar
+      // quieto y estable (además el bbox rotado tocaba el título).
+      const engaged = state.hovered && !reduce && state.focus < 0;
       busy = integrate(state.rx, engaged ? -state.pointerY * 8 * s.tilt : 0, soft, 1, dt) || busy;
       busy = integrate(state.ry, engaged ? state.pointerX * 10 * s.tilt : 0, soft, 1, dt) || busy;
       busy = integrate(state.lift, state.hovered && phase !== 'open' ? 1 : 0, soft, 1, dt) || busy;
@@ -1540,10 +1542,14 @@ const Folder = ({
         let fade = 1;
         let magnet = false;
         if (state.focus === index) {
-          // Zoom con la altura real de la caja (texto ampliado a 8 líneas):
-          // así la tarjeta crecida sigue cabiendo en la sección.
+          // Zoom con la altura real de la caja (texto completo, sin recorte).
+          // Presupuesto 1.25× la carpeta: el rendered real es ~6% mayor por
+          // la perspectiva (z elevado) y con él el desplazamiento del centro,
+          // lo que deja ~9px de margen contra el título y ~20px contra el
+          // formulario. El piso 0.7 es red de seguridad; el max-height de
+          // CSS (2.3×) acota la caja para que el piso nunca se alcanza.
           const boxH = itemRefs.current[index]?.offsetHeight || geometry.docH;
-          const zoomScale = clamp(((geometry.tabH + geometry.h) * 1.18) / boxH, 1.15, 2.2);
+          const zoomScale = clamp(((geometry.tabH + geometry.h) * 1.25) / boxH, 0.7, 2.2);
           target = { x: geometry.w / 2, y: focusY, z: 0, r: 0, ry: 0, s: zoomScale };
           lift = 2.4;
           item.layer = 'focus';

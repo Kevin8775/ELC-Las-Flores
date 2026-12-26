@@ -1083,17 +1083,23 @@ html {
   -webkit-user-drag: none;
 }
 
-/* Adaptación ELC: tarjeta en foco (zoom por clic). La caja crece con el
-   contenido (hasta 8 líneas, texto real de un testimonio) y el componente
-   centra la altura real (offsetHeight) en su slot con una escala que
-   también se adapta, para no desbordar la sección. */
+/* Adaptación ELC: tarjeta en foco (zoom por clic) muestra el testimonio
+   COMPLETO, sin recorte. La caja crece con el contenido y el componente
+   centra la altura real (offsetHeight) con una escala que cabe en el hueco
+   fijo entre título y formulario. max-height (2.3× la tarjeta base) acota
+   el peor caso: un texto absurdamente largo hace scroll dentro de la
+   tarjeta en vez de desbordar la sección. */
 .folder-item--focus {
   height: auto;
+  max-height: calc(var(--folder-doc-h) * 2.3);
+  overflow-y: auto;
 }
 
 .folder-item--focus .testimonial-text {
-  -webkit-line-clamp: 8;
-  line-clamp: 8;
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
 }
 
 
