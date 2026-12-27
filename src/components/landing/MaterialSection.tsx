@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { BookOpen, ChevronUp } from "lucide-react";
+import { BookOpen, ChevronUp, ExternalLink } from "lucide-react";
 import { useRef, useState } from "react";
 import { BookCatalog } from "./BookCatalog";
 
@@ -28,6 +28,19 @@ export function MaterialSection() {
           Estos son los libros con los que trabajamos en clase. Ábrelos y hojea el
           catálogo nivel por nivel antes de inscribirte.
         </p>
+
+        {/* Ficha oficial de la serie (Oxford): da contexto y respaldo
+            editorial al material que se muestra abajo. */}
+        <a
+          href="https://elt.oup.com/catalogue/items/global/adult_courses/american_english_file_fourth_edition"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-primary transition hover:text-primary-light hover:underline"
+        >
+          Conoce la serie oficial American English File
+          <ExternalLink className="h-4 w-4" aria-hidden="true" />
+          <span className="sr-only">(se abre en una pestaña nueva)</span>
+        </a>
 
         <div id="material-catalog" className="mt-10 flex flex-col items-center gap-7">
           {open ? (
