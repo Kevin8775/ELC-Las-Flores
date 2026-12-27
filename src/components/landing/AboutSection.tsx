@@ -1,4 +1,5 @@
 import Image from "next/image";
+import GlareHover from "./GlareHover";
 
 export function AboutSection() {
   return (
@@ -21,13 +22,34 @@ export function AboutSection() {
           </div>
 
           <div className="relative">
-            <Image
-              src="/Image2.webp"
-              alt="Docente y estudiantes de ELC Las Flores frente al banner del centro"
-              width={1109}
-              height={960}
-              className="h-auto w-full rounded-2xl shadow-[0_32px_64px_-16px_rgba(30,58,95,0.3)]"
-            />
+            {/* GlareHover envuelve la foto: destello al pasar el cursor
+                (modo hover, sin loop) y brillo en el borde (rimGlint).
+                La sombra va en el wrapper porque overflow:hidden la
+                recortaría si estuviera en la imagen. */}
+            <GlareHover
+              width="100%"
+              height="auto"
+              borderRadius="16px"
+              mode="hover"
+              variant="streak"
+              glareColor="#ffffff"
+              glareOpacity={0.5}
+              glareSize={30}
+              softness={0.6}
+              glareAngle={-45}
+              blendMode="screen"
+              rimGlint
+              transitionDuration={650}
+              className="shadow-[0_32px_64px_-16px_rgba(30,58,95,0.3)]"
+            >
+              <Image
+                src="/Image2.webp"
+                alt="Docente y estudiantes de ELC Las Flores frente al banner del centro"
+                width={1109}
+                height={960}
+                className="h-auto w-full rounded-2xl"
+              />
+            </GlareHover>
           </div>
         </div>
       </div>
