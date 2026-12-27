@@ -52,10 +52,6 @@ export interface FolderProps {
   onOpenChange?: (open: boolean) => void;
   onItemClick?: (item: FolderEntry, index: number) => void;
   onItemDrop?: (item: FolderEntry, index: number, inside: boolean) => void;
-  /** Cambia cuando una tarjeta entra o sale del zoom (índice, -1 = ninguna). */
-  onFocusChange?: (index: number) => void;
-  /** Cambia cuando el cursor entra o sale de la carpeta. */
-  onHoverChange?: (hovered: boolean) => void;
   draggable?: boolean;
   zoomOnClick?: boolean;
   peek?: boolean;
@@ -256,8 +252,6 @@ interface Settings {
   closeOnOutsideClick: boolean;
   onItemClick?: (item: FolderEntry, index: number) => void;
   onItemDrop?: (item: FolderEntry, index: number, inside: boolean) => void;
-  onFocusChange?: (index: number) => void;
-  onHoverChange?: (hovered: boolean) => void;
   fitCount?: number;
   tilt: number;
   bounce: number;
@@ -1101,8 +1095,6 @@ const Folder = ({
   onOpenChange,
   onItemClick,
   onItemDrop,
-  onFocusChange,
-  onHoverChange,
   draggable = true,
   zoomOnClick = true,
   peek = true,
@@ -1199,8 +1191,6 @@ const Folder = ({
     closeOnOutsideClick,
     onItemClick,
     onItemDrop,
-    onFocusChange,
-    onHoverChange,
     fitCount,
     tilt: clamp(tilt, 0, 1.5),
     bounce: clamp(bounce, 0, 1),
@@ -1263,12 +1253,10 @@ const Folder = ({
       content: { key: '', entries: null, renderer: null }
     };
 
-    // Único punto de cambio de foco: notifica al consumidor para que pueda
-    // pausar comportamientos externos (p. ej. la rotación de testimonios).
+    // Único punto de cambio de foco.
     const focusTo = (index: number) => {
       if (state.focus === index) return;
       state.focus = index;
-      settingsRef.current.onFocusChange?.(index);
     };
 
     const ensureItems = (n: number) => {
@@ -1976,7 +1964,6 @@ const Folder = ({
       }
       if (!state.hovered) {
         state.hovered = true;
-        settingsRef.current.onHoverChange?.(true);
         if (settingsRef.current.openOn === 'hover') setOpenRef.current(true);
       }
       wake();
@@ -1984,7 +1971,6 @@ const Folder = ({
 
     const onLeave = (event: PointerEvent) => {
       if (event.pointerType === 'touch' || state.drag?.active) return;
-      if (state.hovered) settingsRef.current.onHoverChange?.(false);
       state.hovered = false;
       state.pressed = false;
       state.hoveredItem = -1;

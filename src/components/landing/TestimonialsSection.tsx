@@ -57,11 +57,11 @@ function TestimonialBody({ item, onReadMore }: { item: Testimonial; onReadMore?:
   );
 }
 
-/** El botón de pausa vive fuera de la carpeta: sin cortar la propagación,
-    su clic cuenta como "clic fuera" (closeOnOutsideClick), cierra la
-    carpeta y marca el cierre manual que detiene la rotación. Se usa un
-    listener nativo porque el stopPropagation sintético de React no corta
-    la propagación nativa que escucha el documento. */
+/** Los controles que viven fuera de la carpeta (paginador y pausa) usan un
+    listener nativo de pointerdown con stopPropagation: el stopPropagation
+    sintético de React no corta la propagación nativa que escucha el
+    documento, y esos clics contarían como "clic fuera" (closeOnOutsideClick)
+    y cerrarían la carpeta. */
 function stopPointerPropagation(e: PointerEvent) {
   e.stopPropagation();
 }
@@ -78,19 +78,23 @@ export function TestimonialsSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [paused, setPaused] = useState(false);
   const [reduce, setReduce] = useState(false);
-  // Carpeta controlada + guards de la rotación (leídos desde los timers,
-  // por eso van en refs y no en estado).
+  // Carpeta controlada: el ciclo de página (cierra → cambia → reabre) se
+  // maneja desde el padre; los cambios del usuario (clic, Esc, clic fuera)
+  // llegan por onOpenChange.
   const [folderOpen, setFolderOpen] = useState(true);
   const [page, setPage] = useState(0);
-  const userClosedRef = useRef(false);
-  const focusRef = useRef(-1);
-  const hoverRef = useRef(false);
   const pauseRef = useRef<HTMLButtonElement | null>(null);
-  // Ref callback: el botón se monta/desmonta con los datos, así que el
-  // listener se engancha y desengancha con él.
+  // Ref callbacks: el botón de pausa y el paginador se montan con los
+  // datos, así que los listeners se enganchan y desenganchan con ellos.
   const attachPauseRef = useCallback((el: HTMLButtonElement | null) => {
     pauseRef.current?.removeEventListener("pointerdown", stopPointerPropagation);
     pauseRef.current = el;
+    el?.addEventListener("pointerdown", stopPointerPropagation);
+  }, []);
+  const pagerRef = useRef<HTMLDivElement | null>(null);
+  const attachPagerRef = useCallback((el: HTMLDivElement | null) => {
+    pagerRef.current?.removeEventListener("pointerdown", stopPointerPropagation);
+    pagerRef.current = el;
     el?.addEventListener("pointerdown", stopPointerPropagation);
   }, []);
 
@@ -142,8 +146,8 @@ export function TestimonialsSection() {
   const pages = onFolder ? Math.max(1, Math.ceil(testimonials.length / pageSize)) : 1;
 
   // Si la ventana (o los datos) reducen las páginas, se muestra la primera
-  // sin un effect: valor derivado en render (el estado crudo se recupera con
-  // el módulo de la rotación).
+  // sin un effect: valor derivado en render (el estado crudo queda fuera de
+  // rango y el paginador lo normaliza al volver a medir).
   const currentPage = page >= pages ? 0 : page;
 
   const folderItems = useMemo(() => {
@@ -153,54 +157,29 @@ export function TestimonialsSection() {
       .map((item) => ({ content: <TestimonialBody item={item} /> }));
   }, [testimonials, onFolder, currentPage, pageSize]);
 
-  // Rotación automática de la carpeta (solo desktop): cierra, avanza de
-  // página y reabre. Guards: pausa manual, movimiento reducido, carpeta
-  // cerrada a mano, zoom activo o cursor encima — si uno está activo se
-  // reintenta en 4s en vez de descartar el ciclo.
-  useEffect(() => {
-    if (!onFolder || reduce || paused || pages < 2) return;
-    const ROTATE_MS = 10000;
-    const RETRY_MS = 4000;
-    let timers: number[] = [];
-    let closing = false;
-    function clear() {
-      timers.forEach((t) => clearTimeout(t));
-      timers = [];
+  // Cambio de página manual con la coreografía que ya funcionaba en la
+  // rotación: cierra, cambia de página (+1.4s) y reabre (+1.6s), para que
+  // el cambio se vea animado. Con movimiento reducido el cambio es
+  // instantáneo y sin cerrar. No hay rotación automática en desktop: la
+  // página la controla quien navega (paginador de mini-carpetas).
+  const cycleTimers = useRef<number[]>([]);
+  const clearCycle = useCallback(() => {
+    cycleTimers.current.forEach((t) => clearTimeout(t));
+    cycleTimers.current = [];
+  }, []);
+  useEffect(() => clearCycle, [clearCycle]);
+
+  const goToPage = (target: number) => {
+    if (!onFolder || target === currentPage) return;
+    clearCycle();
+    if (reduce) {
+      setPage(target);
+      return;
     }
-    function schedule(ms: number) {
-      clear();
-      timers.push(window.setTimeout(run, ms));
-    }
-    function run() {
-      if (userClosedRef.current || focusRef.current >= 0 || hoverRef.current) {
-        schedule(RETRY_MS);
-        return;
-      }
-      closing = true;
-      setFolderOpen(false);
-      timers.push(
-        window.setTimeout(() => {
-          // Avanza desde la página efectiva (si el estado quedó fuera de
-          // rango tras un resize, el módulo lo normaliza igual).
-          setPage((p) => (((p >= pages ? 0 : p) + 1) % pages));
-          timers.push(
-            window.setTimeout(() => {
-              // Si el usuario cerró la carpeta a mano durante el ciclo,
-              // la rotación no la vuelve a abrir.
-              if (!userClosedRef.current) setFolderOpen(true);
-              closing = false;
-              schedule(ROTATE_MS);
-            }, 1600)
-          );
-        }, 1400)
-      );
-    }
-    schedule(ROTATE_MS);
-    return () => {
-      clear();
-      if (closing) setFolderOpen(true);
-    };
-  }, [onFolder, reduce, paused, pages]);
+    setFolderOpen(false);
+    cycleTimers.current.push(window.setTimeout(() => setPage(target), 1400));
+    cycleTimers.current.push(window.setTimeout(() => setFolderOpen(true), 1600));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -272,19 +251,7 @@ export function TestimonialsSection() {
                 size={roomy ? 2.05 : wide ? 1.85 : 1.45}
                 fitCount={pageSize}
                 open={folderOpen}
-                onOpenChange={(v) => {
-                  // Solo los cierres/aperturas del usuario (clic, Esc, clic
-                  // fuera) pasan por aquí; la rotación cambia el estado desde
-                  // el padre y no dispara este callback.
-                  userClosedRef.current = !v;
-                  setFolderOpen(v);
-                }}
-                onFocusChange={(i) => {
-                  focusRef.current = i;
-                }}
-                onHoverChange={(h) => {
-                  hoverRef.current = h;
-                }}
+                onOpenChange={setFolderOpen}
                 openOn="click"
                 peek
                 intro
@@ -312,12 +279,42 @@ export function TestimonialsSection() {
               </CardSwap>
             </div>
 
-            {/* Pausa manual (WCAG 2.2.2): en móvil detiene el mazo y en
-                desktop la rotación de páginas de la carpeta. Con movimiento
-                reducido nunca arranca (no hay nada que pausar); en desktop
-                solo se muestra si hay más de una página que rotar. */}
-            {testimonials.length >= 2 && !reduce && (!onFolder || testimonials.length > pageSize) && (
-              <div className="mt-2 flex justify-center md:justify-end">
+            {/* Paginador de la carpeta (solo desktop): mini-carpetas
+                numeradas, una por página. El clic cierra, cambia de página
+                y reabre; el listener nativo del contenedor evita que el
+                clic cuente como "clic fuera" y cierre la carpeta. Con una
+                sola página no se muestra (no hay nada que paginar). */}
+            {onFolder && pages > 1 && (
+              <div
+                ref={attachPagerRef}
+                role="group"
+                aria-label="Páginas de testimonios"
+                className="mt-2 flex justify-end gap-2"
+              >
+                {Array.from({ length: pages }).map((_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => goToPage(i)}
+                    aria-label={`Página ${i + 1} de ${pages}`}
+                    aria-current={i === currentPage ? "page" : undefined}
+                    className={`min-w-9 rounded-t-md rounded-b-lg px-3 py-2 text-sm font-bold shadow-sm transition ${
+                      i === currentPage
+                        ? "bg-primary text-white"
+                        : "border border-slate-200 bg-white text-slate-500 hover:border-primary/40 hover:text-primary"
+                    }`}
+                  >
+                    {i + 1}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Pausa del mazo móvil (WCAG 2.2.2): en desktop no hay
+                movimiento automático, solo navegación manual con las
+                mini-carpetas de arriba. */}
+            {!onFolder && testimonials.length >= 2 && !reduce && (
+              <div className="mt-2 flex justify-center">
                 <button
                   ref={attachPauseRef}
                   type="button"
