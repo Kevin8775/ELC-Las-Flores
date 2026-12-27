@@ -4,6 +4,7 @@ import Image from "next/image";
 import { BookOpen, ChevronUp, ExternalLink } from "lucide-react";
 import { useRef, useState } from "react";
 import { BookCatalog } from "./BookCatalog";
+import StarBorder from "./StarBorder";
 
 export function MaterialSection() {
   const [open, setOpen] = useState(false);
@@ -68,17 +69,25 @@ export function MaterialSection() {
             </div>
           )}
 
-          <button
+          {/* El toggle conserva los dos estados (relleno / contorno) con las
+              variables de StarBorder; el anillo interior es del mismo color
+              que el fondo, así que no se ve, pero el foco (2px, mismo color)
+              queda visible sobre el fondo blanco. */}
+          <StarBorder
             ref={toggleRef}
             type="button"
             onClick={toggle}
             aria-expanded={open}
             aria-controls="material-catalog"
-            className={
-              open
-                ? "inline-flex items-center gap-2.5 rounded-full border border-slate-300 bg-white px-7 py-4 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
-                : "inline-flex items-center gap-2.5 rounded-full bg-primary px-7 py-4 text-sm font-bold text-white shadow-xl shadow-black/25 transition hover:bg-primary-light"
-            }
+            color={open ? "#1e3a5f" : "#ffffff"}
+            borderColor={open ? "#94a3b8" : "#1e3a5f"}
+            backgroundColor={open ? "#ffffff" : "#1e3a5f"}
+            textColor={open ? "#334155" : "#ffffff"}
+            radius={9999}
+            theme={open ? "light" : "dark"}
+            hover="lap"
+            className={open ? "" : "shadow-xl shadow-black/25"}
+            style={{ padding: "1rem 1.75rem", gap: "0.625rem", fontSize: "0.875rem", fontWeight: 700 }}
           >
             {open ? (
               <>
@@ -89,7 +98,7 @@ export function MaterialSection() {
                 <BookOpen className="h-4 w-4" /> Ver material didáctico
               </>
             )}
-          </button>
+          </StarBorder>
         </div>
       </div>
     </section>

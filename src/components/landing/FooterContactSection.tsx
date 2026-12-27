@@ -1,4 +1,5 @@
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import StarBorder from "./StarBorder";
 
 const WHATSAPP_NUMBER = "50578421018";
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("¡Hola! Quiero inscribirme en ELC Las Flores.")}`;
@@ -16,14 +17,24 @@ export function FooterContactSection() {
               Escríbenos y te decimos en qué nivel empiezas. El examen de
               ubicación es gratis.
             </p>
-            <a
+            <StarBorder
+              as="a"
               href={WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-8 inline-flex items-center gap-2.5 rounded-full bg-whatsapp px-7 py-3.5 text-sm font-bold text-[#052e16] shadow-lg shadow-whatsapp/20 transition hover:-translate-y-0.5 hover:shadow-xl hover:bg-whatsapp-dark"
+              color="#ffffff"
+              trailColor="#ffffff"
+              borderColor="rgba(255,255,255,0.35)"
+              backgroundColor="#25d366"
+              textColor="#052e16"
+              radius={9999}
+              theme="dark"
+              hover="lap"
+              className="shadow-lg shadow-whatsapp/20"
+              style={{ marginTop: "2rem", padding: "0.875rem 1.75rem", gap: "0.625rem", fontSize: "0.875rem", fontWeight: 700 }}
             >
               Inscribirme por WhatsApp <MessageCircle className="h-4 w-4" />
-            </a>
+            </StarBorder>
           </div>
 
           <div className="space-y-5">

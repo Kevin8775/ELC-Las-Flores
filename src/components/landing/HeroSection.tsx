@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { MessageCircle } from "lucide-react";
-import { MagneticLink } from "./MagneticLink";
+import StarBorder from "./StarBorder";
 import FoldText from "./FoldText";
 
 const WHATSAPP_NUMBER = "50578421018";
@@ -96,15 +96,27 @@ export function HeroSection() {
           className="elc-hero-step mt-9 flex flex-wrap items-center justify-center gap-4"
           style={{ animationDelay: "240ms" }}
         >
-          <MagneticLink
+          <StarBorder
+            as="a"
             href={WHATSAPP_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2.5 rounded-full bg-primary px-7 py-4 text-sm font-bold text-white shadow-xl shadow-black/25 transition hover:bg-primary-light"
+            color="#ffffff"
+            trailColor="#ffffff"
+            borderColor="rgba(255,255,255,0.35)"
+            backgroundColor="#1e3a5f"
+            textColor="#ffffff"
+            radius={9999}
+            theme="dark"
+            hover="lap"
+            className="shadow-xl shadow-black/25"
+            /* Padding/tipografía en línea: ganan a las reglas base de
+               StarBorder.css (font: inherit) sin depender del orden del CSS. */
+            style={{ padding: "1rem 1.75rem", gap: "0.625rem", fontSize: "0.875rem", fontWeight: 700 }}
           >
             <MessageCircle className="h-4 w-4" />
             Inscribirme por WhatsApp
-          </MagneticLink>
+          </StarBorder>
           <a
             href="#sobre"
             className="inline-flex items-center rounded-full border border-white/40 bg-white/10 px-7 py-4 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
