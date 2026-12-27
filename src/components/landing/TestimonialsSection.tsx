@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api";
-import { Loader2, Pause, Play, Quote, Send } from "lucide-react";
+import { Loader2, Pause, Play, PenLine, ChevronDown, Quote, Send } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import CardSwap, { Card } from "./CardSwap";
 import Folder from "./Folder";
@@ -78,6 +78,13 @@ export function TestimonialsSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [paused, setPaused] = useState(false);
   const [reduce, setReduce] = useState(false);
+  // El formulario de testimonio detrás de un botón (no a la vista de
+  // inmediato): al abrir espera el despliegue para enfocar el primer
+  // campo; al cerrar devuelve el foco al botón (WCAG 2.4.3).
+  const [formOpen, setFormOpen] = useState(false);
+  const formToggleRef = useRef<HTMLButtonElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const focusTimer = useRef(0);
   // Carpeta controlada: el ciclo de página (cierra → cambia → reabre) se
   // maneja desde el padre; los cambios del usuario (clic, Esc, clic fuera)
   // llegan por onOpenChange.
@@ -180,6 +187,23 @@ export function TestimonialsSection() {
     cycleTimers.current.push(window.setTimeout(() => setPage(target), 1400));
     cycleTimers.current.push(window.setTimeout(() => setFolderOpen(true), 1600));
   };
+
+  // Despliegue del formulario de testimonio tras su botón.
+  const toggleForm = (): void => {
+    const willOpen = !formOpen;
+    setFormOpen(willOpen);
+    window.clearTimeout(focusTimer.current);
+    if (willOpen) {
+      // Enfoca el primer campo cuando el panel terminó de desplegarse.
+      focusTimer.current = window.setTimeout(() => {
+        formRef.current?.querySelector<HTMLElement>("input, textarea")?.focus();
+      }, 320);
+    } else {
+      // Al cerrar, el foco vuelve al botón (WCAG 2.4.3).
+      requestAnimationFrame(() => formToggleRef.current?.focus());
+    }
+  };
+  useEffect(() => () => window.clearTimeout(focusTimer.current), []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -341,52 +365,85 @@ export function TestimonialsSection() {
                 <p className="mt-1 text-sm text-green-600">Será revisada por nuestros administradores antes de publicarse.</p>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-                <div>
-                  <label htmlFor="t-nombre" className="sr-only">Tu nombre</label>
-                  <input
-                    id="t-nombre"
-                    type="text"
-                    placeholder="Tu nombre"
-                    value={nombre}
-                    onChange={(e) => setNombre(e.target.value)}
-                    required
-                    className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm placeholder:text-slate-500 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="t-texto" className="sr-only">Tu experiencia</label>
-                  <textarea
-                    id="t-texto"
-                    placeholder="Escribe tu experiencia..."
-                    rows={4}
-                    value={texto}
-                    onChange={(e) => setTexto(e.target.value)}
-                    required
-                    className="w-full resize-none rounded-xl border border-slate-200 px-4 py-3 text-sm placeholder:text-slate-500 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="t-rol" className="sr-only">Tu rol</label>
-                  <input
-                    id="t-rol"
-                    type="text"
-                    placeholder="Tu rol (opcional): Madre de familia, Estudiante"
-                    value={rol}
-                    onChange={(e) => setRol(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm placeholder:text-slate-500 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
-                  />
-                </div>
-                {error && <p className="text-sm text-red-600">{error}</p>}
+              <>
                 <button
-                  type="submit"
-                  disabled={sending}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-primary/15 transition hover:-translate-y-0.5 hover:bg-primary-light disabled:opacity-60"
+                  ref={formToggleRef}
+                  type="button"
+                  onClick={toggleForm}
+                  aria-expanded={formOpen}
+                  aria-controls="form-testimonio"
+                  className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-bold text-slate-700 transition hover:border-primary/40 hover:text-primary"
                 >
-                  {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-                  {sending ? "Enviando..." : "Enviar testimonio"}
+                  <PenLine className="h-4 w-4" />
+                  Dejar tu testimonio
+                  <ChevronDown className={`h-4 w-4 transition-transform ${formOpen ? "rotate-180" : ""}`} />
                 </button>
-              </form>
+                {/* Despliegue con animación de altura (grid 0fr → 1fr):
+                    el form es el hijo del grid y lleva min-h-0 + overflow
+                    para poder colapsar. Cerrado, inert saca los campos del
+                    orden de tabulación; el bloque global de
+                    prefers-reduced-motion deja la transición instantánea. */}
+                <div
+                  id="form-testimonio"
+                  className={`grid transition-[grid-template-rows] duration-300 ease-out ${formOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+                >
+                  <form
+                    ref={formRef}
+                    onSubmit={handleSubmit}
+                    inert={!formOpen}
+                    className="min-h-0 space-y-4 overflow-hidden"
+                  >
+                    {/* Sin margen/padding en el form: como es el hijo del
+                        grid, su margin-box inflaría la pista 0fr y el panel
+                        nunca colapsaría a 0. El hueco va en el primer
+                        campo, dentro del recorte. */}
+                    <div className="mt-4">
+                      <label htmlFor="t-nombre" className="sr-only">Tu nombre</label>
+                      <input
+                        id="t-nombre"
+                        type="text"
+                        placeholder="Tu nombre"
+                        value={nombre}
+                        onChange={(e) => setNombre(e.target.value)}
+                        required
+                        className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm placeholder:text-slate-500 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="t-texto" className="sr-only">Tu experiencia</label>
+                      <textarea
+                        id="t-texto"
+                        placeholder="Escribe tu experiencia..."
+                        rows={4}
+                        value={texto}
+                        onChange={(e) => setTexto(e.target.value)}
+                        required
+                        className="w-full resize-none rounded-xl border border-slate-200 px-4 py-3 text-sm placeholder:text-slate-500 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="t-rol" className="sr-only">Tu rol</label>
+                      <input
+                        id="t-rol"
+                        type="text"
+                        placeholder="Tu rol (opcional): Madre de familia, Estudiante"
+                        value={rol}
+                        onChange={(e) => setRol(e.target.value)}
+                        className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm placeholder:text-slate-500 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
+                      />
+                    </div>
+                    {error && <p className="text-sm text-red-600">{error}</p>}
+                    <button
+                      type="submit"
+                      disabled={sending}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-primary/15 transition hover:-translate-y-0.5 hover:bg-primary-light disabled:opacity-60"
+                    >
+                      {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                      {sending ? "Enviando..." : "Enviar testimonio"}
+                    </button>
+                  </form>
+                </div>
+              </>
             )}
           </div>
         </div>
