@@ -1,18 +1,35 @@
 import { Router } from "express";
 import { prisma } from "../lib/prisma";
-import { requireAuth } from "../middleware/auth";
+import { requireAuth, requireRole } from "../middleware/auth";
+import { z } from "zod";
 
 export const slidesRouter = Router();
+
+// El carrusel de la landing lo gestionan solo administradores.
+const adminOnly = requireRole("ADMIN", "SUPER_ADMIN");
+
+const createSlideSchema = z.object({
+  src: z.string().min(1),
+  alt: z.string().optional().nullable(),
+});
+
+const updateSlideSchema = z.object({
+  alt: z.string().optional().nullable(),
+  orden: z.number().int().optional(),
+});
 
 slidesRouter.get("/", async (_req, res) => {
   const slides = await prisma.slide.findMany({ orderBy: { orden: "asc" } });
   res.json({ slides });
 });
 
-slidesRouter.post("/", requireAuth, async (req, res) => {
+slidesRouter.post("/", requireAuth, adminOnly, async (req, res) => {
   try {
-    const { src, alt } = req.body;
-    if (!src) return res.status(400).json({ error: "src requerido" });
+    const parsed = createSlideSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: "Datos invalidos", details: parsed.error.flatten() });
+    }
+    const { src, alt } = parsed.data;
     const maxOrden = await prisma.slide.aggregate({ _max: { orden: true } });
     const slide = await prisma.slide.create({
       data: {
@@ -28,18 +45,32 @@ slidesRouter.post("/", requireAuth, async (req, res) => {
   }
 });
 
-slidesRouter.put("/:id", requireAuth, async (req, res) => {
-  const { alt, orden } = req.body;
-  const id = req.params.id as string;
-  const slide = await prisma.slide.update({
-    where: { id },
-    data: { ...(alt !== undefined && { alt }), ...(orden !== undefined && { orden }) },
-  });
-  res.json({ slide });
+slidesRouter.put("/:id", requireAuth, adminOnly, async (req, res) => {
+  try {
+    const parsed = updateSlideSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: "Datos invalidos", details: parsed.error.flatten() });
+    }
+    const { alt, orden } = parsed.data;
+    const id = req.params.id as string;
+    const slide = await prisma.slide.update({
+      where: { id },
+      data: { ...(alt !== undefined && { alt }), ...(orden !== undefined && { orden }) },
+    });
+    res.json({ slide });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Error al actualizar slide" });
+  }
 });
 
-slidesRouter.delete("/:id", requireAuth, async (req, res) => {
+slidesRouter.delete("/:id", requireAuth, adminOnly, async (req, res) => {
   const id = req.params.id as string;
-  await prisma.slide.delete({ where: { id } });
-  res.json({ success: true });
+  try {
+    await prisma.slide.delete({ where: { id } });
+    res.status(204).end();
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Error al eliminar slide" });
+  }
 });

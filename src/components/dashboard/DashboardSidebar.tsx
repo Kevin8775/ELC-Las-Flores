@@ -3,7 +3,10 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { BarChart3, BookOpenText, ChevronLeft, ChevronRight, CreditCard, GraduationCap, LayoutDashboard, Megaphone, MessageSquareText, Sliders, ThumbsUp, Users2 } from "lucide-react";
+import { useAuth } from "@/lib/auth-context";
+import { isAdminRole } from "@/lib/access";
 
 const links = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -20,6 +23,15 @@ const links = [
 
 export function DashboardSidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [collapsed, setCollapsed] = useState(false);
+  const { user } = useAuth();
+  const pathname = usePathname() ?? "";
+
+  // Solo administradores ven la gestión completa; DOCENTE se queda con
+  // dashboard y grupos (el resto serían 403 en el backend).
+  const admin = isAdminRole(user?.role);
+  const visibleLinks = admin
+    ? links
+    : links.filter((link) => link.href === "/dashboard" || link.href === "/grupos");
 
   return (
     <>
@@ -45,7 +57,7 @@ export function DashboardSidebar({ open, onClose }: { open: boolean; onClose: ()
                 </span>
                 {!collapsed && (
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold tracking-[0.12em] text-white">Admin panel</p>
+                    <p className="text-sm font-semibold tracking-[0.12em] text-white">{admin ? "Admin panel" : "Panel docente"}</p>
                     <h2 className="truncate font-serif text-lg font-bold">Las Flores</h2>
                   </div>
                 )}
@@ -64,14 +76,20 @@ export function DashboardSidebar({ open, onClose }: { open: boolean; onClose: ()
 
           <div className="flex-1">
             <nav className="mt-8 space-y-2">
-              {links.map((link) => {
+              {visibleLinks.map((link) => {
                 const Icon = link.icon;
+                const active = pathname === link.href;
                 return (
                   <Link
                     key={link.href}
                     href={link.href}
                     onClick={onClose}
-                    className={`flex items-center gap-3 rounded-2xl px-3 py-3 text-sm text-white/85 transition hover:bg-white/10 hover:text-white ${collapsed ? "justify-center px-0" : ""}`}
+                    aria-current={active ? "page" : undefined}
+                    className={`flex items-center gap-3 rounded-2xl px-3 py-3 text-sm transition ${collapsed ? "justify-center px-0" : ""} ${
+                      active
+                        ? "bg-white/15 font-semibold text-white"
+                        : "text-white/85 hover:bg-white/10 hover:text-white"
+                    }`}
                     title={collapsed ? link.label : undefined}
                   >
                     <Icon className="h-4 w-4 shrink-0 text-[#F4C430]" />

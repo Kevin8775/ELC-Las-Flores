@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { FormEvent, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
+import { homeForRole } from "@/lib/access";
 import { Eye, EyeOff } from "lucide-react";
 
 export default function LoginPage() {
@@ -13,6 +14,7 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [remember, setRemember] = useState(true);
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
 
@@ -22,11 +24,12 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      await login(
+      const user = await login(
         emailRef.current?.value ?? "",
-        passwordRef.current?.value ?? ""
+        passwordRef.current?.value ?? "",
+        remember
       );
-      router.push("/dashboard");
+      router.push(homeForRole(user.role));
     } catch {
       setError("Credenciales invalidas. Verifica tu correo y contrasena.");
     } finally {
@@ -62,7 +65,11 @@ export default function LoginPage() {
             <p className="text-sm text-red-600">{error}</p>
           )}
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" />
+            <input
+              type="checkbox"
+              checked={remember}
+              onChange={(e) => setRemember(e.target.checked)}
+            />
             Recordarme
           </label>
           <button type="submit" disabled={loading} className="w-full rounded-md bg-[#1E3A5F] py-2 font-semibold text-white disabled:opacity-50">

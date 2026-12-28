@@ -1,10 +1,13 @@
 import { Router } from "express";
 import { prisma } from "../lib/prisma";
-import { requireAuth } from "../middleware/auth";
+import { requireAuth, requireRole } from "../middleware/auth";
 
 export const controlPagosRouter = Router();
 
 controlPagosRouter.use(requireAuth);
+
+// Control de cobros: solo administradores.
+controlPagosRouter.use(requireRole("ADMIN", "SUPER_ADMIN"));
 
 controlPagosRouter.get("/estudiantes", async (req, res) => {
   try {

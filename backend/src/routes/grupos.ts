@@ -6,6 +6,12 @@ export const gruposRouter = Router();
 
 gruposRouter.use(requireAuth);
 
+// Lectura de grupos (incluye listas de estudiantes): administradores y
+// docentes; escritura ya restringida por requireRole en cada ruta.
+gruposRouter.use(
+  requireRole("ADMIN", "SUPER_ADMIN", "DOCENTE")
+);
+
 const allowedGroups = [
   { nivel: "BASICO", turno: "MATUTINO" },
   { nivel: "BASICO", turno: "VESPERTINO" },
@@ -18,7 +24,7 @@ const allowedGroups = [
 // Get all groups with their students and teacher info
 gruposRouter.get("/", async (_req, res) => {
   try {
-    const grupos = await (prisma as any).grupo.findMany({
+    const grupos = await prisma.grupo.findMany({
       where: { estado: "ACTIVO" },
       include: {
         docente: {
@@ -41,11 +47,11 @@ gruposRouter.get("/", async (_req, res) => {
       orderBy: [{ nivel: "asc" }, { turno: "asc" }],
     });
 
-    const gruposFiltrados = grupos.filter((grupo: any) =>
+    const gruposFiltrados = grupos.filter((grupo) =>
       allowedGroups.some((g) => g.nivel === grupo.nivel && g.turno === grupo.turno)
     );
 
-    const gruposFormateados = gruposFiltrados.map((grupo: any) => ({
+    const gruposFormateados = gruposFiltrados.map((grupo) => ({
       id: grupo.id,
       nivel: grupo.nivel,
       turno: grupo.turno,
@@ -72,7 +78,7 @@ gruposRouter.get("/teacher/:docenteId", async (req, res) => {
   try {
     const { docenteId } = req.params;
 
-    const grupos = await (prisma as any).grupo.findMany({
+    const grupos = await prisma.grupo.findMany({
       where: { docenteId },
       select: {
         id: true,
@@ -81,7 +87,7 @@ gruposRouter.get("/teacher/:docenteId", async (req, res) => {
       },
     });
 
-    const gruposFiltrados = grupos.filter((grupo: any) =>
+    const gruposFiltrados = grupos.filter((grupo) =>
       allowedGroups.some((g) => g.nivel === grupo.nivel && g.turno === grupo.turno)
     );
 
@@ -127,7 +133,7 @@ gruposRouter.post(
     }
 
     // Check if group exists
-    const grupo = await (prisma as any).grupo.findUnique({
+    const grupo = await prisma.grupo.findUnique({
       where: { id: grupoId },
     });
 
@@ -145,7 +151,7 @@ gruposRouter.post(
     }
 
     // Check if teacher already has another group in the same turno
-    const existingGroups = await (prisma as any).grupo.findMany({
+    const existingGroups = await prisma.grupo.findMany({
       where: {
         docenteId,
         id: { not: grupoId }, // Exclude current group
@@ -167,11 +173,8 @@ gruposRouter.post(
       });
     }
 
-    // Get the old docent (if any) to unassign them
-    const oldDocente = grupo.docenteId;
-
     // Assign teacher to group
-    const updatedGrupo = await (prisma as any).grupo.update({
+    const updatedGrupo = await prisma.grupo.update({
       where: { id: grupoId },
       data: { docenteId },
       include: {
@@ -189,7 +192,7 @@ gruposRouter.post(
     await prisma.estudiante.updateMany({
       where: {
         grupoId,
-      } as any,
+      },
       data: {
         docenteAsignadoId: docenteId,
       },
@@ -224,7 +227,7 @@ gruposRouter.post(
     }
 
     // Find the group(s) that this teacher currently has in the same turno
-    const targetGrupo = await (prisma as any).grupo.findUnique({
+    const targetGrupo = await prisma.grupo.findUnique({
       where: { id: grupoId },
       select: { turno: true },
     });
@@ -233,7 +236,7 @@ gruposRouter.post(
       return res.status(404).json({ error: "Grupo no encontrado" });
     }
 
-    const currentTeacherGroups = await (prisma as any).grupo.findMany({
+    const currentTeacherGroups = await prisma.grupo.findMany({
       where: {
         docenteId,
         id: { not: grupoId },
@@ -244,21 +247,21 @@ gruposRouter.post(
     // Unassign teacher from their current group(s)
     if (currentTeacherGroups.length > 0) {
       for (const currentGroup of currentTeacherGroups) {
-        await (prisma as any).grupo.update({
+        await prisma.grupo.update({
           where: { id: currentGroup.id },
           data: { docenteId: null },
         });
 
         // Unassign students from old group
         await prisma.estudiante.updateMany({
-          where: { grupoId: currentGroup.id } as any,
+          where: { grupoId: currentGroup.id },
           data: { docenteAsignadoId: null },
         });
       }
     }
 
     // Assign teacher to new group
-    const updatedGrupo = await (prisma as any).grupo.update({
+    const updatedGrupo = await prisma.grupo.update({
       where: { id: grupoId },
       data: { docenteId },
       include: {
@@ -276,7 +279,7 @@ gruposRouter.post(
     await prisma.estudiante.updateMany({
       where: {
         grupoId,
-      } as any,
+      },
       data: {
         docenteAsignadoId: docenteId,
       },

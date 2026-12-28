@@ -1,11 +1,17 @@
 import { Router } from "express";
 import { prisma } from "../lib/prisma";
-import { requireAuth } from "../middleware/auth";
+import { requireAuth, requireRole } from "../middleware/auth";
 import { z } from "zod";
 
 export const pagosRouter = Router();
 
 pagosRouter.use(requireAuth);
+
+// Datos financieros: solo administradores, lectura y escritura.
+const adminOnly = requireRole("ADMIN", "SUPER_ADMIN");
+
+// Nunca devolver el User completo: incluiría passwordHash.
+const userSelect = { id: true, nombre: true, email: true, role: true } as const;
 
 const createPagoSchema = z.object({
   estudianteId: z.string().min(1),
@@ -52,7 +58,7 @@ async function generarRecibo(): Promise<string> {
   return `${prefix}${seq}`;
 }
 
-pagosRouter.get("/verificar", async (req, res) => {
+pagosRouter.get("/verificar", adminOnly, async (req, res) => {
   try {
     const { estudianteId, mes, anio, tipoPago } = req.query;
 
@@ -104,10 +110,10 @@ pagosRouter.get("/verificar", async (req, res) => {
   }
 });
 
-pagosRouter.get("/", async (_req, res) => {
+pagosRouter.get("/", adminOnly, async (_req, res) => {
   try {
     const pagos = await prisma.pago.findMany({
-      include: { estudiante: true, registradoPor: true },
+      include: { estudiante: true, registradoPor: { select: userSelect } },
       orderBy: { createdAt: "desc" },
     });
     res.json({ pagos });
@@ -117,11 +123,11 @@ pagosRouter.get("/", async (_req, res) => {
   }
 });
 
-pagosRouter.get("/:id", async (req, res) => {
+pagosRouter.get("/:id", adminOnly, async (req, res) => {
   try {
     const pago = await prisma.pago.findUnique({
       where: { id: req.params.id },
-      include: { estudiante: true, registradoPor: true },
+      include: { estudiante: true, registradoPor: { select: userSelect } },
     });
     if (!pago) return res.status(404).json({ error: "Pago no encontrado" });
     res.json({ pago });
@@ -131,7 +137,7 @@ pagosRouter.get("/:id", async (req, res) => {
   }
 });
 
-pagosRouter.post("/", async (req, res) => {
+pagosRouter.post("/", adminOnly, async (req, res) => {
   try {
     const parsed = createPagoSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -222,7 +228,7 @@ const batchPagoSchema = z.object({
   pagos: z.array(createPagoSchema).min(1).max(20),
 });
 
-pagosRouter.post("/batch", async (req, res) => {
+pagosRouter.post("/batch", adminOnly, async (req, res) => {
   try {
     const parsed = batchPagoSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -264,7 +270,7 @@ pagosRouter.post("/batch", async (req, res) => {
   }
 });
 
-pagosRouter.put("/:id", async (req, res) => {
+pagosRouter.put("/:id", adminOnly, async (req, res) => {
   try {
     const existing = await prisma.pago.findUnique({ where: { id: req.params.id } });
     if (!existing) return res.status(404).json({ error: "Pago no encontrado" });
@@ -304,7 +310,7 @@ pagosRouter.put("/:id", async (req, res) => {
   }
 });
 
-pagosRouter.delete("/:id", async (req, res) => {
+pagosRouter.delete("/:id", adminOnly, async (req, res) => {
   try {
     const existing = await prisma.pago.findUnique({ where: { id: req.params.id } });
     if (!existing) return res.status(404).json({ error: "Pago no encontrado" });

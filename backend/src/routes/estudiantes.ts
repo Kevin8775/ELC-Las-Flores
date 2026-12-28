@@ -1,11 +1,19 @@
 import { Router } from "express";
 import { prisma } from "../lib/prisma";
-import { requireAuth } from "../middleware/auth";
+import { requireAuth, requireRole } from "../middleware/auth";
 import { z } from "zod";
 
 export const estudiantesRouter = Router();
 
 estudiantesRouter.use(requireAuth);
+
+// Nunca devolver el User completo: incluiría passwordHash.
+const userSelect = { id: true, nombre: true, email: true, role: true } as const;
+
+// Escrituras: solo administradores. Lecturas: administradores y docentes
+// (el listado contiene PII de estudiantes y tutores; ESTUDIANTE no entra).
+const adminOnly = requireRole("ADMIN", "SUPER_ADMIN");
+const staffOnly = requireRole("ADMIN", "SUPER_ADMIN", "DOCENTE");
 
 const nivelAbr: Record<string, string> = {
   BASICO: "BAS",
@@ -43,7 +51,7 @@ const createEstudianteSchema = z.object({
   docenteAsignadoId: z.string().optional().or(z.literal("")),
 });
 
-estudiantesRouter.post("/", async (req, res) => {
+estudiantesRouter.post("/", adminOnly, async (req, res) => {
   const parsed = createEstudianteSchema.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({ error: "Datos invalidos", details: parsed.error.flatten() });
@@ -91,24 +99,44 @@ estudiantesRouter.post("/", async (req, res) => {
   res.status(201).json({ estudiante, grupo });
 });
 
-estudiantesRouter.get("/", async (_req, res) => {
-  const estudiantes = await prisma.estudiante.findMany({
-    include: { user: true, docenteAsignado: { include: { user: true } }, pagos: true, notas: true },
-    orderBy: { createdAt: "desc" },
-  });
-  res.json({ estudiantes });
+estudiantesRouter.get("/", staffOnly, async (_req, res) => {
+  try {
+    const estudiantes = await prisma.estudiante.findMany({
+      include: {
+        user: { select: userSelect },
+        docenteAsignado: { include: { user: { select: userSelect } } },
+        pagos: true,
+        notas: true,
+      },
+      orderBy: { createdAt: "desc" },
+    });
+    res.json({ estudiantes });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Error al obtener estudiantes" });
+  }
 });
 
-estudiantesRouter.get("/:id", async (req, res) => {
-  const estudiante = await prisma.estudiante.findUnique({
-    where: { id: req.params.id },
-    include: { user: true, docenteAsignado: { include: { user: true } }, pagos: true, notas: true },
-  });
-  if (!estudiante) return res.status(404).json({ error: "Estudiante no encontrado" });
-  res.json({ estudiante });
+estudiantesRouter.get("/:id", staffOnly, async (req, res) => {
+  try {
+    const estudiante = await prisma.estudiante.findUnique({
+      where: { id: req.params.id },
+      include: {
+        user: { select: userSelect },
+        docenteAsignado: { include: { user: { select: userSelect } } },
+        pagos: true,
+        notas: true,
+      },
+    });
+    if (!estudiante) return res.status(404).json({ error: "Estudiante no encontrado" });
+    res.json({ estudiante });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Error al obtener estudiante" });
+  }
 });
 
-estudiantesRouter.put("/:id", async (req, res) => {
+estudiantesRouter.put("/:id", adminOnly, async (req, res) => {
   const parsed = createEstudianteSchema.partial().safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({ error: "Datos invalidos", details: parsed.error.flatten() });
@@ -137,7 +165,7 @@ estudiantesRouter.put("/:id", async (req, res) => {
   res.json({ estudiante });
 });
 
-estudiantesRouter.delete("/:id", async (req, res) => {
+estudiantesRouter.delete("/:id", adminOnly, async (req, res) => {
   const estudiante = await prisma.estudiante.findUnique({
     where: { id: req.params.id },
     select: { userId: true },

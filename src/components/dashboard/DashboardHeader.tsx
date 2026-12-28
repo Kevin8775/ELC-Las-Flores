@@ -4,11 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronDown, LogOut, Menu, Settings2, User2 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
+import { isAdminRole } from "@/lib/access";
 
 export function DashboardHeader({ onToggleSidebar }: { onToggleSidebar: () => void }) {
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const admin = isAdminRole(user?.role);
 
   useEffect(() => {
     function onClickOutside(event: MouseEvent) {
@@ -52,7 +54,7 @@ export function DashboardHeader({ onToggleSidebar }: { onToggleSidebar: () => vo
           </span>
           <div className="hidden text-left sm:block">
             <p className="text-sm font-semibold text-white">{user?.nombre ?? "Usuario"}</p>
-            <p className="text-xs text-white/70">{roleLabel || "ADMIN"}</p>
+            <p className="text-xs text-white/70">{roleLabel || "Sin rol"}</p>
           </div>
           <ChevronDown className="h-4 w-4 text-white/70" />
         </button>
@@ -66,20 +68,22 @@ export function DashboardHeader({ onToggleSidebar }: { onToggleSidebar: () => vo
               <div className="min-w-0">
                 <p className="truncate font-semibold text-white">{user?.nombre ?? "Usuario"}</p>
                 <p className="truncate text-sm text-white/70">{user?.email ?? ""}</p>
-                <p className="text-xs uppercase tracking-[0.2em] text-white/50">{roleLabel || "ADMIN"}</p>
+                <p className="text-xs uppercase tracking-[0.2em] text-white/50">{roleLabel || "Sin rol"}</p>
               </div>
             </div>
 
-            <div className="mt-4 border-t border-white/10 pt-4">
-              <Link
-                href="/configuracion"
-                onClick={() => setOpen(false)}
-                className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
-              >
-                <Settings2 className="h-4 w-4 text-[#F4C430]" />
-                Configuración
-              </Link>
-            </div>
+            {admin && (
+              <div className="mt-4 border-t border-white/10 pt-4">
+                <Link
+                  href="/configuracion"
+                  onClick={() => setOpen(false)}
+                  className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+                >
+                  <Settings2 className="h-4 w-4 text-[#F4C430]" />
+                  Configuración
+                </Link>
+              </div>
+            )}
 
             <button
               type="button"

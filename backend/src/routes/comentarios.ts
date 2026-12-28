@@ -1,34 +1,49 @@
 import { Router } from "express";
 import { prisma } from "../lib/prisma";
-import { requireAuth } from "../middleware/auth";
+import { requireAuth, requireRole } from "../middleware/auth";
 import { sendNewCommentNotification } from "../lib/email";
+import { z } from "zod";
 
 export const comentariosRouter = Router();
 
-comentariosRouter.post("/", async (req, res) => {
-  const { correo, mensaje } = req.body;
+// Gestión de comentarios (contiene correos de quien comenta): solo
+// administradores, lectura y escritura.
+const adminOnly = requireRole("ADMIN", "SUPER_ADMIN");
 
-  if (!correo?.trim() || !mensaje?.trim()) {
-    return res.status(400).json({ error: "Correo y mensaje son requeridos" });
-  }
-
-  const comentario = await prisma.comentario.create({
-    data: { correo: correo.trim(), mensaje: mensaje.trim() },
-  });
-
-  sendNewCommentNotification(correo).catch(() => {});
-
-  res.status(201).json({ comentario });
+const createComentarioSchema = z.object({
+  correo: z.string().email().max(320),
+  mensaje: z.string().min(1).max(2000),
 });
 
-comentariosRouter.get("/", requireAuth, async (_req, res) => {
+comentariosRouter.post("/", async (req, res) => {
+  const parsed = createComentarioSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: "Datos invalidos", details: parsed.error.flatten() });
+  }
+  const { correo, mensaje } = parsed.data;
+
+  try {
+    const comentario = await prisma.comentario.create({
+      data: { correo: correo.trim(), mensaje: mensaje.trim() },
+    });
+
+    sendNewCommentNotification(correo).catch(() => {});
+
+    res.status(201).json({ comentario });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Error al crear comentario" });
+  }
+});
+
+comentariosRouter.get("/", requireAuth, adminOnly, async (_req, res) => {
   const comentarios = await prisma.comentario.findMany({
     orderBy: { createdAt: "desc" },
   });
   res.json({ comentarios });
 });
 
-comentariosRouter.patch("/:id/leido", requireAuth, async (req, res) => {
+comentariosRouter.patch("/:id/leido", requireAuth, adminOnly, async (req, res) => {
   const comentario = await prisma.comentario.update({
     where: { id: req.params.id as string },
     data: { leido: true },
@@ -36,7 +51,12 @@ comentariosRouter.patch("/:id/leido", requireAuth, async (req, res) => {
   res.json({ comentario });
 });
 
-comentariosRouter.delete("/:id", requireAuth, async (req, res) => {
-  await prisma.comentario.delete({ where: { id: req.params.id as string } });
-  res.json({ success: true });
+comentariosRouter.delete("/:id", requireAuth, adminOnly, async (req, res) => {
+  try {
+    await prisma.comentario.delete({ where: { id: req.params.id as string } });
+    res.status(204).end();
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Error al eliminar comentario" });
+  }
 });

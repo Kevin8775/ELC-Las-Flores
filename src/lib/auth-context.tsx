@@ -15,7 +15,7 @@ interface User {
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string, remember?: boolean) => Promise<User>;
   logout: () => void;
 }
 
@@ -29,7 +29,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const token = Cookies.get("session_token");
     if (!token) {
-      setLoading(false);
+      // setState asíncrono: la regla set-state-in-effect prohíbe el
+      // setState síncrono en el cuerpo del effect.
+      queueMicrotask(() => setLoading(false));
       return;
     }
     api<{ user: User }>("/auth/me")
@@ -40,15 +42,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setLoading(false));
   }, []);
 
-  const login = useCallback(async (email: string, password: string) => {
+  const login = useCallback(async (email: string, password: string, remember = true) => {
     const data = await api<{ token: string; user: User }>("/auth/login", {
       method: "POST",
       body: JSON.stringify({ email, password }),
       skipAuth: true,
     });
 
-    Cookies.set("session_token", data.token, { expires: 7, secure: false, sameSite: "lax" });
+    Cookies.set("session_token", data.token, {
+      // "Recordarme" desactivado → cookie de sesión (se borra al cerrar
+      // el navegador). `secure` solo en HTTPS para no romper el dev por
+      // http (incluido acceso por IP de red local).
+      ...(remember ? { expires: 7 } : {}),
+      secure: typeof window !== "undefined" && window.location.protocol === "https:",
+      sameSite: "lax",
+    });
     setUser(data.user);
+    return data.user;
   }, []);
 
   const logout = useCallback(() => {

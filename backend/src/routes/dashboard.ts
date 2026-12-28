@@ -1,10 +1,13 @@
 import { Router } from "express";
 import { prisma } from "../lib/prisma";
-import { requireAuth } from "../middleware/auth";
+import { requireAuth, requireRole } from "../middleware/auth";
 
 export const dashboardRouter = Router();
 
 dashboardRouter.use(requireAuth);
+
+// El resumen incluye ingresos: no para ESTUDIANTE.
+dashboardRouter.use(requireRole("ADMIN", "SUPER_ADMIN", "DOCENTE"));
 
 dashboardRouter.get("/summary", async (_req, res) => {
   try {

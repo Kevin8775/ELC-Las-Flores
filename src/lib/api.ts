@@ -27,6 +27,15 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
+    // Sesión expirada o inválida: limpiar la cookie y volver al login en
+    // vez de dejar al usuario en una pantalla "logueada" con errores
+    // infinitos en cada llamada.
+    if (res.status === 401 && !skipAuth) {
+      Cookies.remove("session_token");
+      if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
+        window.location.assign("/login");
+      }
+    }
     throw new Error(body.error ?? `Error ${res.status}`);
   }
 
