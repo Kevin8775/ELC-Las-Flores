@@ -16,8 +16,8 @@ export interface Step {
 
 interface MultiStepFormProps {
   steps: Step[];
-  onSubmit: (data: any) => void;
-  defaultValues?: Record<string, any>;
+  onSubmit: (data: Record<string, unknown>) => void;
+  defaultValues?: Record<string, unknown>;
   isEditing?: boolean;
   title?: string;
   onClose?: () => void;
@@ -25,7 +25,19 @@ interface MultiStepFormProps {
   submitLabel?: string;
 }
 
-export function MultiStepForm({
+/**
+ * Envoltorio que remonta el formulario cuando cambian los valores
+ * iniciales: `useForm` solo lee `defaultValues` al montar, así que sin
+ * esto, editar otro registro con el formulario abierto mezclaría datos
+ * (el registro anterior en el formulario nuevo).
+ */
+export function MultiStepForm(props: MultiStepFormProps) {
+  const { defaultValues = {} } = props;
+  const defaultsKey = JSON.stringify(defaultValues);
+  return <FormBody key={defaultsKey} {...props} />;
+}
+
+function FormBody({
   steps,
   onSubmit,
   defaultValues = {},
@@ -72,7 +84,7 @@ export function MultiStepForm({
     setCurrentStep((s) => Math.max(s - 1, 0));
   }
 
-  function handleSubmit(data: any) {
+  function handleSubmit(data: Record<string, unknown>) {
     onSubmit(data);
   }
 

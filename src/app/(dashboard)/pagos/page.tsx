@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { getSaturdaysInRange, MESES } from "@/lib/saturdays";
 import { Loader2 } from "lucide-react";
@@ -124,6 +124,10 @@ export default function PagosPage() {
   const saturdays = form.mes && form.anio ? getSaturdaysOfMonth(form.mes, form.anio) : [];
 
   useEffect(() => {
+    // Solo en alta: al editar se respetan los montos y el estado
+    // originales del pago (antes el auto-relleno convertía cualquier
+    // pago editado a PAGADO y pisaba su monto).
+    if (editingId) return;
     const timer = setTimeout(() => {
       if (form.tipoPago === "MENSUAL" && form.mes && form.anio) {
         const total = saturdays.length * WEEKLY_AMOUNT;
@@ -142,12 +146,13 @@ export default function PagosPage() {
           monto: String(WEEKLY_AMOUNT),
           montoPagado: String(WEEKLY_AMOUNT),
           saldo: "0",
+          estadoPago: "PAGADO",
         }));
       }
     }, 0);
 
     return () => clearTimeout(timer);
-  }, [form.tipoPago, form.mes, form.anio, saturdays.length]);
+  }, [form.tipoPago, form.mes, form.anio, saturdays.length, editingId]);
 
   useEffect(() => {
     Promise.all([
@@ -287,9 +292,22 @@ export default function PagosPage() {
         resetForm();
         toast.success(editingId ? "Pago actualizado" : "Pagos registrados");
       } else {
-        const monto = form.tipoPago === "MENSUAL" ? saturdays.length * WEEKLY_AMOUNT : WEEKLY_AMOUNT;
-        const montoPagado = form.tipoPago === "MENSUAL" ? saturdays.length * WEEKLY_AMOUNT : WEEKLY_AMOUNT;
-        const saldo = monto - montoPagado;
+        // Respetar lo que el usuario cargó/leyó en el formulario en vez
+        // de recomputar siempre desde sábado×125 (en edición pisaba el
+        // monto original; un "Monto pagado" parcial se ignoraba).
+        const parsedMonto = parseFloat(form.monto);
+        const parsedPagado = parseFloat(form.montoPagado);
+        const monto = Number.isFinite(parsedMonto)
+          ? parsedMonto
+          : form.tipoPago === "MENSUAL"
+            ? saturdays.length * WEEKLY_AMOUNT
+            : WEEKLY_AMOUNT;
+        const montoPagado = Number.isFinite(parsedPagado)
+          ? Math.max(0, parsedPagado)
+          : form.tipoPago === "MENSUAL"
+            ? saturdays.length * WEEKLY_AMOUNT
+            : WEEKLY_AMOUNT;
+        const saldo = Math.max(0, monto - montoPagado);
 
         const body = {
           estudianteId: form.estudianteId,

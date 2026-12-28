@@ -2,6 +2,7 @@ import { Router } from "express";
 import { prisma } from "../lib/prisma";
 import { requireAuth, requireRole } from "../middleware/auth";
 import { z } from "zod";
+import type { Prisma } from "@prisma/client";
 
 export const pagosRouter = Router();
 
@@ -33,6 +34,10 @@ const createPagoSchema = z.object({
 });
 
 const WEEKLY_AMOUNT = 125;
+const MESES = [
+  "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+  "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
+];
 
 function getSaturdaysInMonth(mes: number, anio: number): number {
   const start = new Date(anio, mes - 1, 1);
@@ -44,12 +49,19 @@ function getSaturdaysInMonth(mes: number, anio: number): number {
   return count;
 }
 
-async function generarRecibo(): Promise<string> {
+function toNumber(value: number | string | undefined): number {
+  const n = typeof value === "string" ? parseFloat(value) : value;
+  return Number.isFinite(n) ? (n as number) : 0;
+}
+
+// Acepta el cliente transaccional para poder generar el recibo dentro
+// de un $transaction (el recibo es único en la tabla).
+async function generarRecibo(client: Prisma.TransactionClient | typeof prisma = prisma): Promise<string> {
   const now = new Date();
   const year = now.getFullYear();
   const month = String(now.getMonth() + 1).padStart(2, "0");
   const prefix = `REC-${year}-${month}-`;
-  const last = await prisma.pago.findFirst({
+  const last = await client.pago.findFirst({
     where: { recibo: { startsWith: prefix } },
     orderBy: { recibo: "desc" },
     select: { recibo: true },
@@ -145,7 +157,6 @@ pagosRouter.post("/", adminOnly, async (req, res) => {
     }
 
     const data = parsed.data;
-    const tipoPagoEfectivo = data.estadoPago === "PARCIAL" ? "SEMANAL" : data.tipoPago;
 
     if (data.mes && data.anio) {
       const pagosExistentes = await prisma.pago.findMany({
@@ -157,38 +168,53 @@ pagosRouter.post("/", adminOnly, async (req, res) => {
         },
       });
 
-      if (tipoPagoEfectivo === "MENSUAL") {
+      if (data.tipoPago === "MENSUAL") {
         const saturdayCount = getSaturdaysInMonth(data.mes, data.anio);
         const montoMensual = saturdayCount * WEEKLY_AMOUNT;
-        const pagosSemanales = pagosExistentes.filter((p) => p.tipoPago === "SEMANAL");
-        if (pagosSemanales.length > 0) {
-          data.monto = montoMensual;
-          data.montoPagado = montoMensual;
-          data.saldo = 0;
-          if (data.saldo === 0) {
-            data.estadoPago = "PAGADO";
-          }
-          data.concepto = `Mensualidad ${["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"][data.mes - 1]} ${data.anio}`;
-        } else {
-          data.monto = montoMensual;
-          data.montoPagado = montoMensual;
-          data.saldo = 0;
-          data.estadoPago = "PAGADO";
-          data.concepto = `Mensualidad ${["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"][data.mes - 1]} ${data.anio}`;
-        }
+        const abonoSemanal = pagosExistentes
+          .filter((p) => p.tipoPago === "SEMANAL")
+          .reduce((sum, p) => sum + Number(p.montoPagado), 0);
+
+        // El total del mes ya cubre lo cobrado en semanas: este registro
+        // solo puede llevar la parte restante. Antes se grababa el monto
+        // mensual completo junto con los semanales (doble conteo en los
+        // reportes).
+        const disponible = Math.max(0, montoMensual - abonoSemanal);
+        const declarado = Math.max(0, toNumber(data.montoPagado));
+
+        data.monto = montoMensual;
+        data.montoPagado = Math.min(declarado, disponible);
+        data.saldo = Math.max(0, disponible - data.montoPagado);
+        data.concepto = `Mensualidad ${MESES[data.mes - 1]} ${data.anio}`;
+
+        // El estado se deriva de los montos, salvo VENCIDO que es un
+        // juicio del usuario. Un PENDIENTE sin dinero no se convierte
+        // en PAGADO.
+        const pagadoTotal = data.montoPagado + abonoSemanal;
+        if (data.saldo <= 0 && pagadoTotal > 0) data.estadoPago = "PAGADO";
+        else if (pagadoTotal > 0 && data.estadoPago === "PENDIENTE") data.estadoPago = "PARCIAL";
+        else if (data.saldo > 0 && data.estadoPago === "PAGADO") data.estadoPago = "PARCIAL";
       }
 
-      if (tipoPagoEfectivo === "SEMANAL") {
+      if (data.tipoPago === "SEMANAL") {
         const tieneMensual = pagosExistentes.some((p) => p.tipoPago === "MENSUAL");
         if (tieneMensual) {
           return res.status(400).json({
             error: "El estudiante ya tiene un pago mensual registrado este mes. No puede registrar pagos semanales adicionales.",
           });
         }
-        data.tipoPago = "SEMANAL";
         data.monto = WEEKLY_AMOUNT;
-        data.montoPagado = WEEKLY_AMOUNT;
-        data.saldo = 0;
+        if (data.estadoPago === "PENDIENTE") {
+          // Sin dinero cobrado: montoPagado debe ser 0 (antes se grababa
+          // 125 aunque el estado dijera PENDIENTE).
+          data.montoPagado = 0;
+          data.saldo = WEEKLY_AMOUNT;
+        } else {
+          data.montoPagado = Math.min(Math.max(0, toNumber(data.montoPagado)), WEEKLY_AMOUNT);
+          data.saldo = WEEKLY_AMOUNT - data.montoPagado;
+          if (data.saldo <= 0 && data.montoPagado > 0) data.estadoPago = "PAGADO";
+          else if (data.saldo > 0 && data.estadoPago === "PAGADO") data.estadoPago = "PARCIAL";
+        }
       }
     }
 
@@ -235,36 +261,84 @@ pagosRouter.post("/batch", adminOnly, async (req, res) => {
       return res.status(400).json({ error: "Datos invalidos", details: parsed.error.flatten() });
     }
 
-    const results = [];
-    for (const data of parsed.data.pagos) {
-      const recibo = await generarRecibo();
-      const pago = await prisma.pago.create({
-        data: {
-          estudianteId: data.estudianteId,
-          tipoPago: data.tipoPago,
-          concepto: data.concepto,
-          mes: data.mes ?? null,
-          anio: data.anio ?? null,
-          numeroSemana: data.numeroSemana ?? null,
-          fechaInicio: data.fechaInicio ? new Date(data.fechaInicio) : null,
-          fechaFin: data.fechaFin ? new Date(data.fechaFin) : null,
-          monto: WEEKLY_AMOUNT,
-          montoPagado: WEEKLY_AMOUNT,
-          saldo: 0,
-          estadoPago: data.estadoPago,
-          metodoPago: data.metodoPago,
-          fechaPago: data.fechaPago ? new Date(data.fechaPago) : null,
-          fechaVencimiento: new Date(data.fechaVencimiento),
-          observaciones: data.observaciones ?? null,
-          recibo,
-          registradoPorId: req.user!.id,
-        },
-      });
-      results.push(pago);
-    }
+    // Todo o nada: si un pago falla a mitad de lote no queda un recibo
+    // suelto sin su fila (y el recibo se genera dentro de la misma
+    // transacción para no pisar numeraciones concurrentes).
+    const results = await prisma.$transaction(async (tx) => {
+      const out = [];
+      const mensualCache = new Map<string, boolean>();
+
+      for (const data of parsed.data.pagos) {
+        // Igual que en el alta simple: no permitir semanales cuando ya
+        // existe la mensual del mes (antes el batch lo permitía y
+        // generaba doble cobro).
+        const key = `${data.estudianteId}-${data.mes ?? 0}-${data.anio ?? 0}`;
+        let tieneMensual = mensualCache.get(key);
+        if (tieneMensual === undefined) {
+          tieneMensual = !!(data.mes && data.anio) && !!(await tx.pago.findFirst({
+            where: {
+              estudianteId: data.estudianteId,
+              mes: data.mes,
+              anio: data.anio,
+              tipoPago: "MENSUAL",
+              estadoPago: { not: "PENDIENTE" },
+            },
+            select: { id: true },
+          }));
+          mensualCache.set(key, tieneMensual);
+        }
+        if (tieneMensual) {
+          throw new Error(
+            "El estudiante ya tiene un pago mensual registrado este mes. No puede registrar pagos semanales adicionales."
+          );
+        }
+
+        const recibo = await generarRecibo(tx);
+        const monto = WEEKLY_AMOUNT;
+        const pendiente = data.estadoPago === "PENDIENTE";
+        // Un pago PENDIENTE no tiene dinero cobrado: montoPagado 0.
+        const montoPagado = pendiente ? 0 : Math.min(Math.max(0, toNumber(data.montoPagado)), monto);
+        const saldo = monto - montoPagado;
+        const estadoPago = pendiente
+          ? "PENDIENTE"
+          : saldo <= 0 && montoPagado > 0
+            ? "PAGADO"
+            : data.estadoPago === "PAGADO"
+              ? "PARCIAL"
+              : data.estadoPago;
+
+        const pago = await tx.pago.create({
+          data: {
+            estudianteId: data.estudianteId,
+            tipoPago: data.tipoPago,
+            concepto: data.concepto,
+            mes: data.mes ?? null,
+            anio: data.anio ?? null,
+            numeroSemana: data.numeroSemana ?? null,
+            fechaInicio: data.fechaInicio ? new Date(data.fechaInicio) : null,
+            fechaFin: data.fechaFin ? new Date(data.fechaFin) : null,
+            monto,
+            montoPagado,
+            saldo,
+            estadoPago,
+            metodoPago: data.metodoPago,
+            fechaPago: data.fechaPago ? new Date(data.fechaPago) : null,
+            fechaVencimiento: new Date(data.fechaVencimiento),
+            observaciones: data.observaciones ?? null,
+            recibo,
+            registradoPorId: req.user!.id,
+          },
+        });
+        out.push(pago);
+      }
+      return out;
+    });
 
     res.status(201).json({ pagos: results });
   } catch (error) {
+    if (error instanceof Error && error.message.includes("pago mensual registrado")) {
+      return res.status(400).json({ error: error.message });
+    }
     console.error(error);
     res.status(500).json({ error: "Error al crear pagos en lote" });
   }
