@@ -38,24 +38,27 @@ npm install
 cp .env.example .env
 ```
 
-3. Ajustar la URL de PostgreSQL en `.env`.
+3. Ajustar la URL de PostgreSQL en `.env` (hay una plantilla en `.env.example`).
 
-4. Generar cliente Prisma:
+4. Generar cliente Prisma y aplicar migraciones (todo vive en `backend/`):
 
 ```bash
+cd backend
 npx prisma generate
+npx prisma migrate deploy
 ```
 
-5. Crear migracion inicial:
+5. Crear el usuario administrador inicial (opcional):
 
 ```bash
-npx prisma migrate dev --name init
+npm run db:seed-admin
 ```
 
-6. Levantar el proyecto:
+6. Levantar el proyecto (frontend y backend en terminales separadas):
 
 ```bash
-npm run dev
+npm run dev          # frontend (puerto 3000)
+cd backend && npm run dev   # backend (puerto 4000)
 ```
 
 ## Credenciales y seguridad

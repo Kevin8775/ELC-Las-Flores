@@ -164,6 +164,11 @@ model Estudiante {
   controlesPagos ControlPagos[]
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+
+  // Índices para las columnas FK: sin ellos cada filtro por docente/grupo
+  // hace un seq scan sobre la tabla completa.
+  @@index([docenteAsignadoId])
+  @@index([grupoId])
 }
 
 model Grupo {
@@ -178,6 +183,7 @@ model Grupo {
   updatedAt   DateTime         @updatedAt
 
   @@unique([nivel, turno])
+  @@index([docenteId])
 }
 
 model Pago {
@@ -201,9 +207,14 @@ model Pago {
   recibo           String     @unique
   observaciones    String?
   registradoPorId  String
-  registradoPor    User       @relation("PagoRegistradoPor", fields: [registradoPorId], references: [id])
+  // Restringido a propósito: no se puede borrar un usuario que registró
+  // pagos (la historia financiera no debe perder su auditoría).
+  registradoPor    User       @relation("PagoRegistradoPor", fields: [registradoPorId], references: [id], onDelete: Restrict)
   createdAt        DateTime   @default(now())
   updatedAt        DateTime   @updatedAt
+
+  @@index([estudianteId, mes, anio])
+  @@index([registradoPorId])
 }
 
 model Noticia {
@@ -219,6 +230,8 @@ model Noticia {
   imagenes         NoticiaImagen[]
   createdAt        DateTime         @default(now())
   updatedAt        DateTime         @updatedAt
+
+  @@index([autorId])
 }
 
 model NoticiaImagen {
@@ -228,6 +241,8 @@ model NoticiaImagen {
   orden     Int     @default(0)
   noticiaId String
   noticia   Noticia @relation(fields: [noticiaId], references: [id], onDelete: Cascade)
+
+  @@index([noticiaId])
 }
 
 model Slide {
@@ -256,6 +271,9 @@ model Nota {
   registradoPor String
   createdAt     DateTime        @default(now())
   updatedAt     DateTime        @updatedAt
+
+  @@index([estudianteId])
+  @@index([docenteId])
 }
 
 model ConfiguracionGeneral {
@@ -283,6 +301,8 @@ model ActivityLog {
   adminId   String
   admin     Admin    @relation(fields: [adminId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
+
+  @@index([adminId])
 }
 
 model Testimonio {
@@ -313,6 +333,10 @@ model ControlPagos {
   anio          Int
   modo          String     @default("EN_BLANCO")
   generadoPorId String
-  generadoPor   Admin      @relation(fields: [generadoPorId], references: [id])
+  // Restringido: borrar el admin no debe borrar la traza de quién generó el control.
+  generadoPor   Admin      @relation(fields: [generadoPorId], references: [id], onDelete: Restrict)
   createdAt     DateTime   @default(now())
+
+  @@index([estudianteId])
+  @@index([generadoPorId])
 }

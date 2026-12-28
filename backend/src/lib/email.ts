@@ -15,7 +15,7 @@ export async function sendNewTestimonialNotification(nombre: string) {
     to: TO,
     subject: `Nuevo testimonio de ${nombre}`,
     html: `<p>Se ha recibido un nuevo testimonio de <strong>${nombre}</strong>.</p>
-<p>Revisalo en el panel de administración: <a href="https://elc-las-flores.netlify.app/testimonios">Admin Testimonios</a></p>`,
+<p>Revisalo en el panel de administración: <a href="https://elc-las-flores.vercel.app/testimonios">Admin Testimonios</a></p>`,
   });
 }
 
@@ -27,7 +27,7 @@ export async function sendNewCommentNotification(correo: string) {
     to: TO,
     subject: `Nuevo comentario de ${correo}`,
     html: `<p>Se ha recibido un nuevo comentario de <strong>${correo}</strong>.</p>
-<p>Revisalo en el panel de administración: <a href="https://elc-las-flores.netlify.app/comentarios">Admin Comentarios</a></p>`,
+<p>Revisalo en el panel de administración: <a href="https://elc-las-flores.vercel.app/comentarios">Admin Comentarios</a></p>`,
   });
 }
 

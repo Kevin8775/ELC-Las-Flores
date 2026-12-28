@@ -11,6 +11,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/dashboard/", "/login"],
       },
     ],
-    sitemap: "https://elclasflores.netlify.app/sitemap.xml",
+    sitemap: "https://elc-las-flores.vercel.app/sitemap.xml",
   };
 }

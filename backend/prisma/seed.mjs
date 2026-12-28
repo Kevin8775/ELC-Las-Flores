@@ -1,9 +1,14 @@
-import nextEnvPkg from "@next/env";
+import dotenv from "dotenv";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import prismaPkg from "@prisma/client";
 import { hash } from "bcryptjs";
 
-const { loadEnvConfig } = nextEnvPkg;
-loadEnvConfig(process.cwd());
+// Mismo .env raíz que usa el backend en src/index.ts (../.env respecto de
+// backend/), resuelto relativo al archivo para que funcione desde cualquier cwd.
+const dir = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.resolve(dir, "../../.env") });
+dotenv.config({ path: path.resolve(dir, "../.env") });
 
 const { PrismaClient, UserRole, EstadoGeneral, NivelAcademico, Turno } = prismaPkg;
 const prisma = new PrismaClient();

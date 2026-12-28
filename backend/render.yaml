@@ -15,4 +15,4 @@ services:
       - key: RESEND_API_KEY
         sync: false
       - key: FRONTEND_URL
-        value: https://elc-las-flores.netlify.app
+        value: https://elc-las-flores.vercel.app

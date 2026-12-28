@@ -22,7 +22,7 @@ const karla = Karla({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://elclasflores.netlify.app"),
+  metadataBase: new URL("https://elc-las-flores.vercel.app"),
   title: "ELC Las Flores - Centro de Inglés Sabatino | Las Flores, Masaya",
   description:
     "ELC Las Flores ofrece clases de inglés en modalidad sabatina para niños, jóvenes y adultos. Gestión escolar moderna, pagos en línea y comunicación institucional en Las Flores, Masaya, Nicaragua.",
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     "inglés adultos", "clases sabatinas",
   ],
   alternates: {
-    canonical: "https://elclasflores.netlify.app",
+    canonical: "https://elc-las-flores.vercel.app",
   },
   robots: {
     index: true,
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     title: "ELC Las Flores - Centro de Inglés Sabatino | Las Flores, Masaya",
     description:
       "Formación académica en inglés con modalidad sabatina para niños, jóvenes y adultos en Las Flores, Masaya, Nicaragua.",
-    url: "https://elclasflores.netlify.app",
+    url: "https://elc-las-flores.vercel.app",
     siteName: "ELC Las Flores",
     locale: "es_NI",
     type: "website",
@@ -82,11 +82,11 @@ export default function RootLayout({
               "@type": "EducationalOrganization",
               name: "ELC Las Flores - The English Language Center",
               description: "Centro de enseñanza del idioma inglés con modalidad sabatina para niños, jóvenes y adultos en Las Flores, Masaya, Nicaragua.",
-              url: "https://elclasflores.netlify.app",
+              url: "https://elc-las-flores.vercel.app",
               telephone: "+50578421018",
               email: "contacto@elclasflores.edu.ni",
-              logo: "https://elclasflores.netlify.app/LogoELCLFM.webp",
-              image: "https://elclasflores.netlify.app/LogoELCLFM.webp",
+              logo: "https://elc-las-flores.vercel.app/LogoELCLFM.webp",
+              image: "https://elc-las-flores.vercel.app/LogoELCLFM.webp",
               address: {
                 "@type": "PostalAddress",
                 streetAddress: "Las Flores",

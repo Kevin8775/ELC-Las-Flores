@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Build output del backend (tsc) y su node_modules:
+    "backend/dist/**",
+    "backend/node_modules/**",
+    "backend/prisma/seed.mjs",
   ]),
 ]);
 
