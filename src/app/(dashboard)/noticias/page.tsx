@@ -8,6 +8,7 @@ import { api } from "@/lib/api";
 import { Loader2, Megaphone, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { MultiStepForm, Step } from "@/components/ui/MultiStepForm";
+import { confirmAction } from "@/lib/confirm";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
@@ -112,7 +113,7 @@ export default function NoticiasAdminPage() {
   };
 
   const eliminar = async (id: string) => {
-    if (!confirm("¿Eliminar esta noticia?")) return;
+    if (!(await confirmAction("¿Eliminar esta noticia?", "Eliminar noticia"))) return;
     try {
       await api(`/noticias/${id}`, { method: "DELETE" });
       load();

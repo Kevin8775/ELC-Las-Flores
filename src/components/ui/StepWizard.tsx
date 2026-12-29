@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Check } from "lucide-react";
 import { Button } from "./Button";
@@ -21,6 +21,10 @@ interface StepWizardProps {
   submitLabel?: string;
   title?: string;
   onClose?: () => void;
+  // Valida el paso actual antes de avanzar: devuelve el mensaje de error
+  // (o null si el paso es válido). Sin esto el asistente avanzaba con
+  // campos vacíos o montos inválidos.
+  validateStep?: (step: number) => string | null;
   children: ReactNode;
 }
 
@@ -36,9 +40,36 @@ export function StepWizard({
   submitLabel,
   title,
   onClose,
+  validateStep,
   children,
 }: StepWizardProps) {
   const progress = ((currentStep + 1) / steps.length) * 100;
+  const [stepError, setStepError] = useState<string | null>(null);
+
+  function handleNext() {
+    const error = validateStep?.(currentStep) ?? null;
+    if (error) {
+      setStepError(error);
+      return;
+    }
+    setStepError(null);
+    onNext();
+  }
+
+  function handlePrev() {
+    setStepError(null);
+    onPrev();
+  }
+
+  function handleFinalSubmit() {
+    const error = validateStep?.(currentStep) ?? null;
+    if (error) {
+      setStepError(error);
+      return;
+    }
+    setStepError(null);
+    onFinalSubmit?.();
+  }
 
   return (
     <div className="elc-card p-6">
@@ -86,10 +117,15 @@ export function StepWizard({
       </div>
 
       {/* Navigation */}
+      {stepError && (
+        <p role="alert" className="mt-4 rounded-md bg-red-50 p-3 text-sm font-medium text-red-700">
+          {stepError}
+        </p>
+      )}
       <div className="mt-6 flex justify-between gap-2">
         <div>
           {!isFirst && (
-            <Button type="button" variant="secondary" onClick={onPrev}>
+            <Button type="button" variant="secondary" onClick={handlePrev}>
               ← Anterior
             </Button>
           )}
@@ -101,11 +137,11 @@ export function StepWizard({
             </Button>
           )}
           {isLast ? (
-            <Button type="button" loading={submitting} variant="accent" onClick={onFinalSubmit}>
+            <Button type="button" loading={submitting} variant="accent" onClick={handleFinalSubmit}>
               {submitLabel ?? "Guardar"}
             </Button>
           ) : (
-            <Button type="button" onClick={onNext}>
+            <Button type="button" onClick={handleNext}>
               Siguiente →
             </Button>
           )}

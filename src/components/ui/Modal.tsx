@@ -10,14 +10,12 @@ interface ModalProps {
   title?: string;
   children: React.ReactNode;
   className?: string;
-  dirtyCheck?: boolean;
-  isDirty?: boolean;
 }
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export function Modal({ open, onClose, title, children, className, dirtyCheck, isDirty }: ModalProps) {
+export function Modal({ open, onClose, title, children, className }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
 
   // Al abrir: foco dentro del diálogo, scroll de la página bloqueado, y al
@@ -33,9 +31,6 @@ export function Modal({ open, onClose, title, children, className, dirtyCheck, i
 
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
-        if (dirtyCheck && isDirty) {
-          if (!confirm("¿Descartar cambios?")) return;
-        }
         onClose();
         return;
       }
@@ -62,14 +57,11 @@ export function Modal({ open, onClose, title, children, className, dirtyCheck, i
       document.body.style.overflow = prevOverflow;
       previouslyFocused?.focus();
     };
-  }, [open, onClose, dirtyCheck, isDirty]);
+  }, [open, onClose]);
 
   if (!open) return null;
 
   function handleBackdrop() {
-    if (dirtyCheck && isDirty) {
-      if (!confirm("¿Descartar cambios?")) return;
-    }
     onClose();
   }
 

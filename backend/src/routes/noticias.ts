@@ -55,15 +55,15 @@ noticiasRouter.get("/:id", async (req, res) => {
 });
 
 noticiasRouter.post("/", requireAuth, adminOnly, async (req, res) => {
-  const parsed = createNoticiaSchema.safeParse(req.body);
-  if (!parsed.success) {
-    return res.status(400).json({ error: "Datos invalidos", details: parsed.error.flatten() });
-  }
-
-  const admin = await prisma.admin.findUnique({ where: { userId: req.user!.id } });
-  if (!admin) return res.status(403).json({ error: "Solo los administradores pueden crear noticias" });
-
   try {
+    const parsed = createNoticiaSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: "Datos invalidos", details: parsed.error.flatten() });
+    }
+
+    const admin = await prisma.admin.findUnique({ where: { userId: req.user!.id } });
+    if (!admin) return res.status(403).json({ error: "Solo los administradores pueden crear noticias" });
+
     const { titulo, contenido, categoria, imagenes } = parsed.data;
     const imagenesData = imagenes ?? [];
 

@@ -7,6 +7,7 @@ import { api } from "@/lib/api";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { MultiStepForm, Step } from "@/components/ui/MultiStepForm";
+import { confirmAction } from "@/lib/confirm";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
@@ -98,7 +99,7 @@ export default function DocentesPage() {
   }
 
   async function handleDelete(id: string) {
-    if (!confirm("Eliminar este docente?")) return;
+    if (!(await confirmAction("¿Eliminar este docente? Esta acción no se puede deshacer.", "Eliminar docente"))) return;
     try {
       await api(`/docentes/${id}`, { method: "DELETE" });
       setDocentes((prev) => prev.filter((d) => d.id !== id));

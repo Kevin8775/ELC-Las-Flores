@@ -16,11 +16,16 @@ const createTestimonioSchema = z.object({
 });
 
 testimoniosRouter.get("/", async (_req, res) => {
-  const testimonios = await prisma.testimonio.findMany({
-    where: { aprobado: true },
-    orderBy: { createdAt: "desc" },
-  });
-  res.json({ testimonios });
+  try {
+    const testimonios = await prisma.testimonio.findMany({
+      where: { aprobado: true },
+      orderBy: { createdAt: "desc" },
+    });
+    res.json({ testimonios });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Error al obtener testimonios" });
+  }
 });
 
 testimoniosRouter.post("/", async (req, res) => {
@@ -45,25 +50,38 @@ testimoniosRouter.post("/", async (req, res) => {
 });
 
 testimoniosRouter.get("/todos", requireAuth, adminOnly, async (_req, res) => {
-  const testimonios = await prisma.testimonio.findMany({
-    orderBy: { createdAt: "desc" },
-  });
-  res.json({ testimonios });
+  try {
+    const testimonios = await prisma.testimonio.findMany({
+      orderBy: { createdAt: "desc" },
+    });
+    res.json({ testimonios });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Error al obtener testimonios" });
+  }
 });
 
 testimoniosRouter.patch("/:id", requireAuth, adminOnly, async (req, res) => {
-  const { aprobado } = req.body;
+  try {
+    const { aprobado } = req.body;
 
-  if (typeof aprobado !== "boolean") {
-    return res.status(400).json({ error: "aprobado debe ser booleano" });
+    if (typeof aprobado !== "boolean") {
+      return res.status(400).json({ error: "aprobado debe ser booleano" });
+    }
+
+    const testimonio = await prisma.testimonio.update({
+      where: { id: req.params.id as string },
+      data: { aprobado },
+    });
+
+    res.json({ testimonio });
+  } catch (err) {
+    console.error(err);
+    if (err instanceof Error && "code" in err && (err as { code?: string }).code === "P2025") {
+      return res.status(404).json({ error: "Testimonio no encontrado" });
+    }
+    res.status(500).json({ error: "Error al actualizar testimonio" });
   }
-
-  const testimonio = await prisma.testimonio.update({
-    where: { id: req.params.id as string },
-    data: { aprobado },
-  });
-
-  res.json({ testimonio });
 });
 
 testimoniosRouter.delete("/:id", requireAuth, adminOnly, async (req, res) => {

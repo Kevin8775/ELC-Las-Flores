@@ -37,18 +37,31 @@ comentariosRouter.post("/", async (req, res) => {
 });
 
 comentariosRouter.get("/", requireAuth, adminOnly, async (_req, res) => {
-  const comentarios = await prisma.comentario.findMany({
-    orderBy: { createdAt: "desc" },
-  });
-  res.json({ comentarios });
+  try {
+    const comentarios = await prisma.comentario.findMany({
+      orderBy: { createdAt: "desc" },
+    });
+    res.json({ comentarios });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Error al obtener comentarios" });
+  }
 });
 
 comentariosRouter.patch("/:id/leido", requireAuth, adminOnly, async (req, res) => {
-  const comentario = await prisma.comentario.update({
-    where: { id: req.params.id as string },
-    data: { leido: true },
-  });
-  res.json({ comentario });
+  try {
+    const comentario = await prisma.comentario.update({
+      where: { id: req.params.id as string },
+      data: { leido: true },
+    });
+    res.json({ comentario });
+  } catch (err) {
+    console.error(err);
+    if (err instanceof Error && "code" in err && (err as { code?: string }).code === "P2025") {
+      return res.status(404).json({ error: "Comentario no encontrado" });
+    }
+    res.status(500).json({ error: "Error al actualizar comentario" });
+  }
 });
 
 comentariosRouter.delete("/:id", requireAuth, adminOnly, async (req, res) => {

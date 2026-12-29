@@ -13,44 +13,49 @@ const loginSchema = z.object({
 });
 
 authRouter.post("/login", async (req, res) => {
-  const parsed = loginSchema.safeParse(req.body);
-  if (!parsed.success) {
-    return res.status(400).json({ error: "Datos invalidos", details: parsed.error.flatten() });
-  }
+  try {
+    const parsed = loginSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: "Datos invalidos", details: parsed.error.flatten() });
+    }
 
-  const { email, password } = parsed.data;
+    const { email, password } = parsed.data;
 
-  const user = await prisma.user.findUnique({ where: { email } });
-  if (!user || !user.activo) {
-    return res.status(401).json({ error: "Credenciales invalidas" });
-  }
+    const user = await prisma.user.findUnique({ where: { email } });
+    if (!user || !user.activo) {
+      return res.status(401).json({ error: "Credenciales invalidas" });
+    }
 
-  const valid = await compare(password, user.passwordHash);
-  if (!valid) {
-    return res.status(401).json({ error: "Credenciales invalidas" });
-  }
+    const valid = await compare(password, user.passwordHash);
+    if (!valid) {
+      return res.status(401).json({ error: "Credenciales invalidas" });
+    }
 
-  const secret = new TextEncoder().encode(config.jwtSecret);
-  const token = await new SignJWT({
-    id: user.id,
-    email: user.email,
-    role: user.role,
-    nombre: user.nombre,
-  })
-    .setProtectedHeader({ alg: "HS256" })
-    .setIssuedAt()
-    .setExpirationTime("7d")
-    .sign(secret);
-
-  res.json({
-    token,
-    user: {
+    const secret = new TextEncoder().encode(config.jwtSecret);
+    const token = await new SignJWT({
       id: user.id,
-      nombre: user.nombre,
       email: user.email,
       role: user.role,
-    },
-  });
+      nombre: user.nombre,
+    })
+      .setProtectedHeader({ alg: "HS256" })
+      .setIssuedAt()
+      .setExpirationTime("7d")
+      .sign(secret);
+
+    res.json({
+      token,
+      user: {
+        id: user.id,
+        nombre: user.nombre,
+        email: user.email,
+        role: user.role,
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Error al iniciar sesion" });
+  }
 });
 
 authRouter.get("/me", async (req, res) => {

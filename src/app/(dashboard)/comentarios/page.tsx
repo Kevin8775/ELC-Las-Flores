@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { apiGet, apiDelete, apiPatch } from "@/lib/api";
+import { confirmAction } from "@/lib/confirm";
+import { toast } from "sonner";
 import { Check, Loader2, Mail, MailOpen, Trash2 } from "lucide-react";
 
 type Comentario = {
@@ -15,11 +17,18 @@ type Comentario = {
 export default function ComentariosAdminPage() {
   const [items, setItems] = useState<Comentario[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const load = () => {
     apiGet<{ comentarios: Comentario[] }>("/comentarios")
-      .then((data) => setItems(data.comentarios))
-      .catch(() => setItems([]))
+      .then((data) => {
+        setItems(data.comentarios);
+        setError(null);
+      })
+      .catch(() => {
+        setItems([]);
+        setError("No se pudieron cargar los comentarios. Reintenta en unos segundos.");
+      })
       .finally(() => setLoading(false));
   };
 
@@ -27,15 +36,27 @@ export default function ComentariosAdminPage() {
 
   const marcarLeido = async (id: string) => {
     setLoading(true);
-    await apiPatch(`/comentarios/${id}/leido`);
-    load();
+    try {
+      await apiPatch(`/comentarios/${id}/leido`);
+      toast.success("Comentario marcado como leído");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Error al actualizar el comentario");
+    } finally {
+      load();
+    }
   };
 
   const eliminar = async (id: string) => {
-    if (!confirm("¿Eliminar este comentario?")) return;
+    if (!(await confirmAction("¿Eliminar este comentario?", "Eliminar comentario"))) return;
     setLoading(true);
-    await apiDelete(`/comentarios/${id}`);
-    load();
+    try {
+      await apiDelete(`/comentarios/${id}`);
+      toast.success("Comentario eliminado");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Error al eliminar el comentario");
+    } finally {
+      load();
+    }
   };
 
   const formatDate = (d: string) => {
@@ -50,6 +71,12 @@ export default function ComentariosAdminPage() {
   return (
     <main>
       <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Comentarios</h1>
+
+      {error && (
+        <div className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm font-medium text-amber-800">
+          {error}
+        </div>
+      )}
 
       {loading ? (
         <div className="mt-8 flex justify-center">

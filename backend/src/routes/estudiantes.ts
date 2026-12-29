@@ -52,51 +52,59 @@ const createEstudianteSchema = z.object({
 });
 
 estudiantesRouter.post("/", adminOnly, async (req, res) => {
-  const parsed = createEstudianteSchema.safeParse(req.body);
-  if (!parsed.success) {
-    return res.status(400).json({ error: "Datos invalidos", details: parsed.error.flatten() });
-  }
+  try {
+    const parsed = createEstudianteSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: "Datos invalidos", details: parsed.error.flatten() });
+    }
 
-  const data = parsed.data;
-  const grupo = await prisma.grupo.findUnique({
-    where: {
-      nivel_turno: {
+    const data = parsed.data;
+    const grupo = await prisma.grupo.findUnique({
+      where: {
+        nivel_turno: {
+          nivel: data.nivel,
+          turno: data.turno,
+        },
+      },
+      select: {
+        id: true,
+        docenteId: true,
+      },
+    });
+
+    if (!grupo) {
+      return res.status(400).json({ error: "No existe un grupo disponible para ese nivel y turno" });
+    }
+
+    const numeroMatricula = await generarMatricula(data.nivel);
+    const estudiante = await prisma.estudiante.create({
+      data: {
+        numeroMatricula,
+        nombre: data.nombre,
+        fechaNacimiento: new Date(data.fechaNacimiento),
+        genero: data.genero,
+        correoElectronico: data.correoElectronico || undefined,
+        telefono: data.telefono || undefined,
+        direccion: data.direccion,
         nivel: data.nivel,
         turno: data.turno,
+        grupoId: grupo.id,
+        tutorNombre: data.tutorNombre,
+        tutorParentesco: data.tutorParentesco,
+        tutorCorreo: data.tutorCorreo || undefined,
+        tutorTelefono: data.tutorTelefono,
+        tutorDireccion: data.tutorDireccion || undefined,
+        docenteAsignadoId: grupo.docenteId ?? data.docenteAsignadoId ?? undefined,
       },
-    },
-    select: {
-      id: true,
-      docenteId: true,
-    },
-  });
-
-  if (!grupo) {
-    return res.status(400).json({ error: "No existe un grupo disponible para ese nivel y turno" });
+    });
+    res.status(201).json({ estudiante, grupo });
+  } catch (error) {
+    console.error(error);
+    if (error instanceof Error && "code" in error && (error as { code?: string }).code === "P2002") {
+      return res.status(409).json({ error: "Ya existe un estudiante con esos datos" });
+    }
+    res.status(500).json({ error: "Error al crear estudiante" });
   }
-
-  const numeroMatricula = await generarMatricula(data.nivel);
-  const estudiante = await prisma.estudiante.create({
-    data: {
-      numeroMatricula,
-      nombre: data.nombre,
-      fechaNacimiento: new Date(data.fechaNacimiento),
-      genero: data.genero,
-      correoElectronico: data.correoElectronico || undefined,
-      telefono: data.telefono || undefined,
-      direccion: data.direccion,
-      nivel: data.nivel,
-      turno: data.turno,
-      grupoId: grupo.id,
-      tutorNombre: data.tutorNombre,
-      tutorParentesco: data.tutorParentesco,
-      tutorCorreo: data.tutorCorreo || undefined,
-      tutorTelefono: data.tutorTelefono,
-      tutorDireccion: data.tutorDireccion || undefined,
-      docenteAsignadoId: grupo.docenteId ?? data.docenteAsignadoId ?? undefined,
-    },
-  });
-  res.status(201).json({ estudiante, grupo });
 });
 
 estudiantesRouter.get("/", staffOnly, async (_req, res) => {
@@ -137,50 +145,63 @@ estudiantesRouter.get("/:id", staffOnly, async (req, res) => {
 });
 
 estudiantesRouter.put("/:id", adminOnly, async (req, res) => {
-  const parsed = createEstudianteSchema.partial().safeParse(req.body);
-  if (!parsed.success) {
-    return res.status(400).json({ error: "Datos invalidos", details: parsed.error.flatten() });
-  }
+  try {
+    const parsed = createEstudianteSchema.partial().safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: "Datos invalidos", details: parsed.error.flatten() });
+    }
 
-  const data = parsed.data;
-  const estudiante = await prisma.estudiante.update({
-    where: { id: req.params.id },
-    data: {
-      ...(data.nombre && { nombre: data.nombre }),
-      ...(data.fechaNacimiento && { fechaNacimiento: new Date(data.fechaNacimiento) }),
-      ...(data.genero && { genero: data.genero }),
-      ...(data.correoElectronico !== undefined && { correoElectronico: data.correoElectronico || null }),
-      ...(data.telefono !== undefined && { telefono: data.telefono || null }),
-      ...(data.direccion && { direccion: data.direccion }),
-      ...(data.nivel && { nivel: data.nivel }),
-      ...(data.turno && { turno: data.turno }),
-      ...(data.tutorNombre && { tutorNombre: data.tutorNombre }),
-      ...(data.tutorParentesco && { tutorParentesco: data.tutorParentesco }),
-      ...(data.tutorCorreo !== undefined && { tutorCorreo: data.tutorCorreo || null }),
-      ...(data.tutorTelefono && { tutorTelefono: data.tutorTelefono }),
-      ...(data.tutorDireccion !== undefined && { tutorDireccion: data.tutorDireccion || null }),
-      ...(data.docenteAsignadoId !== undefined && { docenteAsignadoId: data.docenteAsignadoId || null }),
-    },
-  });
-  res.json({ estudiante });
+    const data = parsed.data;
+    const estudiante = await prisma.estudiante.update({
+      where: { id: req.params.id },
+      data: {
+        ...(data.nombre && { nombre: data.nombre }),
+        ...(data.fechaNacimiento && { fechaNacimiento: new Date(data.fechaNacimiento) }),
+        ...(data.genero && { genero: data.genero }),
+        ...(data.correoElectronico !== undefined && { correoElectronico: data.correoElectronico || null }),
+        ...(data.telefono !== undefined && { telefono: data.telefono || null }),
+        ...(data.direccion && { direccion: data.direccion }),
+        ...(data.nivel && { nivel: data.nivel }),
+        ...(data.turno && { turno: data.turno }),
+        ...(data.tutorNombre && { tutorNombre: data.tutorNombre }),
+        ...(data.tutorParentesco && { tutorParentesco: data.tutorParentesco }),
+        ...(data.tutorCorreo !== undefined && { tutorCorreo: data.tutorCorreo || null }),
+        ...(data.tutorTelefono && { tutorTelefono: data.tutorTelefono }),
+        ...(data.tutorDireccion !== undefined && { tutorDireccion: data.tutorDireccion || null }),
+        ...(data.docenteAsignadoId !== undefined && { docenteAsignadoId: data.docenteAsignadoId || null }),
+      },
+    });
+    res.json({ estudiante });
+  } catch (error) {
+    console.error(error);
+    if (error instanceof Error && "code" in error && (error as { code?: string }).code === "P2025") {
+      return res.status(404).json({ error: "Estudiante no encontrado" });
+    }
+    res.status(500).json({ error: "Error al actualizar estudiante" });
+  }
 });
 
 estudiantesRouter.delete("/:id", adminOnly, async (req, res) => {
-  const estudiante = await prisma.estudiante.findUnique({
-    where: { id: req.params.id },
-    select: { userId: true },
-  });
+  try {
+    const estudiante = await prisma.estudiante.findUnique({
+      where: { id: req.params.id },
+      select: { userId: true },
+    });
 
-  if (!estudiante) {
-    return res.status(404).json({ error: "Estudiante no encontrado" });
-  }
-
-  await prisma.$transaction(async (tx) => {
-    if (estudiante.userId) {
-      await tx.user.delete({ where: { id: estudiante.userId } });
+    if (!estudiante) {
+      return res.status(404).json({ error: "Estudiante no encontrado" });
     }
-    await tx.estudiante.delete({ where: { id: req.params.id } });
-  });
 
-  res.status(204).end();
+    await prisma.$transaction(async (tx) => {
+      if (estudiante.userId) {
+        await tx.user.delete({ where: { id: estudiante.userId } });
+      }
+      await tx.estudiante.delete({ where: { id: req.params.id } });
+    });
+
+    res.status(204).end();
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Error al eliminar estudiante" });
+  }
 });

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { MultiStepForm, Step } from "@/components/ui/MultiStepForm";
+import { confirmAction } from "@/lib/confirm";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
@@ -93,7 +94,7 @@ export default function EstudiantesPage() {
   }
 
   async function handleDelete(id: string) {
-    if (!confirm("Eliminar este estudiante?")) return;
+    if (!(await confirmAction("¿Eliminar este estudiante? Esta acción no se puede deshacer.", "Eliminar estudiante"))) return;
     try {
       await remove(id);
       toast.success("Estudiante eliminado");

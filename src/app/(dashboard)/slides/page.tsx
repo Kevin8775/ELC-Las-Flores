@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
+import { confirmAction } from "@/lib/confirm";
 import { Loader2, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
@@ -70,7 +71,7 @@ export default function SlidesAdminPage() {
   };
 
   const eliminar = async (id: string) => {
-    if (!confirm("¿Eliminar este slide?")) return;
+    if (!(await confirmAction("¿Eliminar este slide?", "Eliminar slide"))) return;
     try {
       await api(`/slides/${id}`, { method: "DELETE" });
       load();

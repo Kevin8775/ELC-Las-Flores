@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "lucide-react";
+import { Modal } from "@/components/ui/Modal";
 
 interface TeacherWarningModalProps {
   isOpen: boolean;
@@ -28,25 +28,14 @@ export function TeacherWarningModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="w-full max-w-md rounded-lg bg-white p-6">
-        <div className="mb-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-yellow-100">
-              <span className="text-xl">⚠️</span>
-            </div>
-            <h2 className="text-lg font-bold text-[#1E3A5F]">Advertencia</h2>
-          </div>
-          <button
-            onClick={onCancel}
-            className="text-gray-400 hover:text-gray-600"
-            aria-label="Cerrar"
-          >
-            <X className="h-5 w-5" />
-          </button>
+    <Modal open={isOpen} onClose={onCancel} title="Advertencia" className="max-w-md">
+      <div className="mb-4 flex items-center gap-3">
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-yellow-100">
+          <span className="text-xl">⚠️</span>
         </div>
+      </div>
 
-        <div className="mb-6 space-y-3">
+      <div className="mb-6 space-y-3">
           <p className="text-sm text-gray-700">
             El docente <span className="font-semibold">{docenteNombre}</span> ya tiene asignado el grupo:
           </p>
@@ -81,7 +70,6 @@ export function TeacherWarningModal({
             {isLoading ? "Reasignando..." : "Continuar Reasignar"}
           </button>
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 }

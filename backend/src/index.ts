@@ -17,8 +17,14 @@ import { testimoniosRouter } from "./routes/testimonios";
 import { comentariosRouter } from "./routes/comentarios";
 import { slidesRouter } from "./routes/slides";
 import { recuperacionRouter } from "./routes/recuperacion";
+import { notasRouter } from "./routes/notas";
+import { rateLimit } from "./middleware/rate-limit";
 
 const app = express();
+
+// Render corre detrás de su proxy: sin esto req.ip sería el IP del proxy y
+// el rate limit castigaría a todos los usuarios por igual.
+app.set("trust proxy", 1);
 
 const allowedOrigins = ["http://localhost:3000"];
 if (process.env.FRONTEND_URL) {
@@ -27,6 +33,24 @@ if (process.env.FRONTEND_URL) {
 
 app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use(express.json());
+
+// Fuerza bruta contra /login (8 intentos cada 15 min por IP+correo) y
+// enumeración/abuso de la recuperación de contraseña (3 cada 15 min).
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 8,
+  keyPrefix: "login",
+  message: "Demasiados intentos de inicio de sesión",
+});
+const recoveryLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 3,
+  keyPrefix: "recovery",
+  message: "Demasiadas solicitudes de recuperación de contraseña",
+});
+app.use("/api/auth/login", loginLimiter);
+app.use("/api/auth/forgot-password", recoveryLimiter);
+app.use("/api/auth/reset-password", recoveryLimiter);
 
 app.use("/api/auth", authRouter);
 app.use("/api/auth", recuperacionRouter);
@@ -41,9 +65,24 @@ app.use("/api/configuracion", configuracionRouter);
 app.use("/api/testimonios", testimoniosRouter);
 app.use("/api/comentarios", comentariosRouter);
 app.use("/api/slides", slidesRouter);
+app.use("/api/notas", notasRouter);
 
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });
+});
+
+// Rutas de API desconocidas en JSON (no el HTML de error de Express).
+app.use("/api", (_req, res) => {
+  res.status(404).json({ error: "Ruta no encontrada" });
+});
+
+// Red de seguridad para errores síncronos que lleguen a next(err).
+// Express solo reconoce manejadores de error con 4 argumentos, por eso
+// `next` se declara aunque no se use.
+app.use((err: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+  void next;
+  console.error(err);
+  res.status(500).json({ error: "Error interno del servidor" });
 });
 
 app.listen(config.port, () => {

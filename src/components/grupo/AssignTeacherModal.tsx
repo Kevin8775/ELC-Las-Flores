@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
-import { X } from "lucide-react";
+import { Modal } from "@/components/ui/Modal";
 
 interface Docente {
   id: string;
@@ -89,24 +89,12 @@ export function AssignTeacherModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="w-full max-w-md rounded-lg bg-white p-6">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl font-bold text-[#1E3A5F]">Asignar Docente</h2>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600"
-            aria-label="Cerrar"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        <div className="mb-4 space-y-2">
-            <p className="text-sm text-gray-600">
-            Grupo: <span className="font-semibold">{nivel} - {turno}</span>
-          </p>
-        </div>
+    <Modal open={isOpen} onClose={onClose} title="Asignar Docente" className="max-w-md">
+      <div className="mb-4 space-y-2">
+        <p className="text-sm text-gray-600">
+          Grupo: <span className="font-semibold">{nivel} - {turno}</span>
+        </p>
+      </div>
 
         <div className="mb-4">
           <label className="block text-sm font-semibold text-gray-700 mb-2">
@@ -151,7 +139,6 @@ export function AssignTeacherModal({
             {loading ? "Asignando..." : "Asignar"}
           </button>
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 }

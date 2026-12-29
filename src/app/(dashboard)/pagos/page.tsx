@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
+import { confirmAction } from "@/lib/confirm";
 import { getSaturdaysInRange, MESES } from "@/lib/saturdays";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -221,21 +222,26 @@ export default function PagosPage() {
     setCurrentStep(0);
   }
 
+  // Validación por paso: el StepWizard no avanza (ni envía) si esto
+  // devuelve un mensaje.
+  function validateStep(step: number): string | null {
+    if (step === 0 && !form.estudianteId) return "Selecciona un estudiante";
+    if (step === 1) {
+      if (!form.concepto) return "Ingresa el concepto del pago";
+      if (form.tipoPago === "SEMANAL" && selectedSaturdays.size === 0) return "Selecciona al menos un sabado";
+    }
+    if (step === 2) {
+      const monto = parseFloat(form.monto);
+      const pagado = parseFloat(form.montoPagado || "0");
+      if (!Number.isFinite(monto) || monto <= 0) return "El monto debe ser mayor a 0";
+      if (Number.isFinite(pagado) && pagado < 0) return "El monto pagado no puede ser negativo";
+      if (Number.isFinite(pagado) && pagado > monto) return "El monto pagado no puede superar el monto total";
+    }
+    if (step === 3 && !form.fechaVencimiento) return "Indica la fecha de vencimiento";
+    return null;
+  }
+
   function handleNext() {
-    if (currentStep === 0 && !form.estudianteId) {
-      toast.warning("Selecciona un estudiante");
-      return;
-    }
-    if (currentStep === 1) {
-      if (!form.concepto) {
-        toast.warning("Ingresa el concepto del pago");
-        return;
-      }
-      if (form.tipoPago === "SEMANAL" && selectedSaturdays.size === 0) {
-        toast.warning("Selecciona al menos un sabado");
-        return;
-      }
-    }
     setCurrentStep((s) => Math.min(s + 1, STEPS.length - 1));
   }
 
@@ -370,7 +376,7 @@ export default function PagosPage() {
   }
 
   async function handleDelete(id: string) {
-    if (!confirm("Eliminar este pago?")) return;
+    if (!(await confirmAction("¿Eliminar este pago? Esta acción no se puede deshacer.", "Eliminar pago"))) return;
     try {
       await api(`/pagos/${id}`, { method: "DELETE" });
       setPagos((prev) => prev.filter((p) => p.id !== id));
@@ -411,6 +417,7 @@ export default function PagosPage() {
           submitLabel={editingId ? "Actualizar pago" : "Guardar pago"}
           title={editingId ? "Editar pago" : "Registrar pago"}
           onClose={resetForm}
+          validateStep={validateStep}
         >
           {/* Step 1: Estudiante */}
           {currentStep === 0 && (

@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { apiGet, apiPatch, apiDelete } from "@/lib/api";
+import { confirmAction } from "@/lib/confirm";
+import { toast } from "sonner";
 import { Check, Loader2, Trash2, X } from "lucide-react";
 
 type Testimonio = {
@@ -16,11 +18,18 @@ type Testimonio = {
 export default function TestimoniosAdminPage() {
   const [items, setItems] = useState<Testimonio[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const load = () => {
     apiGet<{ testimonios: Testimonio[] }>("/testimonios/todos")
-      .then((data) => setItems(data.testimonios))
-      .catch(() => setItems([]))
+      .then((data) => {
+        setItems(data.testimonios);
+        setError(null);
+      })
+      .catch(() => {
+        setItems([]);
+        setError("No se pudieron cargar los testimonios. Reintenta en unos segundos.");
+      })
       .finally(() => setLoading(false));
   };
 
@@ -28,15 +37,27 @@ export default function TestimoniosAdminPage() {
 
   const toggleAprobar = async (id: string, aprobado: boolean) => {
     setLoading(true);
-    await apiPatch(`/testimonios/${id}`, { aprobado: !aprobado });
-    load();
+    try {
+      await apiPatch(`/testimonios/${id}`, { aprobado: !aprobado });
+      toast.success(aprobado ? "Testimonio despublicado" : "Testimonio publicado");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Error al actualizar el testimonio");
+    } finally {
+      load();
+    }
   };
 
   const eliminar = async (id: string) => {
-    if (!confirm("¿Eliminar este testimonio?")) return;
+    if (!(await confirmAction("¿Eliminar este testimonio?", "Eliminar testimonio"))) return;
     setLoading(true);
-    await apiDelete(`/testimonios/${id}`);
-    load();
+    try {
+      await apiDelete(`/testimonios/${id}`);
+      toast.success("Testimonio eliminado");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Error al eliminar el testimonio");
+    } finally {
+      load();
+    }
   };
 
   const formatDate = (d: string) => {
@@ -51,6 +72,12 @@ export default function TestimoniosAdminPage() {
   return (
     <main>
       <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Testimonios</h1>
+
+      {error && (
+        <div className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm font-medium text-amber-800">
+          {error}
+        </div>
+      )}
 
       {loading ? (
         <div className="mt-8 flex justify-center">

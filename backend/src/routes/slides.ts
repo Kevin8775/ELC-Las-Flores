@@ -19,8 +19,13 @@ const updateSlideSchema = z.object({
 });
 
 slidesRouter.get("/", async (_req, res) => {
-  const slides = await prisma.slide.findMany({ orderBy: { orden: "asc" } });
-  res.json({ slides });
+  try {
+    const slides = await prisma.slide.findMany({ orderBy: { orden: "asc" } });
+    res.json({ slides });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Error al obtener slides" });
+  }
 });
 
 slidesRouter.post("/", requireAuth, adminOnly, async (req, res) => {

@@ -5,6 +5,7 @@ import { Toaster } from "sonner";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { AuthGuard } from "@/components/dashboard/AuthGuard";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -12,6 +13,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   return (
     <AuthGuard>
       <Toaster position="top-right" richColors />
+      <ConfirmDialog />
       <div className="min-h-screen bg-[linear-gradient(180deg,#eef4fb_0%,#f8fbff_100%)]">
         <div className="flex">
           <DashboardSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />

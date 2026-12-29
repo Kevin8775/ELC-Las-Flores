@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowUpRight, CalendarClock, CreditCard, GraduationCap, MessageSquareWarning, ShieldCheck, Users2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowUpRight, CalendarClock, CreditCard, GraduationCap, Loader2, MessageSquareWarning, ShieldCheck, Users2 } from "lucide-react";
 import { api } from "@/lib/api";
 
 type SummaryResponse = {
@@ -29,43 +30,26 @@ type SummaryResponse = {
   }>;
 };
 
-const shortcuts = ["Registrar estudiante", "Crear pago", "Publicar noticia", "Generar reporte"];
+// Antes eran botones muertos: ahora navegan a su módulo.
+const shortcuts = [
+  { label: "Registrar estudiante", href: "/estudiantes" },
+  { label: "Crear pago", href: "/pagos" },
+  { label: "Publicar noticia", href: "/noticias" },
+  { label: "Generar reporte", href: "/reportes" },
+];
 
 export default function DashboardPage() {
+  const router = useRouter();
   const [data, setData] = useState<SummaryResponse | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    Promise.all([
-      api<{ estudiantes: Array<{ id: string }> }>("/estudiantes"),
-      api<{ docentes: Array<{ id: string }> }>("/docentes"),
-      api<{ grupos: Array<{ id: string }> }>("/grupos"),
-      api<{ pagos: Array<{ id: string; estadoPago: string; montoPagado: string; concepto: string; createdAt: string; estudiante: { nombre: string; numeroMatricula: string } }> }>("/pagos"),
-      api<{ noticias: Array<{ id: string; titulo: string; categoria: string; createdAt: string }> }>("/noticias"),
-    ])
-      .then(([estudiantesRes, docentesRes, gruposRes, pagosRes, noticiasRes]) => {
-        const pagosPendientes = pagosRes.pagos.filter((pago) => pago.estadoPago === "PENDIENTE").length;
-        const ingresosMes = pagosRes.pagos.reduce((sum, pago) => sum + Number(pago.montoPagado), 0);
-
-        setData({
-          stats: {
-            estudiantesActivos: estudiantesRes.estudiantes.length,
-            docentesActivos: docentesRes.docentes.length,
-            gruposActivos: gruposRes.grupos.length,
-            pagosPendientes,
-            ingresosMes,
-          },
-          ultimosPagos: pagosRes.pagos.slice(0, 4).map((p) => ({
-            ...p,
-            montoPagado: Number(p.montoPagado),
-          })),
-          ultimasNoticias: noticiasRes.noticias.slice(0, 3).map((n) => ({
-            ...n,
-            autor: (n as any).autor ?? "",
-          })),
-        });
-      })
-      .catch(() => setData(null))
+    // Un solo endpoint resumen (antes disparaba 5 listas completas y
+    // recalculaba las métricas en el cliente).
+    api<SummaryResponse>("/dashboard/summary")
+      .then(setData)
+      .catch(() => setError("No se pudo cargar el resumen. Reintenta en unos segundos."))
       .finally(() => setLoading(false));
   }, []);
 
@@ -96,6 +80,17 @@ export default function DashboardPage() {
           </div>
         </div>
       </section>
+
+      {error && (
+        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm font-medium text-amber-800">
+          {error}
+        </div>
+      )}
+      {loading && !error && (
+        <div className="flex items-center justify-center gap-2 text-sm text-slate-500">
+          <Loader2 className="h-4 w-4 animate-spin text-[#1E3A5F]" /> Cargando resumen...
+        </div>
+      )}
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((item) => {
@@ -149,9 +144,13 @@ export default function DashboardPage() {
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#2E5587]">Accesos rápidos</p>
           <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
             {shortcuts.map((item) => (
-              <button key={item} className="flex flex-col items-start gap-2 rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:border-[#2E5587] hover:shadow-sm">
+              <button
+                key={item.href}
+                onClick={() => router.push(item.href)}
+                className="flex flex-col items-start gap-2 rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:border-[#2E5587] hover:shadow-sm"
+              >
                 <span className="text-xs uppercase tracking-[0.2em] text-slate-400">Acción</span>
-                <span className="text-sm font-semibold text-slate-800">{item}</span>
+                <span className="text-sm font-semibold text-slate-800">{item.label}</span>
               </button>
             ))}
           </div>
