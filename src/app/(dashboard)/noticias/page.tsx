@@ -2,13 +2,13 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { api } from "@/lib/api";
 import { Loader2, Megaphone, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { MultiStepForm, Step } from "@/components/ui/MultiStepForm";
 import { confirmAction } from "@/lib/confirm";
+import { formatDate } from "@/lib/format";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
@@ -53,7 +53,6 @@ export default function NoticiasAdminPage() {
   const [saving, setSaving] = useState(false);
 
   const load = () => {
-    setLoading(true);
     api<{ noticias: Noticia[] }>("/noticias")
       .then((data) => setItems(data.noticias))
       .finally(() => setLoading(false));
@@ -73,7 +72,7 @@ export default function NoticiasAdminPage() {
     setPreviews((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const handleCreate = async (data: any) => {
+  const handleCreate = async (data: Record<string, unknown>) => {
     setSaving(true);
     try {
       let imagenes: { url: string; orden: number }[] = [];
@@ -94,15 +93,16 @@ export default function NoticiasAdminPage() {
       await api("/noticias", {
         method: "POST",
         body: JSON.stringify({
-          titulo: data.titulo.trim(),
-          contenido: data.contenido.trim(),
-          categoria: data.categoria,
+          titulo: String(data.titulo ?? "").trim(),
+          contenido: String(data.contenido ?? "").trim(),
+          categoria: String(data.categoria ?? ""),
           imagenes,
         }),
       });
       setFiles([]);
       setPreviews([]);
       setShowForm(false);
+      setLoading(true);
       load();
       toast.success("Noticia publicada");
     } catch (err) {
@@ -116,17 +116,12 @@ export default function NoticiasAdminPage() {
     if (!(await confirmAction("¿Eliminar esta noticia?", "Eliminar noticia"))) return;
     try {
       await api(`/noticias/${id}`, { method: "DELETE" });
+      setLoading(true);
       load();
       toast.success("Noticia eliminada");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Error al eliminar noticia");
     }
-  };
-
-  const formatDate = (d: string) => {
-    try {
-      return new Date(d).toLocaleDateString("es-NI", { year: "numeric", month: "short", day: "numeric" });
-    } catch { return d; }
   };
 
   const steps: Step[] = [
@@ -238,6 +233,7 @@ export default function NoticiasAdminPage() {
                 onClick={() => eliminar(n.id)}
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-red-100 text-red-700 transition hover:bg-red-200"
                 title="Eliminar"
+                aria-label={`Eliminar noticia: ${n.titulo}`}
               >
                 <Trash2 className="h-4 w-4" />
               </button>

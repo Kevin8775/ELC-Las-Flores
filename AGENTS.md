@@ -79,6 +79,19 @@ backend/prisma/       # schema.prisma, seed.mjs, migrations
 - `requireAuth` verifies the JWT (jose) from the `Authorization: Bearer <token>` header and sets `req.user`.
 - Use `requireRole(...roles)` for role-restricted routes.
 
+### Formato y tarifa
+
+- Dinero y fechas: `formatMoney`, `formatDate`, `formatDateTime` desde `src/lib/format.ts` (locale `es-NI`). No armar strings `C$ ...toLocaleString(...)` en paginas nuevas.
+- Tarifa semanal: fuente unica `ConfiguracionGeneral.tarifaSemanal`. Backend: `getTarifaSemanal()` (`backend/src/lib/tarifa.ts`). Frontend: `fetchTarifaSemanal()` (`src/lib/tarifa.ts`). Ambos usan `DEFAULT_TARIFA_SEMANAL = 125` como respaldo si falta o es 0; no hardcodear 125 en otros lados.
+- Listas del panel: campo de busqueda con `SearchInput` (`src/components/ui/SearchInput.tsx`).
+- Confirmaciones destructivas: `confirmAction()` (`src/lib/confirm.ts`), nunca `window.confirm` directo.
+
+### Tests
+
+- Suite con `node:test`: `npm test` (glob `tests/*.test.mjs`).
+- `tests/format.test.mjs` unitario; `tests/smoke.test.mjs` requiere backend/frontend arriba y omite lo que no pueda correr.
+- Dejar el lint y el typecheck en verde antes de commitear.
+
 ### Git
 
 - Conventional Commits: `feat:`, `fix:`, `chore:`, etc.

@@ -11,6 +11,7 @@ import { confirmAction } from "@/lib/confirm";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
+import { SearchInput } from "@/components/ui/SearchInput";
 
 interface Docente {
   id: string;
@@ -35,13 +36,47 @@ const step2Schema = z.object({
   especialidad: z.string().optional().or(z.literal("")),
 });
 
+// Los pasos se definen a nivel de módulo: definirlos dentro del componente
+// los recrea en cada render y React los desmonta (pierde el foco del campo).
+function DocenteStep1() {
+  const { register } = useFormContext();
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <Input name="nombre" label="Nombre completo" required registerReturn={register("nombre")} />
+      <Input name="correoElectronico" label="Correo electronico" type="email" required registerReturn={register("correoElectronico")} />
+      <Input name="telefono" label="Telefono" registerReturn={register("telefono")} />
+      <Select name="genero" label="Genero" options={["M", "F"]} registerReturn={register("genero")} />
+    </div>
+  );
+}
+
+function DocenteStep2() {
+  const { register } = useFormContext();
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <Input name="direccion" label="Direccion" className="sm:col-span-2" registerReturn={register("direccion")} />
+      <Input name="especialidad" label="Especialidad" registerReturn={register("especialidad")} />
+    </div>
+  );
+}
+
 export default function DocentesPage() {
   const [docentes, setDocentes] = useState<Docente[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [busqueda, setBusqueda] = useState("");
   const editingDocente = docentes.find((d) => d.id === editingId) ?? null;
+  const filtrados = useMemo(() => {
+    const q = busqueda.trim().toLowerCase();
+    if (!q) return docentes;
+    return docentes.filter((d) =>
+      [d.nombre, d.correoElectronico, d.especialidad ?? "", d.estado].some((v) =>
+        v.toLowerCase().includes(q)
+      )
+    );
+  }, [docentes, busqueda]);
 
   useEffect(() => {
     api<{ docentes: Docente[] }>("/docentes")
@@ -71,7 +106,7 @@ export default function DocentesPage() {
     };
   }, [editingDocente]);
 
-  async function handleSubmit(data: any) {
+  async function handleSubmit(data: Record<string, unknown>) {
     setSubmitting(true);
     try {
       if (editingId) {
@@ -109,31 +144,9 @@ export default function DocentesPage() {
     }
   }
 
-  function Step1() {
-    const { register } = useFormContext();
-    return (
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Input name="nombre" label="Nombre completo" required registerReturn={register("nombre")} />
-        <Input name="correoElectronico" label="Correo electronico" type="email" required registerReturn={register("correoElectronico")} />
-        <Input name="telefono" label="Telefono" registerReturn={register("telefono")} />
-        <Select name="genero" label="Genero" options={["M", "F"]} registerReturn={register("genero")} />
-      </div>
-    );
-  }
-
-  function Step2() {
-    const { register } = useFormContext();
-    return (
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Input name="direccion" label="Direccion" className="sm:col-span-2" registerReturn={register("direccion")} />
-        <Input name="especialidad" label="Especialidad" registerReturn={register("especialidad")} />
-      </div>
-    );
-  }
-
   const steps: Step[] = [
-    { label: "Datos personales", schema: step1Schema, children: <Step1 /> },
-    { label: "Detalles", schema: step2Schema, children: <Step2 /> },
+    { label: "Datos personales", schema: step1Schema, children: <DocenteStep1 /> },
+    { label: "Detalles", schema: step2Schema, children: <DocenteStep2 /> },
   ];
 
   return (
@@ -143,6 +156,15 @@ export default function DocentesPage() {
         <Button onClick={() => { setEditingId(null); setShowForm(true); }}>
           Nuevo docente
         </Button>
+      </div>
+
+      <div className="mt-4 max-w-sm">
+        <SearchInput
+          value={busqueda}
+          onChange={setBusqueda}
+          label="Buscar docente"
+          placeholder="Buscar por nombre, correo o especialidad..."
+        />
       </div>
 
       {showForm && (
@@ -166,15 +188,15 @@ export default function DocentesPage() {
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left">
               <tr>
-                <th className="p-3">Nombre</th>
-                <th className="p-3">Correo</th>
-                <th className="p-3">Especialidad</th>
-                <th className="p-3">Estado</th>
-                <th className="p-3">Acciones</th>
+                <th scope="col" className="p-3">Nombre</th>
+                <th scope="col" className="p-3">Correo</th>
+                <th scope="col" className="p-3">Especialidad</th>
+                <th scope="col" className="p-3">Estado</th>
+                <th scope="col" className="p-3">Acciones</th>
               </tr>
             </thead>
             <tbody>
-              {docentes.map((d) => (
+              {filtrados.map((d) => (
                 <tr key={d.id} className="border-t border-slate-200">
                   <td className="p-3">{d.nombre}</td>
                   <td className="p-3">{d.correoElectronico}</td>
@@ -186,9 +208,11 @@ export default function DocentesPage() {
                   </td>
                 </tr>
               ))}
-              {docentes.length === 0 && (
+              {filtrados.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="p-6 text-center text-slate-400">No hay docentes registrados</td>
+                  <td colSpan={5} className="p-6 text-center text-slate-400">
+                    {docentes.length === 0 ? "No hay docentes registrados" : "Sin resultados para la búsqueda"}
+                  </td>
                 </tr>
               )}
             </tbody>

@@ -33,6 +33,10 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
     if (res.status === 401 && !skipAuth) {
       Cookies.remove("session_token");
       if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
+        // Navegación completa a propósito: api() es una función del shell,
+        // sin acceso a useRouter, y tras cerrar sesión conviene recargar el
+        // árbol en vez de dejar estado del panel en memoria.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.assign("/login");
       }
     }

@@ -1,10 +1,11 @@
 import { cn } from "@/lib/utils";
 import { InputHTMLAttributes, forwardRef } from "react";
+import type { UseFormRegisterReturn } from "react-hook-form";
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
   error?: string;
-  registerReturn?: any;
+  registerReturn?: UseFormRegisterReturn;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(

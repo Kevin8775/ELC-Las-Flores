@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { apiGet, apiPatch, apiDelete } from "@/lib/api";
 import { confirmAction } from "@/lib/confirm";
 import { toast } from "sonner";
+import { formatDate } from "@/lib/format";
 import { Check, Loader2, Trash2, X } from "lucide-react";
 
 type Testimonio = {
@@ -58,12 +59,6 @@ export default function TestimoniosAdminPage() {
     } finally {
       load();
     }
-  };
-
-  const formatDate = (d: string) => {
-    try {
-      return new Date(d).toLocaleDateString("es-NI", { year: "numeric", month: "short", day: "numeric" });
-    } catch { return d; }
   };
 
   const pendientes = items.filter((t) => !t.aprobado);
@@ -141,6 +136,7 @@ function Row({ item, formatDate, toggleAprobar, eliminar }: {
           onClick={() => toggleAprobar(item.id, item.aprobado)}
           className={`flex h-8 w-8 items-center justify-center rounded-lg transition ${item.aprobado ? "bg-amber-100 text-amber-700 hover:bg-amber-200" : "bg-green-100 text-green-700 hover:bg-green-200"}`}
           title={item.aprobado ? "Despublicar" : "Aprobar"}
+          aria-label={item.aprobado ? `Despublicar testimonio de ${item.nombre}` : `Aprobar testimonio de ${item.nombre}`}
         >
           {item.aprobado ? <X className="h-4 w-4" /> : <Check className="h-4 w-4" />}
         </button>
@@ -149,6 +145,7 @@ function Row({ item, formatDate, toggleAprobar, eliminar }: {
           onClick={() => eliminar(item.id)}
           className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-100 text-red-700 transition hover:bg-red-200"
           title="Eliminar"
+          aria-label={`Eliminar testimonio de ${item.nombre}`}
         >
           <Trash2 className="h-4 w-4" />
         </button>

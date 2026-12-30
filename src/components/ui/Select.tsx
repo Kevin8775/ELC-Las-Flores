@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import { SelectHTMLAttributes, forwardRef } from "react";
+import type { UseFormRegisterReturn } from "react-hook-form";
 
 type Option = string | { value: string; label: string };
 
@@ -8,7 +9,7 @@ interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   options: Option[];
   placeholder?: string;
   error?: string;
-  registerReturn?: any;
+  registerReturn?: UseFormRegisterReturn;
 }
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(

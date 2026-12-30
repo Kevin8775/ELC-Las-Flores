@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { PDFDownloadLink, pdf } from "@react-pdf/renderer";
 import { api } from "@/lib/api";
+import { formatDate, formatMoney } from "@/lib/format";
+import { DEFAULT_TARIFA_SEMANAL, fetchTarifaSemanal } from "@/lib/tarifa";
 import { BIMESTRES, getBimesterRange, getSaturdaysInRange, groupSaturdaysByMonth, formatDateLong, MESES } from "@/lib/saturdays";
 import { ControlPagosSabatinoPDF } from "@/components/pdf/ControlPagosSabatino";
 
@@ -36,14 +38,13 @@ type MonthData = {
 };
 
 const NIVELES = ["", "BASICO", "INTERMEDIO", "AVANZADO"] as const;
-const WEEKLY_AMOUNT = 125;
 const TURNOS = [
   { value: "", label: "Todos los turnos" },
   { value: "MATUTINO", label: "Sabatino - Mañana" },
   { value: "VESPERTINO", label: "Sabatino - Tarde" },
 ] as const;
 
-function buildMonthsData(estudianteId: string, bimesterId: string, year: number, pagos: Pago[]): MonthData[] {
+function buildMonthsData(estudianteId: string, bimesterId: string, year: number, pagos: Pago[], tarifaSemanal: number): MonthData[] {
   const { start, end } = getBimesterRange(bimesterId, year);
   const saturdays = getSaturdaysInRange(start, end);
   const grouped = groupSaturdaysByMonth(saturdays);
@@ -55,7 +56,7 @@ function buildMonthsData(estudianteId: string, bimesterId: string, year: number,
 
     const pagoMensual = pagosDelMes.find((p) => p.tipoPago === "MENSUAL" && p.estadoPago !== "PENDIENTE");
     const pagosSemanales = pagosDelMes.filter((p) => p.tipoPago === "SEMANAL" && p.estadoPago !== "PENDIENTE");
-    const totalMensual = dates.length * WEEKLY_AMOUNT;
+    const totalMensual = dates.length * tarifaSemanal;
 
     const rows = dates.map((d, i) => {
       const dateStr = formatDateLong(d);
@@ -66,8 +67,8 @@ function buildMonthsData(estudianteId: string, bimesterId: string, year: number,
         return {
           date: dateStr,
           concepto,
-          monto: `C$${totalMensual}`,
-          saldo: i === 0 ? `C$${pagoMensual.saldo}` : "",
+          monto: formatMoney(totalMensual),
+          saldo: i === 0 ? formatMoney(pagoMensual.saldo) : "",
         };
       }
 
@@ -80,8 +81,8 @@ function buildMonthsData(estudianteId: string, bimesterId: string, year: number,
         return {
           date: dateStr,
           concepto,
-          monto: `C$${WEEKLY_AMOUNT}`,
-          saldo: `C$${pagoSemanal.saldo}`,
+          monto: formatMoney(tarifaSemanal),
+          saldo: formatMoney(pagoSemanal.saldo),
         };
       }
 
@@ -101,6 +102,19 @@ export default function ControlPagosSabatinoPage() {
   const [selectedBimester, setSelectedBimester] = useState("may-jun");
   const [pagos, setPagos] = useState<Pago[]>([]);
   const [generatingAll, setGeneratingAll] = useState(false);
+  // Tarifa semanal vigente: la define Configuracion en el panel
+  // (ConfiguracionGeneral.tarifaSemanal) con respaldo 125.
+  const [tarifaSemanal, setTarifaSemanal] = useState(DEFAULT_TARIFA_SEMANAL);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchTarifaSemanal().then((value) => {
+      if (!cancelled) setTarifaSemanal(value);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const [filtroNivel, setFiltroNivel] = useState("");
   const [filtroTurno, setFiltroTurno] = useState("");
@@ -139,7 +153,7 @@ export default function ControlPagosSabatinoPage() {
   const studentCode = estudiantes.find((e) => e.id === selectedStudentId)?.numeroMatricula ?? "";
   const bimesterInfo = BIMESTRES.find((b) => b.id === selectedBimester);
   const periodLabel = bimesterInfo ? `${MESES[bimesterInfo.mesInicio - 1]}–${MESES[bimesterInfo.mesFin - 1]} ${selectedYear}` : "";
-  const monthsData = selectedStudentId ? buildMonthsData(selectedStudentId, selectedBimester, selectedYear, pagos) : [];
+  const monthsData = selectedStudentId ? buildMonthsData(selectedStudentId, selectedBimester, selectedYear, pagos, tarifaSemanal) : [];
 
   function hasMonthlyWarning(): boolean {
     if (!selectedStudentId || !bimesterInfo) return false;
@@ -165,7 +179,7 @@ export default function ControlPagosSabatinoPage() {
         months={monthsData}
         watermarkUrl="/MarcadeAgua.png"
         academyName="THE ENGLISH LANGUAGE CENTER LAS FLORES MASAYA"
-        emissionDate={new Date().toLocaleDateString("es-ES")}
+        emissionDate={formatDate(new Date())}
       />
     ).toBlob();
     const url = URL.createObjectURL(blob);
@@ -184,7 +198,7 @@ export default function ControlPagosSabatinoPage() {
         const pData = await api<{ pagos: Pago[] }>(
           `/control-pagos/pagos?estudianteId=${est.id}&anio=${selectedYear}&mesInicio=${b.mesInicio}&mesFin=${b.mesFin}`
         );
-        const mData = buildMonthsData(est.id, selectedBimester, selectedYear, pData.pagos);
+        const mData = buildMonthsData(est.id, selectedBimester, selectedYear, pData.pagos, tarifaSemanal);
         const label = b ? `${MESES[b.mesInicio - 1]}–${MESES[b.mesFin - 1]} ${selectedYear}` : "";
 
         const blob = await pdf(
@@ -195,7 +209,7 @@ export default function ControlPagosSabatinoPage() {
             months={mData}
             watermarkUrl="/MarcadeAgua.png"
             academyName="THE ENGLISH LANGUAGE CENTER LAS FLORES MASAYA"
-            emissionDate={new Date().toLocaleDateString("es-ES")}
+            emissionDate={formatDate(new Date())}
           />
         ).toBlob();
         const url = URL.createObjectURL(blob);
@@ -313,7 +327,7 @@ export default function ControlPagosSabatinoPage() {
                   months={monthsData}
                   watermarkUrl="/MarcadeAgua.png"
                   academyName="THE ENGLISH LANGUAGE CENTER LAS FLORES MASAYA"
-                  emissionDate={new Date().toLocaleDateString("es-ES")}
+                  emissionDate={formatDate(new Date())}
                 />
               }
               fileName={`Control-Pagos-${studentName.replace(/\s+/g, "_")}-${periodLabel.replace(/\s+/g, "_")}.pdf`}
@@ -345,9 +359,9 @@ export default function ControlPagosSabatinoPage() {
               <table className="w-full text-sm">
                 <thead className="bg-slate-50 text-left">
                   <tr>
-                    <th className="p-2 text-[#1E3A5F]">Mes</th>
-                    <th className="p-2 text-[#1E3A5F]">Sábados</th>
-                    <th className="p-2 text-[#1E3A5F]">Pagos registrados</th>
+                    <th scope="col" className="p-2 text-[#1E3A5F]">Mes</th>
+                    <th scope="col" className="p-2 text-[#1E3A5F]">Sábados</th>
+                    <th scope="col" className="p-2 text-[#1E3A5F]">Pagos registrados</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -359,7 +373,7 @@ export default function ControlPagosSabatinoPage() {
                         <td className="p-2">{m.rows.length} sábados</td>
                         <td className="p-2">
                           {pagosDelMes.length > 0
-                            ? pagosDelMes.map((p) => `${p.concepto} (${p.tipoPago === "MENSUAL" ? "Mensual" : "Semanal"} C$${p.montoPagado})`).join(", ")
+                            ? pagosDelMes.map((p) => `${p.concepto} (${p.tipoPago === "MENSUAL" ? "Mensual" : "Semanal"} ${formatMoney(p.montoPagado)})`).join(", ")
                             : "Sin pagos registrados"}
                         </td>
                       </tr>

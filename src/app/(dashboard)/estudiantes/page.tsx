@@ -10,6 +10,7 @@ import { confirmAction } from "@/lib/confirm";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
+import { SearchInput } from "@/components/ui/SearchInput";
 import { useEstudiantes, type GrupoDisponible } from "@/hooks/useEstudiantes";
 
 const step1Schema = z.object({
@@ -37,12 +38,109 @@ const step4Schema = z.object({
   tutorDireccion: z.string().optional().or(z.literal("")),
 });
 
+// Los pasos se definen a nivel de módulo: definirlos dentro del componente
+// los recrea en cada render y React los desmonta (pierde el foco del campo).
+function GrupoPreview({ grupos }: { grupos: GrupoDisponible[] }) {
+  const { watch } = useFormContext();
+  const nivel = watch("nivel");
+  const turno = watch("turno");
+  const grupo = useMemo(() => {
+    if (!nivel || !turno) return null;
+    return grupos.find((g) => g.nivel === nivel && g.turno === turno) ?? null;
+  }, [nivel, turno, grupos]);
+
+  return (
+    <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm font-semibold text-slate-900">Grupo asignado</p>
+        <span className="text-xs uppercase tracking-[0.2em] text-slate-400">Automatico</span>
+      </div>
+      {grupo ? (
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-700">
+          <span className="rounded-full bg-white px-3 py-1 font-semibold text-[#1E3A5F]">{grupo.nivel}</span>
+          <span className="rounded-full bg-white px-3 py-1 font-semibold text-[#1E3A5F]">{grupo.turno}</span>
+          <span className="text-slate-500">{grupo.docente?.nombre ? `Docente: ${grupo.docente.nombre}` : "Sin docente"}</span>
+        </div>
+      ) : (
+        <p className="mt-3 text-sm text-slate-500">Selecciona nivel y turno para ver el grupo.</p>
+      )}
+    </div>
+  );
+}
+
+function EstudianteStep1() {
+  const { register } = useFormContext();
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <Input name="nombre" label="Nombre completo" required registerReturn={register("nombre")} />
+      <Input name="fechaNacimiento" label="Fecha de nacimiento" type="date" required registerReturn={register("fechaNacimiento")} />
+      <Select name="genero" label="Genero" options={["M", "F"]} required registerReturn={register("genero")} />
+    </div>
+  );
+}
+
+function EstudianteStep2({ grupos }: { grupos: GrupoDisponible[] }) {
+  const { register } = useFormContext();
+  return (
+    <div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Select name="nivel" label="Nivel" options={["BASICO", "INTERMEDIO", "AVANZADO"]} required registerReturn={register("nivel")} />
+        <Select
+          name="turno"
+          label="Turno"
+          options={[
+            { value: "MATUTINO", label: "Sabatino - Mañana" },
+            { value: "VESPERTINO", label: "Sabatino - Tarde" },
+          ]}
+          required
+          registerReturn={register("turno")}
+        />
+      </div>
+      <GrupoPreview grupos={grupos} />
+    </div>
+  );
+}
+
+function EstudianteStep3() {
+  const { register } = useFormContext();
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <Input name="correoElectronico" label="Correo electronico" type="email" registerReturn={register("correoElectronico")} />
+      <Input name="telefono" label="Telefono" registerReturn={register("telefono")} />
+      <Input name="direccion" label="Direccion completa" className="sm:col-span-2" required registerReturn={register("direccion")} />
+    </div>
+  );
+}
+
+function EstudianteStep4() {
+  const { register } = useFormContext();
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <Input name="tutorNombre" label="Nombre del tutor" required registerReturn={register("tutorNombre")} />
+      <Input name="tutorParentesco" label="Parentesco" required registerReturn={register("tutorParentesco")} />
+      <Input name="tutorTelefono" label="Telefono del tutor" required registerReturn={register("tutorTelefono")} />
+      <Input name="tutorCorreo" label="Correo del tutor" type="email" registerReturn={register("tutorCorreo")} />
+      <Input name="tutorDireccion" label="Direccion del tutor" className="sm:col-span-2" registerReturn={register("tutorDireccion")} />
+    </div>
+  );
+}
+
 export default function EstudiantesPage() {
   const { estudiantes, grupos, loading, submit, remove } = useEstudiantes();
+  const [busqueda, setBusqueda] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const editingEstudiante = estudiantes.find((e) => e.id === editingId) ?? null;
+  const filtrados = useMemo(() => {
+    const q = busqueda.trim().toLowerCase();
+    if (!q) return estudiantes;
+    return estudiantes.filter((e) =>
+      [e.numeroMatricula, e.nombre, e.nivel, e.turno, e.estado].some((v) =>
+        v.toLowerCase().includes(q)
+      )
+    );
+  }, [estudiantes, busqueda]);
 
   const defaultValues = useMemo(() => {
     if (editingEstudiante) {
@@ -79,7 +177,7 @@ export default function EstudiantesPage() {
     };
   }, [editingEstudiante]);
 
-  async function handleSubmit(data: any) {
+  async function handleSubmit(data: Record<string, unknown>) {
     setSubmitting(true);
     try {
       await submit(data, editingId);
@@ -103,96 +201,11 @@ export default function EstudiantesPage() {
     }
   }
 
-  function GrupoPreview({ grupos }: { grupos: GrupoDisponible[] }) {
-    const { watch } = useFormContext();
-    const nivel = watch("nivel");
-    const turno = watch("turno");
-    const grupo = useMemo(() => {
-      if (!nivel || !turno) return null;
-      return grupos.find((g) => g.nivel === nivel && g.turno === turno) ?? null;
-    }, [nivel, turno, grupos]);
-
-    return (
-      <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-sm font-semibold text-slate-900">Grupo asignado</p>
-          <span className="text-xs uppercase tracking-[0.2em] text-slate-400">Automatico</span>
-        </div>
-        {grupo ? (
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-700">
-            <span className="rounded-full bg-white px-3 py-1 font-semibold text-[#1E3A5F]">{grupo.nivel}</span>
-            <span className="rounded-full bg-white px-3 py-1 font-semibold text-[#1E3A5F]">{grupo.turno}</span>
-            <span className="text-slate-500">{grupo.docente?.nombre ? `Docente: ${grupo.docente.nombre}` : "Sin docente"}</span>
-          </div>
-        ) : (
-          <p className="mt-3 text-sm text-slate-500">Selecciona nivel y turno para ver el grupo.</p>
-        )}
-      </div>
-    );
-  }
-
-  function Step1() {
-    const { register } = useFormContext();
-    return (
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Input name="nombre" label="Nombre completo" required registerReturn={register("nombre")} />
-        <Input name="fechaNacimiento" label="Fecha de nacimiento" type="date" required registerReturn={register("fechaNacimiento")} />
-        <Select name="genero" label="Genero" options={["M", "F"]} required registerReturn={register("genero")} />
-      </div>
-    );
-  }
-
-  function Step2() {
-    const { register } = useFormContext();
-    return (
-      <div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Select name="nivel" label="Nivel" options={["BASICO", "INTERMEDIO", "AVANZADO"]} required registerReturn={register("nivel")} />
-          <Select
-            name="turno"
-            label="Turno"
-            options={[
-              { value: "MATUTINO", label: "Sabatino - Mañana" },
-              { value: "VESPERTINO", label: "Sabatino - Tarde" },
-            ]}
-            required
-            registerReturn={register("turno")}
-          />
-        </div>
-        <GrupoPreview grupos={grupos} />
-      </div>
-    );
-  }
-
-  function Step3() {
-    const { register } = useFormContext();
-    return (
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Input name="correoElectronico" label="Correo electronico" type="email" registerReturn={register("correoElectronico")} />
-        <Input name="telefono" label="Telefono" registerReturn={register("telefono")} />
-        <Input name="direccion" label="Direccion completa" className="sm:col-span-2" required registerReturn={register("direccion")} />
-      </div>
-    );
-  }
-
-  function Step4() {
-    const { register } = useFormContext();
-    return (
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Input name="tutorNombre" label="Nombre del tutor" required registerReturn={register("tutorNombre")} />
-        <Input name="tutorParentesco" label="Parentesco" required registerReturn={register("tutorParentesco")} />
-        <Input name="tutorTelefono" label="Telefono del tutor" required registerReturn={register("tutorTelefono")} />
-        <Input name="tutorCorreo" label="Correo del tutor" type="email" registerReturn={register("tutorCorreo")} />
-        <Input name="tutorDireccion" label="Direccion del tutor" className="sm:col-span-2" registerReturn={register("tutorDireccion")} />
-      </div>
-    );
-  }
-
   const steps: Step[] = [
-    { label: "Datos personales", schema: step1Schema, children: <Step1 /> },
-    { label: "Academico", schema: step2Schema, children: <Step2 /> },
-    { label: "Contacto", schema: step3Schema, children: <Step3 /> },
-    { label: "Tutor", schema: step4Schema, children: <Step4 /> },
+    { label: "Datos personales", schema: step1Schema, children: <EstudianteStep1 /> },
+    { label: "Academico", schema: step2Schema, children: <EstudianteStep2 grupos={grupos} /> },
+    { label: "Contacto", schema: step3Schema, children: <EstudianteStep3 /> },
+    { label: "Tutor", schema: step4Schema, children: <EstudianteStep4 /> },
   ];
 
   return (
@@ -202,6 +215,15 @@ export default function EstudiantesPage() {
         <Button onClick={() => { setEditingId(null); setShowForm(true); }}>
           Nuevo estudiante
         </Button>
+      </div>
+
+      <div className="mt-4 max-w-sm">
+        <SearchInput
+          value={busqueda}
+          onChange={setBusqueda}
+          label="Buscar estudiante"
+          placeholder="Buscar por nombre, matrícula, nivel o turno..."
+        />
       </div>
 
       {showForm && (
@@ -225,16 +247,16 @@ export default function EstudiantesPage() {
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left">
               <tr>
-                <th className="p-3">Matricula</th>
-                <th className="p-3">Nombre</th>
-                <th className="p-3">Nivel</th>
-                <th className="p-3">Turno</th>
-                <th className="p-3">Estado</th>
-                <th className="p-3">Acciones</th>
+                <th scope="col" className="p-3">Matricula</th>
+                <th scope="col" className="p-3">Nombre</th>
+                <th scope="col" className="p-3">Nivel</th>
+                <th scope="col" className="p-3">Turno</th>
+                <th scope="col" className="p-3">Estado</th>
+                <th scope="col" className="p-3">Acciones</th>
               </tr>
             </thead>
             <tbody>
-              {estudiantes.map((e) => (
+              {filtrados.map((e) => (
                 <tr key={e.id} className="border-t border-slate-200">
                   <td className="p-3">{e.numeroMatricula}</td>
                   <td className="p-3">{e.nombre}</td>
@@ -247,9 +269,11 @@ export default function EstudiantesPage() {
                   </td>
                 </tr>
               ))}
-              {estudiantes.length === 0 && (
+              {filtrados.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="p-6 text-center text-slate-400">No hay estudiantes registrados</td>
+                  <td colSpan={6} className="p-6 text-center text-slate-400">
+                    {estudiantes.length === 0 ? "No hay estudiantes registrados" : "Sin resultados para la búsqueda"}
+                  </td>
                 </tr>
               )}
             </tbody>

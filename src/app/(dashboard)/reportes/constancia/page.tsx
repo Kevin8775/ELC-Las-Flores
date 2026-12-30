@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Loader2, Printer } from "lucide-react";
 import { api } from "@/lib/api";
+import { formatDate } from "@/lib/format";
 
 interface Estudiante {
   id: string;
@@ -33,11 +34,7 @@ export default function ReporteConstanciaPage() {
   }, []);
 
   const estudiante = estudiantes.find((e) => e.id === estudianteId) ?? null;
-  const fechaEmision = new Date().toLocaleDateString("es-NI", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  const fechaEmision = formatDate(new Date(), { day: "numeric", month: "long", year: "numeric" });
 
   if (loading) {
     return (
@@ -133,7 +130,7 @@ export default function ReporteConstanciaPage() {
               <div>
                 <dt className="text-xs uppercase tracking-wide text-slate-400">Fecha de inscripción</dt>
                 <dd className="font-medium text-slate-900">
-                  {new Date(estudiante.fechaInscripcion).toLocaleDateString("es-NI")}
+                  {formatDate(estudiante.fechaInscripcion)}
                 </dd>
               </div>
               <div>

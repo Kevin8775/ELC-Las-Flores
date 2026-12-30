@@ -24,7 +24,6 @@ export default function SlidesAdminPage() {
   const [saving, setSaving] = useState(false);
 
   const load = () => {
-    setLoading(true);
     api<{ slides: Slide[] }>("/slides")
       .then((data) => setSlides(data.slides))
       .finally(() => setLoading(false));
@@ -61,6 +60,7 @@ export default function SlidesAdminPage() {
       setAlt("");
       setPreview(null);
       setShowForm(false);
+      setLoading(true);
       load();
       toast.success("Imagen subida");
     } catch (err) {
@@ -74,6 +74,7 @@ export default function SlidesAdminPage() {
     if (!(await confirmAction("¿Eliminar este slide?", "Eliminar slide"))) return;
     try {
       await api(`/slides/${id}`, { method: "DELETE" });
+      setLoading(true);
       load();
       toast.success("Slide eliminado");
     } catch (err) {
@@ -162,6 +163,7 @@ export default function SlidesAdminPage() {
                   onClick={() => eliminar(slide.id)}
                   className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-red-100 text-red-700 transition hover:bg-red-200"
                   title="Eliminar"
+                  aria-label={`Eliminar imagen: ${slide.alt || "sin descripción"}`}
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>

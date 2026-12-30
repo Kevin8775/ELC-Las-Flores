@@ -1,10 +1,11 @@
 import { cn } from "@/lib/utils";
 import { TextareaHTMLAttributes, forwardRef } from "react";
+import type { UseFormRegisterReturn } from "react-hook-form";
 
 interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   label: string;
   error?: string;
-  registerReturn?: any;
+  registerReturn?: UseFormRegisterReturn;
 }
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(

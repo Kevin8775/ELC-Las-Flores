@@ -10,6 +10,8 @@ export interface AuthPayload {
 }
 
 declare global {
+  // Requiere un namespace: así lo pide la API de augmentation de Express.
+  // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace Express {
     interface Request {
       user?: AuthPayload;

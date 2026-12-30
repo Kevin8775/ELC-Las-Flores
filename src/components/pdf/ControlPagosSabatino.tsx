@@ -164,7 +164,11 @@ export function ControlPagosSabatinoPDF({ studentName, studentCode, periodLabel,
   return (
     <Document>
       <Page size="LETTER" style={styles.page}>
+        {/* Imágenes decorativas del PDF (react-pdf, no <img> HTML): no
+            admiten atributo alt. */}
+        {/* eslint-disable-next-line jsx-a11y/alt-text */}
         {watermarkUrl && <Image style={styles.watermark} src={watermarkUrl} />}
+        {/* eslint-disable-next-line jsx-a11y/alt-text */}
         {logoUrl && <Image style={styles.logo} src={logoUrl} />}
         <View style={styles.header}>
           <Text style={styles.academyName}>

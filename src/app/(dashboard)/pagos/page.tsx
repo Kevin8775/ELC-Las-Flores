@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
 import { confirmAction } from "@/lib/confirm";
+import { formatDate, formatMoney } from "@/lib/format";
+import { DEFAULT_TARIFA_SEMANAL, fetchTarifaSemanal } from "@/lib/tarifa";
 import { getSaturdaysInRange, MESES } from "@/lib/saturdays";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
+import { SearchInput } from "@/components/ui/SearchInput";
 import { StepWizard } from "@/components/ui/StepWizard";
 
 interface Estudiante {
@@ -62,8 +65,6 @@ const defaultForm = {
   observaciones: "",
 };
 
-const WEEKLY_AMOUNT = 125;
-
 type FormData = typeof defaultForm;
 
 function getSaturdaysOfMonth(mes: number, anio: number): Date[] {
@@ -94,16 +95,45 @@ export default function PagosPage() {
   const [verificacion, setVerificacion] = useState<VerificacionPago | null>(null);
   const [verificando, setVerificando] = useState(false);
   const [busquedaEstudiante, setBusquedaEstudiante] = useState("");
+  const [busquedaPago, setBusquedaPago] = useState("");
   const [showDropdown, setShowDropdown] = useState(false);
   const [selectedSaturdays, setSelectedSaturdays] = useState<Set<number>>(new Set());
   const [loading, setLoading] = useState(true);
   const [currentStep, setCurrentStep] = useState(0);
+  // Tarifa semanal vigente: la define Configuracion en el panel
+  // (ConfiguracionGeneral.tarifaSemanal) con respaldo 125.
+  const [tarifaSemanal, setTarifaSemanal] = useState(DEFAULT_TARIFA_SEMANAL);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchTarifaSemanal().then((value) => {
+      if (!cancelled) setTarifaSemanal(value);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const estudiantesFiltrados = estudiantes.filter(
     (e) =>
       e.nombre.toLowerCase().includes(busquedaEstudiante.toLowerCase()) ||
       e.numeroMatricula.toLowerCase().includes(busquedaEstudiante.toLowerCase())
   );
+
+  const pagosFiltrados = useMemo(() => {
+    const q = busquedaPago.trim().toLowerCase();
+    if (!q) return pagos;
+    return pagos.filter((p) =>
+      [
+        p.recibo,
+        p.estudiante?.nombre ?? "",
+        p.estudiante?.numeroMatricula ?? "",
+        p.concepto,
+        p.estadoPago,
+        p.metodoPago,
+      ].some((v) => v.toLowerCase().includes(q))
+    );
+  }, [pagos, busquedaPago]);
 
   const pagosSemanalesDelMes = verificacion?.pagosExistentes.filter((p) => p.tipoPago === "SEMANAL" && p.estadoPago !== "PENDIENTE") ?? [];
 
@@ -131,7 +161,7 @@ export default function PagosPage() {
     if (editingId) return;
     const timer = setTimeout(() => {
       if (form.tipoPago === "MENSUAL" && form.mes && form.anio) {
-        const total = saturdays.length * WEEKLY_AMOUNT;
+        const total = saturdays.length * tarifaSemanal;
         setForm((prev) => ({
           ...prev,
           monto: String(total),
@@ -144,8 +174,8 @@ export default function PagosPage() {
       if (form.tipoPago === "SEMANAL") {
         setForm((prev) => ({
           ...prev,
-          monto: String(WEEKLY_AMOUNT),
-          montoPagado: String(WEEKLY_AMOUNT),
+          monto: String(tarifaSemanal),
+          montoPagado: String(tarifaSemanal),
           saldo: "0",
           estadoPago: "PAGADO",
         }));
@@ -153,7 +183,7 @@ export default function PagosPage() {
     }, 0);
 
     return () => clearTimeout(timer);
-  }, [form.tipoPago, form.mes, form.anio, saturdays.length, editingId]);
+  }, [form.tipoPago, form.mes, form.anio, saturdays.length, editingId, tarifaSemanal]);
 
   useEffect(() => {
     Promise.all([
@@ -259,7 +289,7 @@ export default function PagosPage() {
           return;
         }
 
-        const montoIndividual = WEEKLY_AMOUNT;
+        const montoIndividual = tarifaSemanal;
 
         const pagosData = Array.from(selectedSaturdays).map((sabadoIndex) => {
           const saturday = saturdays[sabadoIndex];
@@ -306,13 +336,13 @@ export default function PagosPage() {
         const monto = Number.isFinite(parsedMonto)
           ? parsedMonto
           : form.tipoPago === "MENSUAL"
-            ? saturdays.length * WEEKLY_AMOUNT
-            : WEEKLY_AMOUNT;
+            ? saturdays.length * tarifaSemanal
+            : tarifaSemanal;
         const montoPagado = Number.isFinite(parsedPagado)
           ? Math.max(0, parsedPagado)
           : form.tipoPago === "MENSUAL"
-            ? saturdays.length * WEEKLY_AMOUNT
-            : WEEKLY_AMOUNT;
+            ? saturdays.length * tarifaSemanal
+            : tarifaSemanal;
         const saldo = Math.max(0, monto - montoPagado);
 
         const body = {
@@ -478,7 +508,7 @@ export default function PagosPage() {
                   {verificacion.pagosExistentes.length > 0 && (
                     <ul className="mt-2 list-disc pl-4">
                       {verificacion.pagosExistentes.filter((p) => p.estadoPago !== "PENDIENTE").map((p) => (
-                        <li key={p.id}>{p.concepto} — C${p.montoPagado} ({p.tipoPago === "MENSUAL" ? "Mensual" : "Semanal"})</li>
+                        <li key={p.id}>{p.concepto} - {formatMoney(p.montoPagado)} ({p.tipoPago === "MENSUAL" ? "Mensual" : "Semanal"})</li>
                       ))}
                     </ul>
                   )}
@@ -639,7 +669,7 @@ export default function PagosPage() {
               {form.tipoPago === "SEMANAL" && (
                 <div className="rounded-lg bg-blue-50 p-3 text-sm text-blue-800">
                   <p className="font-semibold">Resumen semanal:</p>
-                  <p>{selectedSaturdays.size} sabados seleccionados × C${WEEKLY_AMOUNT} = <span className="font-bold">C${totalCalculado}</span></p>
+                  <p>{selectedSaturdays.size} sabados seleccionados × {formatMoney(tarifaSemanal)} = <span className="font-bold">{formatMoney(totalCalculado)}</span></p>
                 </div>
               )}
             </div>
@@ -713,6 +743,15 @@ export default function PagosPage() {
         </StepWizard>
       )}
 
+      <div className="mt-4 max-w-sm">
+        <SearchInput
+          value={busquedaPago}
+          onChange={setBusquedaPago}
+          label="Buscar pago"
+          placeholder="Buscar por recibo, estudiante, concepto o estado..."
+        />
+      </div>
+
       {loading ? (
         <div className="mt-8 flex justify-center">
           <Loader2 className="h-6 w-6 animate-spin text-[#1E3A5F]" />
@@ -722,43 +761,45 @@ export default function PagosPage() {
         <table className="w-full text-sm">
           <thead className="bg-slate-50 text-left">
             <tr>
-              <th className="p-3">Recibo</th>
-              <th className="p-3">Estudiante</th>
-              <th className="p-3">Concepto</th>
-              <th className="p-3">Monto</th>
-              <th className="p-3">Pagado</th>
-              <th className="p-3">Saldo</th>
-              <th className="p-3">Estado</th>
-              <th className="p-3">Metodo</th>
-              <th className="p-3">Fecha</th>
-              <th className="p-3">Acciones</th>
+              <th scope="col" className="p-3">Recibo</th>
+              <th scope="col" className="p-3">Estudiante</th>
+              <th scope="col" className="p-3">Concepto</th>
+              <th scope="col" className="p-3">Monto</th>
+              <th scope="col" className="p-3">Pagado</th>
+              <th scope="col" className="p-3">Saldo</th>
+              <th scope="col" className="p-3">Estado</th>
+              <th scope="col" className="p-3">Metodo</th>
+              <th scope="col" className="p-3">Fecha</th>
+              <th scope="col" className="p-3">Acciones</th>
             </tr>
           </thead>
           <tbody>
-            {pagos.map((p) => (
+            {pagosFiltrados.map((p) => (
               <tr key={p.id} className="border-t border-slate-200">
                 <td className="p-3 font-mono text-xs">{p.recibo}</td>
                 <td className="p-3">{p.estudiante?.nombre ?? "-"}</td>
                 <td className="p-3">{p.concepto}</td>
-                <td className="p-3">C${p.monto}</td>
-                <td className="p-3">C${p.montoPagado}</td>
-                <td className="p-3">C${p.saldo}</td>
+                <td className="p-3">{formatMoney(p.monto)}</td>
+                <td className="p-3">{formatMoney(p.montoPagado)}</td>
+                <td className="p-3">{formatMoney(p.saldo)}</td>
                 <td className="p-3">
                   <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${estadoColors[p.estadoPago] ?? "bg-slate-100 text-slate-800"}`}>
                     {p.estadoPago}
                   </span>
                 </td>
                 <td className="p-3 text-xs">{p.metodoPago}</td>
-                <td className="p-3 text-xs">{p.fechaPago ? new Date(p.fechaPago).toLocaleDateString("es-ES") : "-"}</td>
+                <td className="p-3 text-xs">{formatDate(p.fechaPago)}</td>
                 <td className="flex gap-2 p-3">
                   <button onClick={() => handleEdit(p)} className="text-sm text-blue-700 underline">Editar</button>
                   <button onClick={() => handleDelete(p.id)} className="text-sm text-red-700 underline">Eliminar</button>
                 </td>
               </tr>
             ))}
-            {pagos.length === 0 && (
+            {pagosFiltrados.length === 0 && (
               <tr>
-                <td colSpan={10} className="p-6 text-center text-slate-400">No hay pagos registrados</td>
+                <td colSpan={10} className="p-6 text-center text-slate-400">
+                  {pagos.length === 0 ? "No hay pagos registrados" : "Sin resultados para la búsqueda"}
+                </td>
               </tr>
             )}
           </tbody>

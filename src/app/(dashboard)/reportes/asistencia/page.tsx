@@ -105,13 +105,13 @@ export default function ReporteAsistenciaPage() {
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left">
               <tr>
-                <th className="p-2 text-[#1E3A5F]">#</th>
-                <th className="p-2 text-[#1E3A5F]">Nombre</th>
-                <th className="p-2 text-[#1E3A5F]">Matrícula</th>
-                <th className="p-2 text-[#1E3A5F]">Nivel</th>
-                <th className="p-2 text-[#1E3A5F]">Turno</th>
-                <th className="p-2 text-[#1E3A5F]">Grupo</th>
-                <th className="p-2 text-[#1E3A5F]">Estado</th>
+                <th scope="col" className="p-2 text-[#1E3A5F]">#</th>
+                <th scope="col" className="p-2 text-[#1E3A5F]">Nombre</th>
+                <th scope="col" className="p-2 text-[#1E3A5F]">Matrícula</th>
+                <th scope="col" className="p-2 text-[#1E3A5F]">Nivel</th>
+                <th scope="col" className="p-2 text-[#1E3A5F]">Turno</th>
+                <th scope="col" className="p-2 text-[#1E3A5F]">Grupo</th>
+                <th scope="col" className="p-2 text-[#1E3A5F]">Estado</th>
               </tr>
             </thead>
             <tbody>

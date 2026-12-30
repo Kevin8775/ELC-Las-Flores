@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Loader2, Printer } from "lucide-react";
 import { api } from "@/lib/api";
+import { formatDate, formatMoney } from "@/lib/format";
 
 interface Estudiante {
   id: string;
@@ -28,16 +29,6 @@ interface Pago {
   fechaVencimiento: string;
   createdAt: string;
   estudiante: { id: string; nombre: string; numeroMatricula: string };
-}
-
-function money(value: number): string {
-  return `C$ ${value.toLocaleString("es-NI")}`;
-}
-
-function formatDate(value: string | null): string {
-  if (!value) return "—";
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString("es-NI");
 }
 
 const estadoStyles: Record<string, string> = {
@@ -175,15 +166,15 @@ export default function ReportePagosPage() {
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left">
               <tr>
-                <th className="p-2 text-[#1E3A5F]">Fecha</th>
-                <th className="p-2 text-[#1E3A5F]">Recibo</th>
-                <th className="p-2 text-[#1E3A5F]">Estudiante</th>
-                <th className="p-2 text-[#1E3A5F]">Concepto</th>
-                <th className="p-2 text-[#1E3A5F]">Tipo</th>
-                <th className="p-2 text-right text-[#1E3A5F]">Monto</th>
-                <th className="p-2 text-right text-[#1E3A5F]">Pagado</th>
-                <th className="p-2 text-right text-[#1E3A5F]">Saldo</th>
-                <th className="p-2 text-[#1E3A5F]">Estado</th>
+                <th scope="col" className="p-2 text-[#1E3A5F]">Fecha</th>
+                <th scope="col" className="p-2 text-[#1E3A5F]">Recibo</th>
+                <th scope="col" className="p-2 text-[#1E3A5F]">Estudiante</th>
+                <th scope="col" className="p-2 text-[#1E3A5F]">Concepto</th>
+                <th scope="col" className="p-2 text-[#1E3A5F]">Tipo</th>
+                <th scope="col" className="p-2 text-right text-[#1E3A5F]">Monto</th>
+                <th scope="col" className="p-2 text-right text-[#1E3A5F]">Pagado</th>
+                <th scope="col" className="p-2 text-right text-[#1E3A5F]">Saldo</th>
+                <th scope="col" className="p-2 text-[#1E3A5F]">Estado</th>
               </tr>
             </thead>
             <tbody>
@@ -197,9 +188,9 @@ export default function ReportePagosPage() {
                   </td>
                   <td className="p-2">{p.concepto}</td>
                   <td className="p-2 whitespace-nowrap">{p.tipoPago === "MENSUAL" ? "Mensual" : "Semanal"}</td>
-                  <td className="p-2 text-right whitespace-nowrap">{money(Number(p.monto))}</td>
-                  <td className="p-2 text-right whitespace-nowrap">{money(Number(p.montoPagado))}</td>
-                  <td className="p-2 text-right whitespace-nowrap">{money(Number(p.saldo))}</td>
+                  <td className="p-2 text-right whitespace-nowrap">{formatMoney(Number(p.monto))}</td>
+                  <td className="p-2 text-right whitespace-nowrap">{formatMoney(Number(p.montoPagado))}</td>
+                  <td className="p-2 text-right whitespace-nowrap">{formatMoney(Number(p.saldo))}</td>
                   <td className="p-2">
                     <span
                       className={`rounded-full px-2 py-0.5 text-xs font-medium ${
@@ -215,9 +206,9 @@ export default function ReportePagosPage() {
                 <td className="p-2" colSpan={5}>
                   Totales ({filtrados.length} registro{filtrados.length === 1 ? "" : "s"})
                 </td>
-                <td className="p-2 text-right whitespace-nowrap">{money(totales.monto)}</td>
-                <td className="p-2 text-right whitespace-nowrap">{money(totales.pagado)}</td>
-                <td className="p-2 text-right whitespace-nowrap">{money(totales.saldo)}</td>
+                <td className="p-2 text-right whitespace-nowrap">{formatMoney(totales.monto)}</td>
+                <td className="p-2 text-right whitespace-nowrap">{formatMoney(totales.pagado)}</td>
+                <td className="p-2 text-right whitespace-nowrap">{formatMoney(totales.saldo)}</td>
                 <td className="p-2" />
               </tr>
             </tbody>

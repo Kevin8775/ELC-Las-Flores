@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { apiGet, apiDelete, apiPatch } from "@/lib/api";
 import { confirmAction } from "@/lib/confirm";
 import { toast } from "sonner";
+import { formatDateTime } from "@/lib/format";
 import { Check, Loader2, Mail, MailOpen, Trash2 } from "lucide-react";
 
 type Comentario = {
@@ -59,12 +60,6 @@ export default function ComentariosAdminPage() {
     }
   };
 
-  const formatDate = (d: string) => {
-    try {
-      return new Date(d).toLocaleDateString("es-NI", { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
-    } catch { return d; }
-  };
-
   const noLeidos = items.filter((c) => !c.leido);
   const leidos = items.filter((c) => c.leido);
 
@@ -92,7 +87,7 @@ export default function ComentariosAdminPage() {
             <div className="mt-4 space-y-3">
               {noLeidos.length === 0 && <p className="py-4 text-sm text-slate-500">No hay comentarios nuevos.</p>}
               {noLeidos.map((c) => (
-                <Row key={c.id} item={c} formatDate={formatDate} marcarLeido={marcarLeido} eliminar={eliminar} />
+                <Row key={c.id} item={c} formatDate={formatDateTime} marcarLeido={marcarLeido} eliminar={eliminar} />
               ))}
             </div>
           </div>
@@ -105,7 +100,7 @@ export default function ComentariosAdminPage() {
             <div className="mt-4 space-y-3">
               {leidos.length === 0 && <p className="py-4 text-sm text-slate-500">No hay comentarios leídos.</p>}
               {leidos.map((c) => (
-                <Row key={c.id} item={c} formatDate={formatDate} marcarLeido={marcarLeido} eliminar={eliminar} />
+                <Row key={c.id} item={c} formatDate={formatDateTime} marcarLeido={marcarLeido} eliminar={eliminar} />
               ))}
             </div>
           </div>
@@ -139,6 +134,7 @@ function Row({ item, formatDate, marcarLeido, eliminar }: {
               onClick={() => marcarLeido(item.id)}
               className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 text-blue-700 transition hover:bg-blue-200"
               title="Marcar como leído"
+              aria-label={`Marcar como leído el mensaje de ${item.correo}`}
             >
               <Check className="h-4 w-4" />
             </button>
@@ -148,6 +144,7 @@ function Row({ item, formatDate, marcarLeido, eliminar }: {
             onClick={() => eliminar(item.id)}
             className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-100 text-red-700 transition hover:bg-red-200"
             title="Eliminar"
+            aria-label={`Eliminar mensaje de ${item.correo}`}
           >
             <Trash2 className="h-4 w-4" />
           </button>

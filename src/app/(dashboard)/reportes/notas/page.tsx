@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Loader2, Printer } from "lucide-react";
 import { api } from "@/lib/api";
+import { formatDate } from "@/lib/format";
 
 interface Estudiante {
   id: string;
@@ -31,11 +32,6 @@ type NotasResult = {
   notas: Nota[];
   error: string | null;
 };
-
-function formatDate(value: string): string {
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString("es-NI");
-}
 
 export default function ReporteNotasPage() {
   const [estudiantes, setEstudiantes] = useState<Estudiante[]>([]);
@@ -140,14 +136,14 @@ export default function ReporteNotasPage() {
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left">
               <tr>
-                <th className="p-2 text-[#1E3A5F]">Fecha</th>
-                <th className="p-2 text-[#1E3A5F]">Periodo</th>
-                <th className="p-2 text-[#1E3A5F]">Unidad</th>
-                <th className="p-2 text-[#1E3A5F]">Descripción</th>
-                <th className="p-2 text-[#1E3A5F]">Docente</th>
-                <th className="p-2 text-right text-[#1E3A5F]">Calificación</th>
-                <th className="p-2 text-[#1E3A5F]">Escala</th>
-                <th className="p-2 text-[#1E3A5F]">Observaciones</th>
+                <th scope="col" className="p-2 text-[#1E3A5F]">Fecha</th>
+                <th scope="col" className="p-2 text-[#1E3A5F]">Periodo</th>
+                <th scope="col" className="p-2 text-[#1E3A5F]">Unidad</th>
+                <th scope="col" className="p-2 text-[#1E3A5F]">Descripción</th>
+                <th scope="col" className="p-2 text-[#1E3A5F]">Docente</th>
+                <th scope="col" className="p-2 text-right text-[#1E3A5F]">Calificación</th>
+                <th scope="col" className="p-2 text-[#1E3A5F]">Escala</th>
+                <th scope="col" className="p-2 text-[#1E3A5F]">Observaciones</th>
               </tr>
             </thead>
             <tbody>

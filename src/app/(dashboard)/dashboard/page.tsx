@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, CalendarClock, CreditCard, GraduationCap, Loader2, MessageSquareWarning, ShieldCheck, Users2 } from "lucide-react";
 import { api } from "@/lib/api";
+import { formatMoney } from "@/lib/format";
 
 type SummaryResponse = {
   stats: {
@@ -56,7 +57,7 @@ export default function DashboardPage() {
   const stats = [
     { label: "Estudiantes activos", value: String(data?.stats.estudiantesActivos ?? 0), icon: Users2 },
     { label: "Docentes activos", value: String(data?.stats.docentesActivos ?? 0), icon: GraduationCap },
-    { label: "Ingresos del mes", value: `C$ ${(data?.stats.ingresosMes ?? 0).toLocaleString("es-NI")}`, icon: CreditCard },
+    { label: "Ingresos del mes", value: formatMoney(data?.stats.ingresosMes ?? 0), icon: CreditCard },
     { label: "Pagos pendientes", value: String(data?.stats.pagosPendientes ?? 0), icon: MessageSquareWarning },
   ];
 
@@ -129,7 +130,7 @@ export default function DashboardPage() {
                   <p className="mt-1 text-sm text-slate-500 truncate">{pago.concepto}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-sm font-semibold text-slate-900">C$ {pago.montoPagado.toLocaleString("es-NI")}</p>
+                  <p className="text-sm font-semibold text-slate-900">{formatMoney(pago.montoPagado)}</p>
                   <p className="text-xs text-slate-500">{pago.estadoPago}</p>
                 </div>
               </div>

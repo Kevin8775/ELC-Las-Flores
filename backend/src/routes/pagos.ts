@@ -3,6 +3,7 @@ import { prisma } from "../lib/prisma";
 import { requireAuth, requireRole } from "../middleware/auth";
 import { z } from "zod";
 import type { Prisma } from "@prisma/client";
+import { getTarifaSemanal } from "../lib/tarifa";
 
 export const pagosRouter = Router();
 
@@ -33,7 +34,6 @@ const createPagoSchema = z.object({
   observaciones: z.string().optional().nullable(),
 });
 
-const WEEKLY_AMOUNT = 125;
 const MESES = [
   "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
   "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
@@ -157,6 +157,8 @@ pagosRouter.post("/", adminOnly, async (req, res) => {
     }
 
     const data = parsed.data;
+    // La tarifa semanal vive en ConfiguracionGeneral (respaldo 125).
+    const tarifaSemanal = await getTarifaSemanal();
 
     if (data.mes && data.anio) {
       const pagosExistentes = await prisma.pago.findMany({
@@ -170,7 +172,7 @@ pagosRouter.post("/", adminOnly, async (req, res) => {
 
       if (data.tipoPago === "MENSUAL") {
         const saturdayCount = getSaturdaysInMonth(data.mes, data.anio);
-        const montoMensual = saturdayCount * WEEKLY_AMOUNT;
+        const montoMensual = saturdayCount * tarifaSemanal;
         const abonoSemanal = pagosExistentes
           .filter((p) => p.tipoPago === "SEMANAL")
           .reduce((sum, p) => sum + Number(p.montoPagado), 0);
@@ -203,15 +205,15 @@ pagosRouter.post("/", adminOnly, async (req, res) => {
             error: "El estudiante ya tiene un pago mensual registrado este mes. No puede registrar pagos semanales adicionales.",
           });
         }
-        data.monto = WEEKLY_AMOUNT;
+        data.monto = tarifaSemanal;
         if (data.estadoPago === "PENDIENTE") {
           // Sin dinero cobrado: montoPagado debe ser 0 (antes se grababa
           // 125 aunque el estado dijera PENDIENTE).
           data.montoPagado = 0;
-          data.saldo = WEEKLY_AMOUNT;
+          data.saldo = tarifaSemanal;
         } else {
-          data.montoPagado = Math.min(Math.max(0, toNumber(data.montoPagado)), WEEKLY_AMOUNT);
-          data.saldo = WEEKLY_AMOUNT - data.montoPagado;
+          data.montoPagado = Math.min(Math.max(0, toNumber(data.montoPagado)), tarifaSemanal);
+          data.saldo = tarifaSemanal - data.montoPagado;
           if (data.saldo <= 0 && data.montoPagado > 0) data.estadoPago = "PAGADO";
           else if (data.saldo > 0 && data.estadoPago === "PAGADO") data.estadoPago = "PARCIAL";
         }
@@ -261,6 +263,10 @@ pagosRouter.post("/batch", adminOnly, async (req, res) => {
       return res.status(400).json({ error: "Datos invalidos", details: parsed.error.flatten() });
     }
 
+    // La tarifa semanal vive en ConfiguracionGeneral (respaldo 125); se
+    // resuelve una vez para todo el lote.
+    const tarifaSemanal = await getTarifaSemanal();
+
     // Todo o nada: si un pago falla a mitad de lote no queda un recibo
     // suelto sin su fila (y el recibo se genera dentro de la misma
     // transacción para no pisar numeraciones concurrentes).
@@ -294,7 +300,7 @@ pagosRouter.post("/batch", adminOnly, async (req, res) => {
         }
 
         const recibo = await generarRecibo(tx);
-        const monto = WEEKLY_AMOUNT;
+        const monto = tarifaSemanal;
         const pendiente = data.estadoPago === "PENDIENTE";
         // Un pago PENDIENTE no tiene dinero cobrado: montoPagado 0.
         const montoPagado = pendiente ? 0 : Math.min(Math.max(0, toNumber(data.montoPagado)), monto);
