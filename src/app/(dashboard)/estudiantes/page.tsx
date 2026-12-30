@@ -44,10 +44,11 @@ function GrupoPreview({ grupos }: { grupos: GrupoDisponible[] }) {
   const { watch } = useFormContext();
   const nivel = watch("nivel");
   const turno = watch("turno");
-  const grupo = useMemo(() => {
-    if (!nivel || !turno) return null;
-    return grupos.find((g) => g.nivel === nivel && g.turno === turno) ?? null;
+  const candidatos = useMemo(() => {
+    if (!nivel || !turno) return [];
+    return grupos.filter((g) => g.nivel === nivel && g.turno === turno);
   }, [nivel, turno, grupos]);
+  const grupo = candidatos[0] ?? null;
 
   return (
     <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
@@ -56,13 +57,23 @@ function GrupoPreview({ grupos }: { grupos: GrupoDisponible[] }) {
         <span className="text-xs uppercase tracking-[0.2em] text-slate-400">Automatico</span>
       </div>
       {grupo ? (
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-700">
-          <span className="rounded-full bg-white px-3 py-1 font-semibold text-[#1E3A5F]">{grupo.nivel}</span>
-          <span className="rounded-full bg-white px-3 py-1 font-semibold text-[#1E3A5F]">{grupo.turno}</span>
-          <span className="text-slate-500">{grupo.docente?.nombre ? `Docente: ${grupo.docente.nombre}` : "Sin docente"}</span>
-        </div>
+        <>
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-700">
+            <span className="rounded-full bg-white px-3 py-1 font-semibold text-[#1E3A5F]">{grupo.nombre}</span>
+            <span className="text-slate-500">{grupo.docente?.nombre ? `Docente: ${grupo.docente.nombre}` : "Sin docente"}</span>
+          </div>
+          {candidatos.length > 1 && (
+            <p className="mt-2 text-xs text-slate-500">
+              Hay {candidatos.length} grupos activos para ese nivel y turno; se asigna el primero creado.
+            </p>
+          )}
+        </>
       ) : (
-        <p className="mt-3 text-sm text-slate-500">Selecciona nivel y turno para ver el grupo.</p>
+        <p className="mt-3 text-sm text-slate-500">
+          {nivel && turno
+            ? "No hay grupo activo para ese nivel y turno: el estudiante quedará sin grupo."
+            : "Selecciona nivel y turno para ver el grupo."}
+        </p>
       )}
     </div>
   );

@@ -5,10 +5,10 @@ import { Modal } from "@/components/ui/Modal";
 interface TeacherWarningModalProps {
   isOpen: boolean;
   docenteNombre: string;
-  grupoNivel: string;
-  grupoTurno: string;
-  currentGrupoNivel: string;
-  currentGrupoTurno: string;
+  /** Nombre del grupo que el docente tiene asignado en este turno. */
+  grupoActual: string;
+  /** Nombre del grupo nuevo que se le quiere asignar. */
+  grupoNuevo: string;
   onCancel: () => void;
   onConfirm: () => void;
   isLoading?: boolean;
@@ -17,10 +17,8 @@ interface TeacherWarningModalProps {
 export function TeacherWarningModal({
   isOpen,
   docenteNombre,
-  grupoNivel,
-  grupoTurno,
-  currentGrupoNivel,
-  currentGrupoTurno,
+  grupoActual,
+  grupoNuevo,
   onCancel,
   onConfirm,
   isLoading,
@@ -31,7 +29,7 @@ export function TeacherWarningModal({
     <Modal open={isOpen} onClose={onCancel} title="Advertencia" className="max-w-md">
       <div className="mb-4 flex items-center gap-3">
         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-yellow-100">
-          <span className="text-xl">⚠️</span>
+          <span className="text-xl" aria-hidden="true">!</span>
         </div>
       </div>
 
@@ -41,7 +39,7 @@ export function TeacherWarningModal({
           </p>
           <div className="rounded-lg bg-blue-50 p-3">
             <p className="font-semibold text-blue-900">
-              {grupoNivel} - {grupoTurno}
+              {grupoActual}
             </p>
           </div>
           <p className="text-sm text-gray-700">
@@ -49,7 +47,7 @@ export function TeacherWarningModal({
           </p>
           <div className="rounded-lg bg-purple-50 p-3">
             <p className="font-semibold text-purple-900">
-              {currentGrupoNivel} - {currentGrupoTurno}
+              {grupoNuevo}
             </p>
           </div>
         </div>

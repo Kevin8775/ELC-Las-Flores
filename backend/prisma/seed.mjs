@@ -64,18 +64,25 @@ async function main() {
   console.log(`- email: ${email}`);
   console.log(`- password: ${password}`);
 
-  // Create all 9 groups (3 niveles × 3 turnos)
+  // Create the 9 base groups (3 niveles × 3 turnos) con nombre libre.
+  // El admin puede crear más desde el panel (ej. "Basico A", "Basico B").
   const niveles = [NivelAcademico.BASICO, NivelAcademico.INTERMEDIO, NivelAcademico.AVANZADO];
   const turnos = [Turno.MATUTINO, Turno.VESPERTINO, Turno.SABATINO];
+  const nivelLabel = { BASICO: "Basico", INTERMEDIO: "Intermedio", AVANZADO: "Avanzado" };
+  const turnoLabel = { MATUTINO: "Matutino", VESPERTINO: "Vespertino", SABATINO: "Sabatino" };
 
   for (const nivel of niveles) {
     for (const turno of turnos) {
+      const nombre = `${nivelLabel[nivel]} ${turnoLabel[turno]}`;
       await prisma.grupo.upsert({
-        where: { nivel_turno: { nivel, turno } },
+        where: { nombre },
         update: {
+          nivel,
+          turno,
           estado: EstadoGeneral.ACTIVO,
         },
         create: {
+          nombre,
           nivel,
           turno,
           estado: EstadoGeneral.ACTIVO,
@@ -93,8 +100,10 @@ async function main() {
 
   let linkedCount = 0;
   for (const estudiante of estudiantes) {
-    const grupo = await prisma.grupo.findUnique({
-      where: { nivel_turno: { nivel: estudiante.nivel, turno: estudiante.turno } },
+    // Puede haber varios grupos del mismo nivel/turno: se toma el primero.
+    const grupo = await prisma.grupo.findFirst({
+      where: { nivel: estudiante.nivel, turno: estudiante.turno, estado: "ACTIVO" },
+      orderBy: { createdAt: "asc" },
     });
 
     if (grupo) {

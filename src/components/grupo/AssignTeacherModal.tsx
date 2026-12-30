@@ -13,16 +13,18 @@ interface Docente {
 interface AssignTeacherModalProps {
   isOpen: boolean;
   grupoId: string;
+  nombre: string;
   nivel: string;
   turno: string;
   onClose: () => void;
   onSuccess: (docenteId: string, docenteNombre: string) => void;
-  onWarning: (docenteId: string, docenteNombre: string, existingGroups: Array<{ id: string; nivel: string; turno: string }>) => void;
+  onWarning: (docenteId: string, docenteNombre: string, existingGroups: Array<{ id: string; nombre?: string; nivel: string; turno: string }>) => void;
 }
 
 export function AssignTeacherModal({
   isOpen,
   grupoId,
+  nombre,
   nivel,
   turno,
   onClose,
@@ -68,7 +70,7 @@ export function AssignTeacherModal({
     const docenteNombre = selectedDocente_obj?.nombre || "Docente";
 
     try {
-      const response = await api<{ hasExistingGroup?: boolean; existingGroups?: Array<{ id: string; nivel: string; turno: string }> }>(`/grupos/${grupoId}/assign-teacher`, {
+      const response = await api<{ hasExistingGroup?: boolean; existingGroups?: Array<{ id: string; nombre?: string; nivel: string; turno: string }> }>(`/grupos/${grupoId}/assign-teacher`, {
         method: "POST",
         body: JSON.stringify({ docenteId: selectedDocente }),
       });
@@ -92,7 +94,8 @@ export function AssignTeacherModal({
     <Modal open={isOpen} onClose={onClose} title="Asignar Docente" className="max-w-md">
       <div className="mb-4 space-y-2">
         <p className="text-sm text-gray-600">
-          Grupo: <span className="font-semibold">{nivel} - {turno}</span>
+          Grupo: <span className="font-semibold">{nombre}</span>
+          <span className="ml-1 text-gray-400">({nivel} - {turno})</span>
         </p>
       </div>
 

@@ -15,6 +15,7 @@ export interface GrupoEstudiante {
 
 export interface Grupo {
   id: string;
+  nombre: string;
   nivel: string;
   turno: string;
   docente: Docente | null;
@@ -24,6 +25,13 @@ export interface Grupo {
 
 export interface ExistingGroup {
   id: string;
+  nombre?: string;
+  nivel: string;
+  turno: string;
+}
+
+export interface GrupoInput {
+  nombre: string;
   nivel: string;
   turno: string;
 }
@@ -56,6 +64,27 @@ export function useGrupos() {
     }
   }, []);
 
+  const createGrupo = useCallback(async (data: GrupoInput) => {
+    await api("/grupos", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+    await loadGrupos();
+  }, [loadGrupos]);
+
+  const updateGrupo = useCallback(async (id: string, data: Partial<GrupoInput>) => {
+    await api(`/grupos/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    });
+    await loadGrupos();
+  }, [loadGrupos]);
+
+  const deleteGrupo = useCallback(async (id: string) => {
+    await api(`/grupos/${id}`, { method: "DELETE" });
+    await loadGrupos();
+  }, [loadGrupos]);
+
   const reassignTeacher = useCallback(async (grupoId: string, docenteId: string) => {
     await api(`/grupos/${grupoId}/reassign-teacher`, {
       method: "POST",
@@ -64,5 +93,5 @@ export function useGrupos() {
     await loadGrupos();
   }, [loadGrupos]);
 
-  return { grupos, loading, loadGrupos, reassignTeacher };
+  return { grupos, loading, loadGrupos, createGrupo, updateGrupo, deleteGrupo, reassignTeacher };
 }

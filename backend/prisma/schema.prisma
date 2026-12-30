@@ -173,6 +173,9 @@ model Estudiante {
 
 model Grupo {
   id          String           @id @default(cuid())
+  // Nombre libre y unico (ej. "Basico A", "Intermedio Tarde 2"): permite
+  // varios grupos por nivel/turno en lugar de los 6 fijos historicos.
+  nombre      String           @unique
   nivel       NivelAcademico
   turno       Turno
   estado      EstadoGeneral    @default(ACTIVO)
@@ -182,8 +185,8 @@ model Grupo {
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
 
-  @@unique([nivel, turno])
   @@index([docenteId])
+  @@index([nivel, turno])
 }
 
 model Pago {

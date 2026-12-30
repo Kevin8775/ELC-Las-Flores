@@ -59,22 +59,22 @@ estudiantesRouter.post("/", adminOnly, async (req, res) => {
     }
 
     const data = parsed.data;
-    const grupo = await prisma.grupo.findUnique({
+    // Con grupos de nombre libre puede haber varios activos del mismo
+    // nivel/turno: se asigna el primero creado. Si no hay ninguno, el
+    // estudiante queda sin grupo (el admin podra moverlo despues).
+    const grupo = await prisma.grupo.findFirst({
       where: {
-        nivel_turno: {
-          nivel: data.nivel,
-          turno: data.turno,
-        },
+        nivel: data.nivel,
+        turno: data.turno,
+        estado: "ACTIVO",
       },
+      orderBy: { createdAt: "asc" },
       select: {
         id: true,
+        nombre: true,
         docenteId: true,
       },
     });
-
-    if (!grupo) {
-      return res.status(400).json({ error: "No existe un grupo disponible para ese nivel y turno" });
-    }
 
     const numeroMatricula = await generarMatricula(data.nivel);
     const estudiante = await prisma.estudiante.create({
@@ -88,16 +88,16 @@ estudiantesRouter.post("/", adminOnly, async (req, res) => {
         direccion: data.direccion,
         nivel: data.nivel,
         turno: data.turno,
-        grupoId: grupo.id,
+        grupoId: grupo?.id,
         tutorNombre: data.tutorNombre,
         tutorParentesco: data.tutorParentesco,
         tutorCorreo: data.tutorCorreo || undefined,
         tutorTelefono: data.tutorTelefono,
         tutorDireccion: data.tutorDireccion || undefined,
-        docenteAsignadoId: grupo.docenteId ?? data.docenteAsignadoId ?? undefined,
+        docenteAsignadoId: grupo?.docenteId ?? (data.docenteAsignadoId || undefined),
       },
     });
-    res.status(201).json({ estudiante, grupo });
+    res.status(201).json({ estudiante, grupo: grupo ?? null });
   } catch (error) {
     console.error(error);
     if (error instanceof Error && "code" in error && (error as { code?: string }).code === "P2002") {

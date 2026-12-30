@@ -59,6 +59,63 @@ test("smoke: API de pagos/docentes y E2E del panel", { skip: skipApi }, async (t
   if (login.status !== 200) return;
   const token = login.data.token;
 
+  // ---------- grupos con nombre libre ----------
+  {
+    const sufijo = Date.now().toString(36);
+    const nombreGrupo = `Test Grupo ${sufijo}`;
+    const gCreate = await hit("POST", "/grupos", token, {
+      nombre: nombreGrupo,
+      nivel: "BASICO",
+      turno: "MATUTINO",
+    });
+    await check(t, "grupo: crear -> 201", gCreate.status === 201, `${gCreate.status} ${gCreate.data?.error || ""}`);
+    const gid = gCreate.data?.grupo?.id;
+    if (gid) {
+      await check(t, "grupo: devuelve nombre", gCreate.data?.grupo?.nombre === nombreGrupo);
+      const gDup = await hit("POST", "/grupos", token, {
+        nombre: nombreGrupo,
+        nivel: "AVANZADO",
+        turno: "VESPERTINO",
+      });
+      await check(t, "grupo: nombre duplicado -> 409", gDup.status === 409, String(gDup.status));
+
+      const gList = await hit("GET", "/grupos", token);
+      const grupos = gList.data?.grupos || [];
+      await check(
+        t,
+        "grupo: aparece en el listado con nombre",
+        grupos.some((g) => g.id === gid && g.nombre === nombreGrupo)
+      );
+      await check(
+        t,
+        "grupo: todos traen nombre",
+        grupos.every((g) => typeof g.nombre === "string" && g.nombre.length > 0)
+      );
+      const conEstudiantes = grupos.find((g) => g.estudianteCount > 0 && g.id !== gid);
+      if (conEstudiantes) {
+        const gBlocked = await hit("DELETE", `/grupos/${conEstudiantes.id}`, token);
+        await check(t, "grupo: con estudiantes activos -> 409", gBlocked.status === 409, String(gBlocked.status));
+      }
+
+      const gPut = await hit("PUT", `/grupos/${gid}`, token, {
+        nombre: `${nombreGrupo} B`,
+        turno: "VESPERTINO",
+      });
+      await check(
+        t,
+        "grupo: editar -> 200",
+        gPut.status === 200 &&
+          gPut.data?.grupo?.nombre === `${nombreGrupo} B` &&
+          gPut.data?.grupo?.turno === "VESPERTINO",
+        `${gPut.status} ${gPut.data?.error || ""}`
+      );
+      const gDel = await hit("DELETE", `/grupos/${gid}`, token);
+      await check(t, "grupo: eliminar vacio -> 204", gDel.status === 204, String(gDel.status));
+      const gDel2 = await hit("DELETE", `/grupos/${gid}`, token);
+      await check(t, "grupo: eliminar inexistente -> 404", gDel2.status === 404, String(gDel2.status));
+    }
+  }
+
   const est = await hit("GET", "/estudiantes", token);
   const nahomi =
     (est.data.estudiantes || []).find((e) => e.nombre.includes("Nahomi")) ||
@@ -309,6 +366,21 @@ test("smoke: API de pagos/docentes y E2E del panel", { skip: skipApi }, async (t
           .then(() => true)
           .catch(() => false);
         await check(t2, "frontend: login → /dashboard", okLogin, page.url());
+
+        // ---- grupos: el admin ve el boton de crear y las tarjetas con nombre ----
+        await page.goto(`${FRONT}/grupos`, { waitUntil: "domcontentloaded" });
+        await page.waitForLoadState("networkidle").catch(() => {});
+        await page.waitForTimeout(1000);
+        await check(
+          t2,
+          "grupos: boton Nuevo grupo visible",
+          (await page.getByRole("button", { name: "Nuevo grupo" }).count()) > 0
+        );
+        await check(
+          t2,
+          "grupos: tarjetas con nombre",
+          (await page.locator("main h2").count()) > 0
+        );
 
         // ---- edición de pago: no convertir a PAGADO ni pisar montos ----
         await page.goto(`${FRONT}/pagos`, { waitUntil: "domcontentloaded" });

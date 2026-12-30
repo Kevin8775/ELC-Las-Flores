@@ -22,6 +22,7 @@ export interface Estudiante {
 
 export interface GrupoDisponible {
   id: string;
+  nombre: string;
   nivel: string;
   turno: string;
   docente?: { id: string; nombre: string; email: string } | null;

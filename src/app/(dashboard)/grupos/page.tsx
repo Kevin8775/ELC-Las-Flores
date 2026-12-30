@@ -1,11 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
+import { AlertCircle, Pencil, Plus, Trash2, UserCheck } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
+import { confirmAction } from "@/lib/confirm";
 import { AssignTeacherModal } from "@/components/grupo/AssignTeacherModal";
+import { GrupoFormModal } from "@/components/grupo/GrupoFormModal";
 import { TeacherWarningModal } from "@/components/grupo/TeacherWarningModal";
-import { UserCheck, AlertCircle } from "lucide-react";
-import { useGrupos, type Grupo, type ExistingGroup } from "@/hooks/useGrupos";
+import { Button } from "@/components/ui/Button";
+import { SearchInput } from "@/components/ui/SearchInput";
+import {
+  useGrupos,
+  type Grupo,
+  type GrupoInput,
+  type ExistingGroup,
+} from "@/hooks/useGrupos";
 
 const turnoLabel: Record<string, string> = {
   MATUTINO: "Mañana",
@@ -13,13 +23,22 @@ const turnoLabel: Record<string, string> = {
   SABATINO: "Sabatino",
 };
 
+const nivelLabel: Record<string, string> = {
+  BASICO: "Basico",
+  INTERMEDIO: "Intermedio",
+  AVANZADO: "Avanzado",
+};
+
 export default function GruposPage() {
-  const { grupos, loading, loadGrupos, reassignTeacher } = useGrupos();
+  const { grupos, loading, loadGrupos, createGrupo, updateGrupo, deleteGrupo, reassignTeacher } = useGrupos();
   const { user } = useAuth();
-  
+  const [busqueda, setBusqueda] = useState("");
+
   // Modal states
   const [assignModalOpen, setAssignModalOpen] = useState(false);
   const [selectedGrupo, setSelectedGrupo] = useState<Grupo | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingGrupo, setEditingGrupo] = useState<Grupo | null>(null);
   const [warningModalOpen, setWarningModalOpen] = useState(false);
   const [warningData, setWarningData] = useState<{
     docenteId: string;
@@ -30,6 +49,16 @@ export default function GruposPage() {
   const [reassigningId, setReassigningId] = useState<string | null>(null);
 
   const isAdmin = user?.role === "ADMIN" || user?.role === "SUPER_ADMIN";
+
+  const filtrados = useMemo(() => {
+    const q = busqueda.trim().toLowerCase();
+    if (!q) return grupos;
+    return grupos.filter((g) =>
+      [g.nombre, g.nivel, g.turno, g.docente?.nombre ?? ""].some((v) =>
+        v.toLowerCase().includes(q)
+      )
+    );
+  }, [grupos, busqueda]);
 
   const handleAssignClick = (grupo: Grupo) => {
     setSelectedGrupo(grupo);
@@ -68,9 +97,38 @@ export default function GruposPage() {
       setWarningModalOpen(false);
       setWarningData(null);
     } catch (err) {
-      console.error("Error reassigning teacher:", err);
+      toast.error(err instanceof Error ? err.message : "Error al reasignar docente");
     } finally {
       setReassigningId(null);
+    }
+  };
+
+  const handleFormSubmit = async (data: GrupoInput, id: string | null) => {
+    if (id) {
+      await updateGrupo(id, data);
+      toast.success("Grupo actualizado");
+    } else {
+      await createGrupo(data);
+      toast.success("Grupo creado");
+    }
+    setFormOpen(false);
+    setEditingGrupo(null);
+  };
+
+  const handleDelete = async (grupo: Grupo) => {
+    if (
+      !(await confirmAction(
+        `¿Eliminar el grupo "${grupo.nombre}"? Esta acción no se puede deshacer.`,
+        "Eliminar grupo"
+      ))
+    ) {
+      return;
+    }
+    try {
+      await deleteGrupo(grupo.id);
+      toast.success("Grupo eliminado");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Error al eliminar grupo");
     }
   };
 
@@ -85,19 +143,53 @@ export default function GruposPage() {
 
   return (
     <main>
-      <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Grupos</h1>
-      <p className="mt-1 text-sm text-slate-500">
-        {isAdmin ? "Asigna docentes a cada grupo" : "Grupos de estudiantes"}
-      </p>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Grupos</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            {isAdmin
+              ? "Crea grupos, asigna docentes y gestiona estudiantes"
+              : "Grupos de estudiantes"}
+          </p>
+        </div>
+        {isAdmin && (
+          <Button
+            onClick={() => {
+              setEditingGrupo(null);
+              setFormOpen(true);
+            }}
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Nuevo grupo
+          </Button>
+        )}
+      </div>
+
+      <div className="mt-4 max-w-sm">
+        <SearchInput
+          value={busqueda}
+          onChange={setBusqueda}
+          label="Buscar grupo"
+          placeholder="Buscar por nombre, nivel, turno o docente..."
+        />
+      </div>
 
       {grupos.length === 0 && (
         <div className="elc-card mt-6 p-6 text-center text-slate-400">
-          No hay grupos disponibles
+          {isAdmin
+            ? "Todavía no hay grupos. Crea el primero con el botón «Nuevo grupo»."
+            : "No hay grupos disponibles"}
+        </div>
+      )}
+
+      {grupos.length > 0 && filtrados.length === 0 && (
+        <div className="elc-card mt-6 p-6 text-center text-slate-400">
+          Sin resultados para la búsqueda
         </div>
       )}
 
       <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {grupos.map((grupo) => (
+        {filtrados.map((grupo) => (
           <div
             key={grupo.id}
             className="elc-card overflow-hidden transition-shadow hover:shadow-md"
@@ -110,19 +202,20 @@ export default function GruposPage() {
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
+                  <div className="mb-1 flex items-center gap-2">
                     {grupo.docente ? (
-                      <UserCheck className="h-4 w-4" />
+                      <UserCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
                     ) : (
-                      <AlertCircle className="h-4 w-4" />
+                      <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                     )}
-                    <h2 className="font-serif font-bold truncate">
-                      {grupo.docente?.nombre || "Sin docente asignado"}
-                    </h2>
+                    <h2 className="truncate font-serif font-bold">{grupo.nombre}</h2>
                   </div>
-                  <div className="mt-2 flex gap-2">
+                  <p className="truncate text-xs text-white/80">
+                    {grupo.docente ? `Docente: ${grupo.docente.nombre}` : "Sin docente asignado"}
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-2">
                     <span className="inline-block rounded-full bg-white/20 px-2 py-0.5 text-xs font-semibold">
-                      {grupo.nivel}
+                      {nivelLabel[grupo.nivel] ?? grupo.nivel}
                     </span>
                     <span className="inline-block rounded-full bg-white/20 px-2 py-0.5 text-xs font-semibold">
                       {turnoLabel[grupo.turno] ?? grupo.turno}
@@ -136,11 +229,11 @@ export default function GruposPage() {
                     onClick={() => handleAssignClick(grupo)}
                     className={`mt-1 whitespace-nowrap rounded px-2 py-1 text-xs font-medium transition-colors ${
                       grupo.docente
-                        ? "bg-white/20 hover:bg-white/30 text-white"
-                        : "bg-white text-amber-600 hover:bg-gray-100 font-semibold"
+                        ? "bg-white/20 text-white hover:bg-white/30"
+                        : "bg-white font-semibold text-amber-700 hover:bg-gray-100"
                     }`}
                   >
-                    {grupo.docente ? "Cambiar" : "Asignar"}
+                    {grupo.docente ? "Cambiar docente" : "Asignar docente"}
                   </button>
                 )}
               </div>
@@ -149,9 +242,8 @@ export default function GruposPage() {
             {/* Body - Students list */}
             <div className="p-4">
               <p className="mb-2 text-xs font-semibold text-slate-500">
-                {grupo.estudianteCount} estudiante{
-                  grupo.estudianteCount !== 1 ? "s" : ""
-                }
+                {grupo.estudianteCount} estudiante
+                {grupo.estudianteCount !== 1 ? "s" : ""}
               </p>
 
               {grupo.estudiantes.length > 0 ? (
@@ -171,17 +263,51 @@ export default function GruposPage() {
               ) : (
                 <p className="text-sm text-slate-400">Sin estudiantes</p>
               )}
+
+              {isAdmin && (
+                <div className="mt-4 flex gap-2 border-t border-slate-100 pt-3">
+                  <button
+                    onClick={() => {
+                      setEditingGrupo(grupo);
+                      setFormOpen(true);
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-[#1E3A5F] transition hover:bg-slate-100"
+                  >
+                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                    Editar
+                  </button>
+                  <button
+                    onClick={() => handleDelete(grupo)}
+                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-red-700 transition hover:bg-red-50"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    Eliminar
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         ))}
       </div>
+
+      {/* Crear / editar grupo */}
+      <GrupoFormModal
+        open={formOpen}
+        grupo={editingGrupo}
+        onClose={() => {
+          setFormOpen(false);
+          setEditingGrupo(null);
+        }}
+        onSubmit={handleFormSubmit}
+      />
 
       {/* Modals */}
       {selectedGrupo && (
         <AssignTeacherModal
           isOpen={assignModalOpen}
           grupoId={selectedGrupo.id}
-          nivel={selectedGrupo.nivel}
+          nombre={selectedGrupo.nombre}
+          nivel={nivelLabel[selectedGrupo.nivel] ?? selectedGrupo.nivel}
           turno={turnoLabel[selectedGrupo.turno] ?? selectedGrupo.turno}
           onClose={() => {
             setAssignModalOpen(false);
@@ -196,10 +322,13 @@ export default function GruposPage() {
         <TeacherWarningModal
           isOpen={warningModalOpen}
           docenteNombre={warningData.docenteNombre}
-          grupoNivel={warningData.existingGroups[0]?.nivel || ""}
-          grupoTurno={turnoLabel[warningData.existingGroups[0]?.turno] || warningData.existingGroups[0]?.turno || ""}
-          currentGrupoNivel={warningData.newGrupo.nivel}
-          currentGrupoTurno={turnoLabel[warningData.newGrupo.turno] ?? warningData.newGrupo.turno}
+          grupoActual={
+            warningData.existingGroups[0]?.nombre ||
+            `${warningData.existingGroups[0]?.nivel || ""} - ${
+              turnoLabel[warningData.existingGroups[0]?.turno] || warningData.existingGroups[0]?.turno || ""
+            }`
+          }
+          grupoNuevo={warningData.newGrupo.nombre}
           onCancel={() => {
             setWarningModalOpen(false);
             setWarningData(null);
