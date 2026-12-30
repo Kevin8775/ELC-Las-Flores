@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Loader2, Printer } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { api } from "@/lib/api";
 import { formatDate, formatMoney } from "@/lib/format";
+import { downloadCsv, fechaArchivo, type CsvColumn } from "@/lib/csv";
+import { ReportActions } from "@/components/reportes/ReportActions";
+import { SearchInput } from "@/components/ui/SearchInput";
 
 interface Estudiante {
   id: string;
@@ -38,11 +41,34 @@ const estadoStyles: Record<string, string> = {
   VENCIDO: "bg-red-100 text-red-700",
 };
 
+type FilaPagoCsv = Pago & { nivel: string; turno: string };
+
+const CSV_COLUMNS: CsvColumn<FilaPagoCsv>[] = [
+  { header: "Fecha", value: (p) => formatDate(p.fechaPago ?? p.createdAt) },
+  { header: "Recibo", value: (p) => p.recibo },
+  { header: "Estudiante", value: (p) => p.estudiante.nombre },
+  { header: "Matrícula", value: (p) => p.estudiante.numeroMatricula },
+  { header: "Nivel", value: (p) => p.nivel },
+  { header: "Turno", value: (p) => p.turno },
+  { header: "Concepto", value: (p) => p.concepto },
+  { header: "Tipo", value: (p) => p.tipoPago },
+  { header: "Monto", value: (p) => Number(p.monto).toFixed(2) },
+  { header: "Pagado", value: (p) => Number(p.montoPagado).toFixed(2) },
+  { header: "Saldo", value: (p) => Number(p.saldo).toFixed(2) },
+  { header: "Estado", value: (p) => p.estadoPago },
+  { header: "Método", value: (p) => p.metodoPago },
+  { header: "Vencimiento", value: (p) => formatDate(p.fechaVencimiento) },
+];
+
 export default function ReportePagosPage() {
   const [estudiantes, setEstudiantes] = useState<Estudiante[]>([]);
   const [pagos, setPagos] = useState<Pago[]>([]);
   const [estudianteId, setEstudianteId] = useState("");
   const [anio, setAnio] = useState("");
+  const [nivel, setNivel] = useState("");
+  const [turno, setTurno] = useState("");
+  const [estado, setEstado] = useState("");
+  const [busqueda, setBusqueda] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -68,15 +94,29 @@ export default function ReportePagosPage() {
     return Array.from(set).sort((a, b) => b - a);
   }, [pagos]);
 
-  const filtrados = useMemo(
-    () =>
-      pagos.filter((p) => {
-        const cumpleEstudiante = !estudianteId || p.estudiante.id === estudianteId;
-        const cumpleAnio = !anio || String(p.anio ?? new Date(p.createdAt).getFullYear()) === anio;
-        return cumpleEstudiante && cumpleAnio;
-      }),
-    [pagos, estudianteId, anio]
-  );
+  const filtrados = useMemo(() => {
+    const q = busqueda.trim().toLowerCase();
+    return pagos.filter((p) => {
+      const est = estudiantes.find((e) => e.id === p.estudiante.id);
+      if (estudianteId && p.estudiante.id !== estudianteId) return false;
+      if (anio && String(p.anio ?? new Date(p.createdAt).getFullYear()) !== anio) return false;
+      if (nivel && est?.nivel !== nivel) return false;
+      if (turno && est?.turno !== turno) return false;
+      if (estado && p.estadoPago !== estado) return false;
+      if (!q) return true;
+      return [p.estudiante.nombre, p.estudiante.numeroMatricula, p.recibo, p.concepto].some((v) =>
+        v.toLowerCase().includes(q)
+      );
+    });
+  }, [pagos, estudiantes, estudianteId, anio, nivel, turno, estado, busqueda]);
+
+  const handleExport = () => {
+    const rows: FilaPagoCsv[] = filtrados.map((p) => {
+      const est = estudiantes.find((e) => e.id === p.estudiante.id);
+      return { ...p, nivel: est?.nivel ?? "", turno: est?.turno ?? "" };
+    });
+    downloadCsv(`reporte-pagos-${fechaArchivo()}`, CSV_COLUMNS, rows);
+  };
 
   const totales = useMemo(
     () =>
@@ -114,13 +154,21 @@ export default function ReportePagosPage() {
     <main className="space-y-6">
       <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Estado de cuenta y pagos</h1>
 
-      <div className="elc-card grid gap-4 p-6 sm:grid-cols-2 lg:grid-cols-3 print:hidden">
+      <div className="elc-card grid gap-4 p-6 sm:grid-cols-2 lg:grid-cols-4 print:hidden">
+        <div className="sm:col-span-2">
+          <SearchInput
+            value={busqueda}
+            onChange={setBusqueda}
+            label="Buscar pago"
+            placeholder="Buscar por estudiante, matrícula, recibo o concepto..."
+          />
+        </div>
         <label className="block text-sm">
           Estudiante
           <select
             value={estudianteId}
             onChange={(e) => setEstudianteId(e.target.value)}
-            className="mt-1 w-full rounded border p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
           >
             <option value="">Todos los estudiantes</option>
             {estudiantes.map((e) => (
@@ -136,7 +184,7 @@ export default function ReportePagosPage() {
           <select
             value={anio}
             onChange={(e) => setAnio(e.target.value)}
-            className="mt-1 w-full rounded border p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
           >
             <option value="">Todos los años</option>
             {anios.map((y) => (
@@ -147,13 +195,51 @@ export default function ReportePagosPage() {
           </select>
         </label>
 
-        <div className="flex items-end">
-          <button
-            onClick={() => window.print()}
-            className="flex items-center gap-2 rounded-md bg-[#1E3A5F] px-5 py-2 text-sm font-semibold text-white hover:bg-[#2E5587]"
+        <label className="block text-sm">
+          Nivel
+          <select
+            value={nivel}
+            onChange={(e) => setNivel(e.target.value)}
+            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
           >
-            <Printer className="h-4 w-4" /> Imprimir
-          </button>
+            <option value="">Todos los niveles</option>
+            <option value="BASICO">Básico</option>
+            <option value="INTERMEDIO">Intermedio</option>
+            <option value="AVANZADO">Avanzado</option>
+          </select>
+        </label>
+
+        <label className="block text-sm">
+          Turno
+          <select
+            value={turno}
+            onChange={(e) => setTurno(e.target.value)}
+            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+          >
+            <option value="">Todos los turnos</option>
+            <option value="MATUTINO">Mañana</option>
+            <option value="VESPERTINO">Tarde</option>
+            <option value="SABATINO">Sabatino</option>
+          </select>
+        </label>
+
+        <label className="block text-sm">
+          Estado
+          <select
+            value={estado}
+            onChange={(e) => setEstado(e.target.value)}
+            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+          >
+            <option value="">Todos los estados</option>
+            <option value="PAGADO">Pagado</option>
+            <option value="PARCIAL">Parcial</option>
+            <option value="PENDIENTE">Pendiente</option>
+            <option value="VENCIDO">Vencido</option>
+          </select>
+        </label>
+
+        <div className="flex items-end">
+          <ReportActions onExport={handleExport} exportDisabled={filtrados.length === 0} />
         </div>
       </div>
 

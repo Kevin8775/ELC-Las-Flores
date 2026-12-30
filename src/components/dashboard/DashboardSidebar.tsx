@@ -52,13 +52,13 @@ export function DashboardSidebar({ open, onClose }: { open: boolean; onClose: ()
     <>
       {open && (
         <div
-          className="fixed inset-0 z-30 bg-black/50 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-30 bg-black/50 backdrop-blur-sm lg:hidden print:hidden"
           onClick={onClose}
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex h-screen flex-col border-r border-white/10 bg-[#13273f] text-white shadow-2xl shadow-slate-950/10 transition-all duration-300
+        className={`fixed inset-y-0 left-0 z-40 flex h-screen flex-col border-r border-white/10 bg-[#13273f] text-white shadow-2xl shadow-slate-950/10 transition-all duration-300 print:hidden
           ${open ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
           ${collapsed ? "w-20 px-3 py-4" : "w-72 px-5 py-6"}
         `}

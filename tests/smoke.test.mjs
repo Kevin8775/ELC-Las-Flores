@@ -692,6 +692,119 @@ test("smoke: API de pagos/docentes y E2E del panel", { skip: skipApi }, async (t
       }
     }
 
+    // ---------- K. reportes nuevos (Lote 9) ----------
+    {
+      const docGrupos = await hit("GET", "/reportes/docentes-grupos", token);
+      await check(
+        t,
+        "reportes: docentes-grupos responde con resumen",
+        docGrupos.status === 200 &&
+          Array.isArray(docGrupos.data?.docentes) &&
+          typeof docGrupos.data?.resumen?.docentes === "number",
+        `${docGrupos.status} ${docGrupos.data?.error || ""}`
+      );
+      const docGruposFiltrado = await hit("GET", "/reportes/docentes-grupos?nivel=BASICO&turno=MATUTINO", token);
+      await check(
+        t,
+        "reportes: docentes-grupos acepta filtros de nivel y turno",
+        docGruposFiltrado.status === 200 &&
+          (docGruposFiltrado.data?.docentes || []).every((d) =>
+            d.grupos.every((g) => g.nivel === "BASICO" && g.turno === "MATUTINO")
+          ),
+        `${docGruposFiltrado.status}`
+      );
+
+      const inv = await hit("GET", "/reportes/inventario-estudiantes", token);
+      await check(
+        t,
+        "reportes: inventario de estudiantes",
+        inv.status === 200 &&
+          Array.isArray(inv.data?.estudiantes) &&
+          typeof inv.data?.resumen?.total === "number" &&
+          typeof inv.data?.resumen?.porNivel === "object",
+        `${inv.status} ${inv.data?.error || ""}`
+      );
+      const invFiltrado = await hit("GET", "/reportes/inventario-estudiantes?nivel=AVANZADO&turno=VESPERTINO", token);
+      await check(
+        t,
+        "reportes: inventario filtra por nivel y turno",
+        invFiltrado.status === 200 &&
+          (invFiltrado.data?.estudiantes || []).every(
+            (e) => e.nivel === "AVANZADO" && e.turno === "VESPERTINO"
+          ),
+        `${invFiltrado.status}`
+      );
+
+      const hist = await hit("GET", "/reportes/historial-academico", token);
+      await check(
+        t,
+        "reportes: historial académico",
+        hist.status === 200 &&
+          Array.isArray(hist.data?.estudiantes) &&
+          typeof hist.data?.resumen?.estudiantes === "number",
+        `${hist.status} ${hist.data?.error || ""}`
+      );
+
+      const deud = await hit("GET", "/reportes/deudores", token);
+      await check(
+        t,
+        "reportes: deudores y pagos vencidos",
+        deud.status === 200 &&
+          Array.isArray(deud.data?.deudores) &&
+          (deud.data?.deudores || []).every((p) => Number(p.saldo) >= 0) &&
+          typeof deud.data?.resumen?.totalDeuda === "number",
+        `${deud.status} ${deud.data?.error || ""}`
+      );
+      const deudVencidos = await hit("GET", "/reportes/deudores?vencidos=1", token);
+      await check(
+        t,
+        "reportes: deudores filtra solo vencidos",
+        deudVencidos.status === 200 &&
+          (deudVencidos.data?.deudores || []).every((p) => p.vencido === true),
+        `${deudVencidos.status}`
+      );
+
+      // Un estudiante no puede ver reportes administrativos.
+      const sufijo = Date.now().toString(36);
+      const emailEst = `estudiante-reportes-${sufijo}@elc.edu.ni`;
+      const eCreate = await hit("POST", "/estudiantes", token, {
+        nombre: "Estudiante Reportes Test",
+        fechaNacimiento: "2010-05-10",
+        genero: "M",
+        direccion: "Managua",
+        nivel: "BASICO",
+        turno: "MATUTINO",
+        tutorNombre: "Tutor Reportes",
+        tutorParentesco: "Padre",
+        tutorTelefono: "88888888",
+      });
+      const estId = eCreate.data?.estudiante?.id;
+      if (estId) {
+        const uEst = await hit("POST", "/usuarios", token, {
+          nombre: "Estudiante Reportes Test",
+          email: emailEst,
+          password: "Estudiante123*",
+          role: "ESTUDIANTE",
+          estudianteId: estId,
+        });
+        if (uEst.status === 201) {
+          const loginEst = await hit("POST", "/auth/login", null, {
+            email: emailEst,
+            password: "Estudiante123*",
+          });
+          const tokenEst = loginEst.data?.token;
+          if (tokenEst) {
+            const estReportes = await hit("GET", "/reportes/inventario-estudiantes", tokenEst);
+            await check(t, "reportes: estudiante no accede -> 403", estReportes.status === 403, String(estReportes.status));
+            const estDeudores = await hit("GET", "/reportes/deudores", tokenEst);
+            await check(t, "reportes: estudiante no accede a deudores -> 403", estDeudores.status === 403, String(estDeudores.status));
+          }
+        }
+        const delEst = await hit("DELETE", `/estudiantes/${estId}`, token);
+        await check(t, "reportes: limpiar estudiante de prueba -> 204", delEst.status === 204, String(delEst.status));
+      }
+    }
+
     // ---------- invariantes generales ----------
     const all = await hit("GET", "/pagos", token);
     const over = (all.data?.pagos || []).filter(
@@ -754,6 +867,34 @@ test("smoke: API de pagos/docentes y E2E del panel", { skip: skipApi }, async (t
           "usuarios: tabla de cuentas",
           (await page.locator("table tbody tr").count()) > 0
         );
+
+        // ---- reportes: indice y nuevas vistas imprimibles/CSV ----
+        await page.goto(`${FRONT}/reportes`, { waitUntil: "domcontentloaded" });
+        await page.waitForLoadState("networkidle").catch(() => {});
+        await page.waitForTimeout(500);
+        const reportesLinks = await page.locator("main a").count();
+        await check(t2, "reportes: indice lista los 9 reportes", reportesLinks >= 9, `${reportesLinks} enlaces`);
+        for (const ruta of [
+          "/reportes/docentes-grupos",
+          "/reportes/inventario",
+          "/reportes/historial-academico",
+          "/reportes/deudores",
+        ]) {
+          await page.goto(`${FRONT}${ruta}`, { waitUntil: "domcontentloaded" });
+          await page.waitForLoadState("networkidle").catch(() => {});
+          await page.waitForTimeout(700);
+          const h1 = await page.locator("h1").first().innerText().catch(() => "");
+          const csvBtn = await page.getByRole("button", { name: /Exportar CSV/i }).count();
+          const printBtn = await page.getByRole("button", { name: /Imprimir/i }).count();
+          await check(
+            t2,
+            `reportes: ${ruta} renderiza con CSV e impresión`,
+            h1.length > 0 && csvBtn > 0 && printBtn > 0,
+            `h1="${h1}" csv=${csvBtn} print=${printBtn}`
+          );
+        }
+        const reportesError = errors.find((e) => !/favicon/i.test(e));
+        await check(t2, "reportes: sin errores JS", !reportesError, reportesError || "");
 
         // ---- edición de pago: no convertir a PAGADO ni pisar montos ----
         await page.goto(`${FRONT}/pagos`, { waitUntil: "domcontentloaded" });

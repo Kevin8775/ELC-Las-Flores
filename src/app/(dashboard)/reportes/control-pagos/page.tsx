@@ -7,6 +7,7 @@ import { formatDate, formatMoney } from "@/lib/format";
 import { DEFAULT_TARIFA_SEMANAL, fetchTarifaSemanal } from "@/lib/tarifa";
 import { BIMESTRES, getBimesterRange, getSaturdaysInRange, groupSaturdaysByMonth, formatDateLong, MESES } from "@/lib/saturdays";
 import { ControlPagosSabatinoPDF } from "@/components/pdf/ControlPagosSabatino";
+import { downloadCsv, fechaArchivo, type CsvColumn } from "@/lib/csv";
 
 interface Estudiante {
   id: string;
@@ -168,6 +169,31 @@ export default function ControlPagosSabatinoPage() {
   }
 
   const monthlyWarning = hasMonthlyWarning();
+
+  function handleExportCsv() {
+    if (!selectedStudentId || monthsData.length === 0) return;
+    const rows = monthsData.flatMap((m) =>
+      m.rows.map((r) => ({
+        mes: MESES[m.monthIndex],
+        fecha: r.date,
+        concepto: r.concepto,
+        monto: r.monto,
+        saldo: r.saldo,
+      }))
+    );
+    const columns: CsvColumn<(typeof rows)[number]>[] = [
+      { header: "Mes", value: (r) => r.mes },
+      { header: "Sábado", value: (r) => r.fecha },
+      { header: "Concepto", value: (r) => r.concepto },
+      { header: "Monto", value: (r) => r.monto },
+      { header: "Saldo", value: (r) => r.saldo },
+    ];
+    downloadCsv(
+      `control-pagos-${studentCode}-${selectedBimester}-${selectedYear}-${fechaArchivo()}`,
+      columns,
+      rows
+    );
+  }
 
   async function handlePrint() {
     if (!selectedStudentId || monthsData.length === 0) return;
@@ -342,6 +368,14 @@ export default function ControlPagosSabatinoPage() {
               className="rounded-md bg-[#F4C430] px-5 py-2 text-sm font-semibold text-[#1E3A5F] hover:bg-[#dbaa20] disabled:opacity-50"
             >
               Imprimir
+            </button>
+
+            <button
+              onClick={handleExportCsv}
+              disabled={monthsData.length === 0}
+              className="rounded-md border border-[#1E3A5F] px-5 py-2 text-sm font-semibold text-[#1E3A5F] hover:bg-[#1E3A5F]/5 disabled:opacity-50"
+            >
+              Exportar CSV
             </button>
 
             <button

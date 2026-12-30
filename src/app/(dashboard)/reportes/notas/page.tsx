@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Loader2, Printer } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Loader2 } from "lucide-react";
 import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
+import { downloadCsv, fechaArchivo, type CsvColumn } from "@/lib/csv";
+import { ReportActions } from "@/components/reportes/ReportActions";
 
 interface Estudiante {
   id: string;
@@ -33,10 +35,25 @@ type NotasResult = {
   error: string | null;
 };
 
+const CSV_COLUMNS: CsvColumn<Nota & { estudianteNombre: string; estudianteMatricula: string }>[] = [
+  { header: "Estudiante", value: (n) => n.estudianteNombre },
+  { header: "Matrícula", value: (n) => n.estudianteMatricula },
+  { header: "Fecha", value: (n) => formatDate(n.fechaRegistro) },
+  { header: "Periodo", value: (n) => n.periodo },
+  { header: "Tipo periodo", value: (n) => n.tipoPeriodo },
+  { header: "Unidad", value: (n) => n.unidad },
+  { header: "Descripción", value: (n) => n.descripcion },
+  { header: "Calificación", value: (n) => Number(n.calificacion).toFixed(2) },
+  { header: "Escala", value: (n) => n.escalaLetras },
+  { header: "Docente", value: (n) => n.docente.nombre },
+  { header: "Observaciones", value: (n) => n.observaciones ?? "" },
+];
+
 export default function ReporteNotasPage() {
   const [estudiantes, setEstudiantes] = useState<Estudiante[]>([]);
   const [resultado, setResultado] = useState<NotasResult | null>(null);
   const [estudianteId, setEstudianteId] = useState("");
+  const [periodo, setPeriodo] = useState("");
   const [loading, setLoading] = useState(true);
   const [errorEstudiantes, setErrorEstudiantes] = useState<string | null>(null);
 
@@ -70,8 +87,28 @@ export default function ReporteNotasPage() {
 
   const resultadoActual = resultado?.estudianteId === estudianteId ? resultado : null;
   const loadingNotas = Boolean(estudianteId) && resultadoActual === null;
-  const notas = resultadoActual?.notas ?? [];
+  const notasBase = useMemo(() => resultadoActual?.notas ?? [], [resultadoActual]);
+  const periodos = useMemo(() => {
+    const set = new Set<string>();
+    for (const n of notasBase) set.add(n.periodo);
+    return Array.from(set).sort();
+  }, [notasBase]);
+  const notas = useMemo(
+    () => (periodo ? notasBase.filter((n) => n.periodo === periodo) : notasBase),
+    [notasBase, periodo]
+  );
   const error = errorEstudiantes ?? resultadoActual?.error ?? null;
+
+  const handleExport = () => {
+    const est = estudiantes.find((e) => e.id === estudianteId);
+    if (!est) return;
+    const rows = notas.map((n) => ({
+      ...n,
+      estudianteNombre: est.nombre,
+      estudianteMatricula: est.numeroMatricula,
+    }));
+    downloadCsv(`calificaciones-${est.numeroMatricula}-${fechaArchivo()}`, CSV_COLUMNS, rows);
+  };
 
   if (loading) {
     return (
@@ -85,13 +122,16 @@ export default function ReporteNotasPage() {
     <main className="space-y-6">
       <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Informe de calificaciones</h1>
 
-      <div className="elc-card grid gap-4 p-6 sm:grid-cols-2 print:hidden">
-        <label className="block text-sm">
+      <div className="elc-card grid gap-4 p-6 sm:grid-cols-2 lg:grid-cols-4 print:hidden">
+        <label className="block text-sm lg:col-span-2">
           Estudiante <span className="text-red-500">*</span>
           <select
             value={estudianteId}
-            onChange={(e) => setEstudianteId(e.target.value)}
-            className="mt-1 w-full rounded border p-2 text-sm"
+            onChange={(e) => {
+              setEstudianteId(e.target.value);
+              setPeriodo("");
+            }}
+            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
           >
             <option value="">Seleccionar estudiante</option>
             {estudiantes.map((e) => (
@@ -102,14 +142,27 @@ export default function ReporteNotasPage() {
           </select>
         </label>
 
-        <div className="flex items-end">
-          <button
-            onClick={() => window.print()}
-            disabled={!estudianteId || notas.length === 0}
-            className="flex items-center gap-2 rounded-md bg-[#1E3A5F] px-5 py-2 text-sm font-semibold text-white hover:bg-[#2E5587] disabled:opacity-50"
+        <label className="block text-sm">
+          Periodo
+          <select
+            value={periodo}
+            onChange={(e) => setPeriodo(e.target.value)}
+            disabled={!estudianteId || periodos.length === 0}
+            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm disabled:opacity-50"
           >
-            <Printer className="h-4 w-4" /> Imprimir
-          </button>
+            <option value="">Todos los periodos</option>
+            {periodos.map((p) => (
+              <option key={p} value={p}>{p}</option>
+            ))}
+          </select>
+        </label>
+
+        <div className="flex items-end">
+          <ReportActions
+            onExport={handleExport}
+            exportDisabled={!estudianteId || notas.length === 0}
+            printDisabled={!estudianteId || notas.length === 0}
+          />
         </div>
       </div>
 

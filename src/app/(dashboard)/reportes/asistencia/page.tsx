@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Loader2, Printer } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Loader2 } from "lucide-react";
 import { api } from "@/lib/api";
+import { downloadCsv, fechaArchivo, type CsvColumn } from "@/lib/csv";
+import { ReportActions } from "@/components/reportes/ReportActions";
+import { SearchInput } from "@/components/ui/SearchInput";
 
 interface Estudiante {
   id: string;
@@ -21,9 +24,22 @@ interface Docente {
   estudiantes: Estudiante[];
 }
 
+type FilaDocenteCsv = Estudiante & { docente: string };
+
+const CSV_COLUMNS: CsvColumn<FilaDocenteCsv>[] = [
+  { header: "Docente", value: (e) => e.docente },
+  { header: "Estudiante", value: (e) => e.nombre },
+  { header: "Matrícula", value: (e) => e.numeroMatricula },
+  { header: "Nivel", value: (e) => e.nivel },
+  { header: "Turno", value: (e) => e.turno },
+  { header: "Grupo", value: (e) => (e.grupo ? `${e.grupo.nivel} - ${e.grupo.turno}` : "") },
+  { header: "Estado", value: (e) => e.estado },
+];
+
 export default function ReporteAsistenciaPage() {
   const [docentes, setDocentes] = useState<Docente[]>([]);
   const [docenteId, setDocenteId] = useState("");
+  const [busqueda, setBusqueda] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -35,7 +51,22 @@ export default function ReporteAsistenciaPage() {
   }, []);
 
   const docente = docentes.find((d) => d.id === docenteId) ?? null;
-  const estudiantes = docente?.estudiantes ?? [];
+  const estudiantesBase = useMemo(() => docente?.estudiantes ?? [], [docente]);
+  const estudiantes = useMemo(() => {
+    const q = busqueda.trim().toLowerCase();
+    if (!q) return estudiantesBase;
+    return estudiantesBase.filter((e) =>
+      [e.nombre, e.numeroMatricula, e.nivel, e.turno, e.estado].some((v) =>
+        v.toLowerCase().includes(q)
+      )
+    );
+  }, [estudiantesBase, busqueda]);
+
+  const handleExport = () => {
+    if (!docente) return;
+    const rows: FilaDocenteCsv[] = estudiantes.map((e) => ({ ...e, docente: docente.nombre }));
+    downloadCsv(`estudiantes-por-docente-${fechaArchivo()}`, CSV_COLUMNS, rows);
+  };
 
   if (loading) {
     return (
@@ -49,13 +80,16 @@ export default function ReporteAsistenciaPage() {
     <main className="space-y-6">
       <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Lista de estudiantes por docente</h1>
 
-      <div className="elc-card grid gap-4 p-6 sm:grid-cols-2 print:hidden">
+      <div className="elc-card grid gap-4 p-6 sm:grid-cols-2 lg:grid-cols-3 print:hidden">
         <label className="block text-sm">
           Docente <span className="text-red-500">*</span>
           <select
             value={docenteId}
-            onChange={(e) => setDocenteId(e.target.value)}
-            className="mt-1 w-full rounded border p-2 text-sm"
+            onChange={(e) => {
+              setDocenteId(e.target.value);
+              setBusqueda("");
+            }}
+            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
           >
             <option value="">Seleccionar docente</option>
             {docentes.map((d) => (
@@ -67,13 +101,21 @@ export default function ReporteAsistenciaPage() {
         </label>
 
         <div className="flex items-end">
-          <button
-            onClick={() => window.print()}
-            disabled={!docente || estudiantes.length === 0}
-            className="flex items-center gap-2 rounded-md bg-[#1E3A5F] px-5 py-2 text-sm font-semibold text-white hover:bg-[#2E5587] disabled:opacity-50"
-          >
-            <Printer className="h-4 w-4" /> Imprimir
-          </button>
+          <SearchInput
+            value={busqueda}
+            onChange={setBusqueda}
+            label="Buscar estudiante"
+            placeholder="Buscar por nombre o matrícula..."
+            className="w-full"
+          />
+        </div>
+
+        <div className="flex items-end">
+          <ReportActions
+            onExport={handleExport}
+            exportDisabled={!docente || estudiantes.length === 0}
+            printDisabled={!docente || estudiantes.length === 0}
+          />
         </div>
       </div>
 

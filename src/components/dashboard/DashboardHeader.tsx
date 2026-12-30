@@ -33,7 +33,7 @@ export function DashboardHeader({ onToggleSidebar }: { onToggleSidebar: () => vo
   const roleLabel = user?.role ? user.role.replace("_", " ") : "";
 
   return (
-    <header className="sticky top-0 z-20 mb-6 border-b border-white/10 bg-[linear-gradient(180deg,#13273f_0%,#1E3A5F_100%)] px-4 py-3 text-white shadow-lg shadow-slate-950/10 backdrop-blur-xl md:px-6">
+    <header className="sticky top-0 z-20 mb-6 border-b border-white/10 bg-[linear-gradient(180deg,#13273f_0%,#1E3A5F_100%)] px-4 py-3 text-white shadow-lg shadow-slate-950/10 backdrop-blur-xl md:px-6 print:hidden">
       <div className="relative flex items-center justify-between gap-3" ref={menuRef}>
         <button
           type="button"

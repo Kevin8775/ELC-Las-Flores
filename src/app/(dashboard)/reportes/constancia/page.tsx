@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2, Printer } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
+import { downloadCsv, fechaArchivo, type CsvColumn } from "@/lib/csv";
+import { ReportActions } from "@/components/reportes/ReportActions";
 
 interface Estudiante {
   id: string;
@@ -36,6 +38,26 @@ export default function ReporteConstanciaPage() {
   const estudiante = estudiantes.find((e) => e.id === estudianteId) ?? null;
   const fechaEmision = formatDate(new Date(), { day: "numeric", month: "long", year: "numeric" });
 
+  const handleExport = () => {
+    if (!estudiante) return;
+    const columns: CsvColumn<Estudiante>[] = [
+      { header: "Matrícula", value: (e) => e.numeroMatricula },
+      { header: "Nombre", value: (e) => e.nombre },
+      { header: "Nivel", value: (e) => e.nivel },
+      { header: "Turno", value: (e) => e.turno },
+      {
+        header: "Grupo",
+        value: (e) => (e.grupo ? `${e.grupo.nivel} - ${e.grupo.turno}` : ""),
+      },
+      { header: "Docente asignado", value: (e) => e.docenteAsignado?.nombre ?? "" },
+      { header: "Estado", value: (e) => e.estado },
+      { header: "Fecha de inscripción", value: (e) => formatDate(e.fechaInscripcion) },
+      { header: "Tutor", value: (e) => e.tutorNombre },
+      { header: "Parentesco", value: (e) => e.tutorParentesco },
+    ];
+    downloadCsv(`constancia-matricula-${estudiante.numeroMatricula}-${fechaArchivo()}`, columns, [estudiante]);
+  };
+
   if (loading) {
     return (
       <main className="flex items-center justify-center gap-2 py-24 text-slate-500">
@@ -66,13 +88,11 @@ export default function ReporteConstanciaPage() {
         </label>
 
         <div className="flex items-end">
-          <button
-            onClick={() => window.print()}
-            disabled={!estudiante}
-            className="flex items-center gap-2 rounded-md bg-[#1E3A5F] px-5 py-2 text-sm font-semibold text-white hover:bg-[#2E5587] disabled:opacity-50"
-          >
-            <Printer className="h-4 w-4" /> Imprimir
-          </button>
+          <ReportActions
+            onExport={handleExport}
+            exportDisabled={!estudiante}
+            printDisabled={!estudiante}
+          />
         </div>
       </div>
 

@@ -1,0 +1,377 @@
+import { Router } from "express";
+import type { Prisma } from "@prisma/client";
+import { prisma } from "../lib/prisma";
+import { requireAuth, requireRole } from "../middleware/auth";
+
+export const reportesRouter = Router();
+
+reportesRouter.use(requireAuth);
+// Reportes con datos personales y financieros: solo administradores.
+reportesRouter.use(requireRole("ADMIN", "SUPER_ADMIN"));
+
+const NIVELES = ["BASICO", "INTERMEDIO", "AVANZADO"] as const;
+const TURNOS = ["MATUTINO", "VESPERTINO", "SABATINO"] as const;
+const ESTADOS_ESTUDIANTE = ["ACTIVO", "INACTIVO", "EGRESADO"] as const;
+
+function queryString(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function parseEnum<T extends string>(value: string, allowed: readonly T[]): T | undefined {
+  return (allowed as readonly string[]).includes(value) ? (value as T) : undefined;
+}
+
+function edadDesde(fechaNacimiento: Date, hoy = new Date()): number {
+  let edad = hoy.getFullYear() - fechaNacimiento.getFullYear();
+  const m = hoy.getMonth() - fechaNacimiento.getMonth();
+  if (m < 0 || (m === 0 && hoy.getDate() < fechaNacimiento.getDate())) edad -= 1;
+  return edad;
+}
+
+// 1) Docentes y sus grupos
+reportesRouter.get("/docentes-grupos", async (req, res) => {
+  try {
+    const nivel = parseEnum(queryString(req.query.nivel), NIVELES);
+    const turno = parseEnum(queryString(req.query.turno), TURNOS);
+    const estado = parseEnum(queryString(req.query.estado), ["ACTIVO", "INACTIVO"] as const);
+
+    const docentes = await prisma.docente.findMany({
+      where: {
+        ...(estado && { estado }),
+      },
+      include: {
+        grupos: {
+          where: {
+            estado: "ACTIVO",
+            ...(nivel && { nivel }),
+            ...(turno && { turno }),
+          },
+          orderBy: [{ nivel: "asc" }, { turno: "asc" }, { nombre: "asc" }],
+          include: {
+            estudiantes: {
+              where: { estado: "ACTIVO" },
+              select: { id: true, nombre: true, numeroMatricula: true },
+              orderBy: { nombre: "asc" },
+            },
+          },
+        },
+      },
+      orderBy: [{ nombre: "asc" }],
+    });
+
+    const data = docentes
+      .filter((d) => {
+        // Con filtros de nivel/turno solo interesan docentes con grupos que
+        // coincidan; sin filtros se muestran también los que no tienen grupos.
+        if (nivel || turno) return d.grupos.length > 0;
+        return true;
+      })
+      .map((d) => {
+        const totalEstudiantes = d.grupos.reduce((acc, g) => acc + g.estudiantes.length, 0);
+        return {
+          id: d.id,
+          nombre: d.nombre,
+          correoElectronico: d.correoElectronico,
+          telefono: d.telefono,
+          especialidad: d.especialidad,
+          estado: d.estado,
+          grupos: d.grupos.map((g) => ({
+            id: g.id,
+            nombre: g.nombre,
+            nivel: g.nivel,
+            turno: g.turno,
+            estudianteCount: g.estudiantes.length,
+            estudiantes: g.estudiantes,
+          })),
+          totalGrupos: d.grupos.length,
+          totalEstudiantes,
+        };
+      });
+
+    res.json({
+      docentes: data,
+      resumen: {
+        docentes: data.length,
+        grupos: data.reduce((acc, d) => acc + d.totalGrupos, 0),
+        estudiantes: data.reduce((acc, d) => acc + d.totalEstudiantes, 0),
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Error al obtener el reporte de docentes y grupos" });
+  }
+});
+
+// 2) Inventario de estudiantes
+reportesRouter.get("/inventario-estudiantes", async (req, res) => {
+  try {
+    const nivel = parseEnum(queryString(req.query.nivel), NIVELES);
+    const turno = parseEnum(queryString(req.query.turno), TURNOS);
+    const estado = parseEnum(queryString(req.query.estado), ESTADOS_ESTUDIANTE);
+    const grupoId = queryString(req.query.grupoId);
+    const buscar = queryString(req.query.buscar);
+
+    const where: Prisma.EstudianteWhereInput = {
+      ...(nivel && { nivel }),
+      ...(turno && { turno }),
+      ...(estado && { estado }),
+      ...(grupoId && { grupoId }),
+      ...(buscar && {
+        OR: [
+          { nombre: { contains: buscar, mode: "insensitive" } },
+          { numeroMatricula: { contains: buscar, mode: "insensitive" } },
+          { correoElectronico: { contains: buscar, mode: "insensitive" } },
+          { tutorNombre: { contains: buscar, mode: "insensitive" } },
+        ],
+      }),
+    };
+
+    const estudiantes = await prisma.estudiante.findMany({
+      where,
+      include: {
+        grupo: {
+          select: {
+            id: true,
+            nombre: true,
+            nivel: true,
+            turno: true,
+            docente: { select: { id: true, nombre: true } },
+          },
+        },
+        docenteAsignado: { select: { id: true, nombre: true } },
+      },
+      orderBy: [{ nombre: "asc" }],
+    });
+
+    const data = estudiantes.map((e) => ({
+      id: e.id,
+      numeroMatricula: e.numeroMatricula,
+      nombre: e.nombre,
+      fechaNacimiento: e.fechaNacimiento,
+      edad: edadDesde(e.fechaNacimiento),
+      genero: e.genero,
+      correoElectronico: e.correoElectronico,
+      telefono: e.telefono,
+      direccion: e.direccion,
+      nivel: e.nivel,
+      turno: e.turno,
+      estado: e.estado,
+      fechaInscripcion: e.fechaInscripcion,
+      tutorNombre: e.tutorNombre,
+      tutorParentesco: e.tutorParentesco,
+      tutorTelefono: e.tutorTelefono,
+      tutorCorreo: e.tutorCorreo,
+      grupo: e.grupo,
+      docente: e.grupo?.docente ?? e.docenteAsignado ?? null,
+    }));
+
+    const porNivel: Record<string, number> = { BASICO: 0, INTERMEDIO: 0, AVANZADO: 0 };
+    const porTurno: Record<string, number> = { MATUTINO: 0, VESPERTINO: 0, SABATINO: 0 };
+    const porEstado: Record<string, number> = { ACTIVO: 0, INACTIVO: 0, EGRESADO: 0 };
+    for (const e of data) {
+      porNivel[e.nivel] = (porNivel[e.nivel] ?? 0) + 1;
+      porTurno[e.turno] = (porTurno[e.turno] ?? 0) + 1;
+      porEstado[e.estado] = (porEstado[e.estado] ?? 0) + 1;
+    }
+
+    res.json({
+      estudiantes: data,
+      resumen: {
+        total: data.length,
+        activos: porEstado.ACTIVO,
+        porNivel,
+        porTurno,
+        porEstado,
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Error al obtener el inventario de estudiantes" });
+  }
+});
+
+// 3) Historial académico (notas + asistencia por estudiante)
+reportesRouter.get("/historial-academico", async (req, res) => {
+  try {
+    const nivel = parseEnum(queryString(req.query.nivel), NIVELES);
+    const turno = parseEnum(queryString(req.query.turno), TURNOS);
+    const grupoId = queryString(req.query.grupoId);
+    const estudianteId = queryString(req.query.estudianteId);
+    const periodo = queryString(req.query.periodo);
+
+    const where: Prisma.EstudianteWhereInput = {
+      ...(estudianteId && { id: estudianteId }),
+      ...(nivel && { nivel }),
+      ...(turno && { turno }),
+      ...(grupoId && { grupoId }),
+    };
+
+    const estudiantes = await prisma.estudiante.findMany({
+      where,
+      include: {
+        grupo: { select: { id: true, nombre: true } },
+        notas: {
+          where: periodo
+            ? { periodo: { contains: periodo, mode: "insensitive" } }
+            : undefined,
+          include: { docente: { select: { nombre: true } } },
+          orderBy: { fechaRegistro: "desc" },
+        },
+        asistencias: { select: { estado: true } },
+      },
+      orderBy: [{ nombre: "asc" }],
+    });
+
+    const data = estudiantes.map((e) => {
+      const notas = e.notas.map((n) => ({
+        id: n.id,
+        periodo: n.periodo,
+        tipoPeriodo: n.tipoPeriodo,
+        unidad: n.unidad,
+        descripcion: n.descripcion,
+        calificacion: Number(n.calificacion),
+        escalaLetras: n.escalaLetras,
+        observaciones: n.observaciones,
+        fechaRegistro: n.fechaRegistro,
+        docente: n.docente.nombre,
+      }));
+      const promedio =
+        notas.length > 0
+          ? Math.round((notas.reduce((acc, n) => acc + n.calificacion, 0) / notas.length) * 100) / 100
+          : null;
+      const totalAsist = e.asistencias.length;
+      const asistio = e.asistencias.filter(
+        (a) => a.estado === "PRESENTE" || a.estado === "TARDANZA"
+      ).length;
+      return {
+        id: e.id,
+        nombre: e.nombre,
+        numeroMatricula: e.numeroMatricula,
+        nivel: e.nivel,
+        turno: e.turno,
+        estado: e.estado,
+        grupo: e.grupo,
+        notas,
+        promedio,
+        asistencia: {
+          total: totalAsist,
+          presentes: asistio,
+          porcentaje: totalAsist > 0 ? Math.round((asistio / totalAsist) * 100) : null,
+        },
+      };
+    });
+
+    const conNotas = data.filter((e) => e.notas.length > 0);
+    const promedioGeneral =
+      conNotas.length > 0
+        ? Math.round(
+            (conNotas.reduce((acc, e) => acc + (e.promedio ?? 0), 0) / conNotas.length) * 100
+          ) / 100
+        : null;
+
+    res.json({
+      estudiantes: data,
+      resumen: {
+        estudiantes: data.length,
+        conNotas: conNotas.length,
+        promedioGeneral,
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Error al obtener el historial académico" });
+  }
+});
+
+// 4) Deudores y pagos vencidos
+reportesRouter.get("/deudores", async (req, res) => {
+  try {
+    const nivel = parseEnum(queryString(req.query.nivel), NIVELES);
+    const turno = parseEnum(queryString(req.query.turno), TURNOS);
+    const soloVencidos =
+      queryString(req.query.vencidos) === "1" || queryString(req.query.vencidos) === "true";
+    const buscar = queryString(req.query.buscar);
+
+    const ahora = new Date();
+    // Un pago se considera vencido si su estado es VENCIDO o si ya pasó la
+    // fecha de vencimiento y aún tiene saldo (los PAGADO se excluyen aparte).
+    const where: Prisma.PagoWhereInput = {
+      estadoPago: { in: ["PENDIENTE", "PARCIAL", "VENCIDO"] },
+      ...(soloVencidos && {
+        OR: [
+          { estadoPago: "VENCIDO" },
+          { fechaVencimiento: { lt: ahora }, estadoPago: { in: ["PENDIENTE", "PARCIAL"] } },
+        ],
+      }),
+      estudiante: {
+        ...(nivel && { nivel }),
+        ...(turno && { turno }),
+        ...(buscar && {
+          OR: [
+            { nombre: { contains: buscar, mode: "insensitive" } },
+            { numeroMatricula: { contains: buscar, mode: "insensitive" } },
+          ],
+        }),
+      },
+    };
+
+    const pagos = await prisma.pago.findMany({
+      where,
+      include: {
+        estudiante: {
+          select: {
+            id: true,
+            nombre: true,
+            numeroMatricula: true,
+            nivel: true,
+            turno: true,
+            telefono: true,
+            tutorNombre: true,
+            tutorTelefono: true,
+            grupo: { select: { id: true, nombre: true } },
+          },
+        },
+      },
+      orderBy: [{ fechaVencimiento: "asc" }],
+    });
+
+    const data = pagos.map((p) => {
+      const saldo = Number(p.saldo);
+      const diasVencidos = Math.max(
+        0,
+        Math.floor((ahora.getTime() - new Date(p.fechaVencimiento).getTime()) / 86_400_000)
+      );
+      return {
+        id: p.id,
+        recibo: p.recibo,
+        tipoPago: p.tipoPago,
+        concepto: p.concepto,
+        mes: p.mes,
+        anio: p.anio,
+        monto: Number(p.monto),
+        montoPagado: Number(p.montoPagado),
+        saldo,
+        estadoPago: p.estadoPago,
+        fechaVencimiento: p.fechaVencimiento,
+        estudiante: p.estudiante,
+        vencido: p.estadoPago === "VENCIDO" || (saldo > 0 && new Date(p.fechaVencimiento) < ahora),
+        diasVencidos,
+      };
+    });
+
+    const estudiantesUnicos = new Set(data.map((p) => p.estudiante.id));
+
+    res.json({
+      deudores: data,
+      resumen: {
+        estudiantes: estudiantesUnicos.size,
+        pagos: data.length,
+        totalDeuda: data.reduce((acc, p) => acc + p.saldo, 0),
+        totalVencido: data.filter((p) => p.vencido).reduce((acc, p) => acc + p.saldo, 0),
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Error al obtener el reporte de deudores" });
+  }
+});
