@@ -74,6 +74,13 @@ enum TipoPeriodoNota {
   ANUAL
 }
 
+enum EstadoAsistencia {
+  PRESENTE
+  AUSENTE
+  TARDANZA
+  JUSTIFICADO
+}
+
 model User {
   id           String   @id @default(cuid())
   nombre       String
@@ -127,6 +134,7 @@ model Docente {
   estudiantes       Estudiante[]
   notas             Nota[]
   grupos            Grupo[]
+  asistencias       Asistencia[]
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
 }
@@ -163,6 +171,7 @@ model Estudiante {
 
   pagos         Pago[]
   notas         Nota[]
+  asistencias   Asistencia[]
   controlesPagos ControlPagos[]
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -184,6 +193,7 @@ model Grupo {
   docenteId   String?
   docente     Docente?         @relation(fields: [docenteId], references: [id], onDelete: SetNull)
   estudiantes Estudiante[]
+  asistencias Asistencia[]
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
 
@@ -279,6 +289,27 @@ model Nota {
 
   @@index([estudianteId])
   @@index([docenteId])
+}
+
+model Asistencia {
+  id            String           @id @default(cuid())
+  estudianteId  String
+  estudiante    Estudiante       @relation(fields: [estudianteId], references: [id], onDelete: Cascade)
+  grupoId       String?
+  grupo         Grupo?           @relation(fields: [grupoId], references: [id], onDelete: SetNull)
+  docenteId     String?
+  docente       Docente?         @relation(fields: [docenteId], references: [id], onDelete: SetNull)
+  fecha         DateTime         @db.Date
+  estado        EstadoAsistencia @default(PRESENTE)
+  observacion   String?
+  registradoPor String
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@unique([estudianteId, fecha])
+  @@index([grupoId])
+  @@index([docenteId])
+  @@index([fecha])
 }
 
 model ConfiguracionGeneral {

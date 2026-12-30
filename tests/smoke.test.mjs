@@ -462,6 +462,236 @@ test("smoke: API de pagos/docentes y E2E del panel", { skip: skipApi }, async (t
       }
     }
 
+    // ---------- J. paneles docente y estudiante (Lote 8) ----------
+    {
+      const sufijo = Date.now().toString(36);
+      const emailDoc = `docente-panel-${sufijo}@elc.edu.ni`;
+      const emailEst = `estudiante-panel-${sufijo}@elc.edu.ni`;
+
+      const dCreate = await hit("POST", "/docentes", token, {
+        nombre: "Docente Panel Test",
+        correoElectronico: emailDoc,
+      });
+      await check(t, "panel: crear perfil docente -> 201", dCreate.status === 201, `${dCreate.status} ${dCreate.data?.error || ""}`);
+      await check(
+        t,
+        "panel: perfil docente ya no crea cuenta automática",
+        dCreate.data?.docente && !dCreate.data.docente.user
+      );
+      const docenteId = dCreate.data?.docente?.id;
+
+      const uDoc = await hit("POST", "/usuarios", token, {
+        nombre: "Docente Panel Test",
+        email: emailDoc,
+        password: "Docente123*",
+        role: "DOCENTE",
+      });
+      await check(
+        t,
+        "panel: cuenta docente vinculada al perfil -> 201",
+        uDoc.status === 201 && uDoc.data?.usuario?.docente?.id === docenteId,
+        `${uDoc.status} ${uDoc.data?.error || ""}`
+      );
+
+      const loginDoc = await hit("POST", "/auth/login", null, { email: emailDoc, password: "Docente123*" });
+      await check(t, "panel: login docente", loginDoc.status === 200, String(loginDoc.status));
+      const tokenDoc = loginDoc.data?.token;
+
+      const gCreate = await hit("POST", "/grupos", token, {
+        nombre: `Grupo Panel ${sufijo}`,
+        nivel: "BASICO",
+        turno: "MATUTINO",
+      });
+      const gid = gCreate.data?.grupo?.id;
+      await check(t, "panel: crear grupo de prueba -> 201", gCreate.status === 201 && !!gid, String(gCreate.status));
+
+      if (gid && docenteId) {
+        const assign = await hit("POST", `/grupos/${gid}/assign-teacher`, token, { docenteId });
+        await check(
+          t,
+          "panel: asignar docente al grupo",
+          assign.status === 200 && assign.data?.success === true,
+          `${assign.status} ${assign.data?.error || ""}`
+        );
+      }
+
+      const eCreate = await hit("POST", "/estudiantes", token, {
+        nombre: "Estudiante Panel Test",
+        fechaNacimiento: "2010-05-10",
+        genero: "F",
+        direccion: "Managua",
+        nivel: "BASICO",
+        turno: "MATUTINO",
+        tutorNombre: "Tutor Panel",
+        tutorParentesco: "Madre",
+        tutorTelefono: "88888888",
+        grupoId: gid,
+      });
+      await check(
+        t,
+        "panel: crear estudiante en grupo específico -> 201",
+        eCreate.status === 201 && eCreate.data?.estudiante?.grupoId === gid,
+        `${eCreate.status} ${eCreate.data?.error || ""}`
+      );
+      const estId = eCreate.data?.estudiante?.id;
+
+      const uEst = await hit("POST", "/usuarios", token, {
+        nombre: "Estudiante Panel Test",
+        email: emailEst,
+        password: "Estudiante123*",
+        role: "ESTUDIANTE",
+        estudianteId: estId,
+      });
+      await check(
+        t,
+        "panel: cuenta estudiante vinculada -> 201",
+        uEst.status === 201 && uEst.data?.usuario?.estudiante?.id === estId,
+        `${uEst.status} ${uEst.data?.error || ""}`
+      );
+      const loginEst = await hit("POST", "/auth/login", null, { email: emailEst, password: "Estudiante123*" });
+      await check(t, "panel: login estudiante", loginEst.status === 200, String(loginEst.status));
+      const tokenEst = loginEst.data?.token;
+
+      if (gid && estId && tokenDoc && tokenEst) {
+        const panelDoc = await hit("GET", "/panel/docente", tokenDoc);
+        await check(
+          t,
+          "panel docente: devuelve su grupo y estudiante",
+          panelDoc.status === 200 &&
+            (panelDoc.data?.grupos || []).some((g) => g.id === gid) &&
+            (panelDoc.data?.estudiantes || []).some((e) => e.id === estId),
+          `${panelDoc.status} ${panelDoc.data?.error || ""}`
+        );
+
+        const panelEst = await hit("GET", "/panel/estudiante", tokenEst);
+        await check(
+          t,
+          "panel estudiante: devuelve grupo y docente",
+          panelEst.status === 200 &&
+            panelEst.data?.estudiante?.grupo?.id === gid &&
+            panelEst.data?.estudiante?.docente?.nombre === "Docente Panel Test",
+          `${panelEst.status} ${panelEst.data?.error || ""}`
+        );
+
+        const estNoDocente = await hit("GET", "/panel/docente", tokenEst);
+        await check(t, "panel: estudiante no accede a panel docente -> 403", estNoDocente.status === 403, String(estNoDocente.status));
+        const estNoNotas = await hit("GET", "/notas", tokenEst);
+        await check(t, "panel: estudiante no accede a /notas -> 403", estNoNotas.status === 403, String(estNoNotas.status));
+
+        // Captura de notas por el docente
+        const nCreate = await hit("POST", "/notas", tokenDoc, {
+          estudianteId: estId,
+          periodo: "2026 - I",
+          tipoPeriodo: "MENSUAL",
+          unidad: "Unidad 1",
+          descripcion: "Examen parcial",
+          calificacion: 88,
+          observaciones: "",
+        });
+        await check(
+          t,
+          "notas: docente registra nota para su estudiante -> 201",
+          nCreate.status === 201 && nCreate.data?.nota?.escalaLetras === "B",
+          `${nCreate.status} ${nCreate.data?.error || ""}`
+        );
+        const notaId = nCreate.data?.nota?.id;
+
+        // No puede calificar a un estudiante que no está en sus grupos
+        const todos = await hit("GET", "/estudiantes", token);
+        const ajeno = (todos.data?.estudiantes || []).find((e) => e.id !== estId);
+        if (ajeno) {
+          const nAjena = await hit("POST", "/notas", tokenDoc, {
+            estudianteId: ajeno.id,
+            periodo: "2026 - I",
+            tipoPeriodo: "MENSUAL",
+            unidad: "Unidad 1",
+            descripcion: "Examen",
+            calificacion: 80,
+          });
+          await check(t, "notas: docente no califica estudiantes ajenos -> 403", nAjena.status === 403, String(nAjena.status));
+        }
+
+        if (notaId) {
+          const nPut = await hit("PUT", `/notas/${notaId}`, tokenDoc, { calificacion: 92 });
+          await check(
+            t,
+            "notas: docente edita su nota -> 200",
+            nPut.status === 200 && nPut.data?.nota?.escalaLetras === "A",
+            `${nPut.status} ${nPut.data?.error || ""}`
+          );
+        }
+
+        const panelEst2 = await hit("GET", "/panel/estudiante", tokenEst);
+        await check(
+          t,
+          "panel estudiante: refleja la nota y el promedio",
+          panelEst2.data?.notas?.length === 1 &&
+            panelEst2.data?.notas?.[0]?.calificacion === 92 &&
+            panelEst2.data?.resumen?.promedio === 92,
+          JSON.stringify(panelEst2.data?.resumen)
+        );
+
+        // Asistencia
+        const asistGet = await hit("GET", `/asistencia?grupoId=${gid}&fecha=2026-12-30`, tokenDoc);
+        await check(
+          t,
+          "asistencia: lista estudiantes del grupo",
+          asistGet.status === 200 && (asistGet.data?.registros || []).length === 1,
+          `${asistGet.status} ${asistGet.data?.error || ""}`
+        );
+        const asistPost = await hit("POST", "/asistencia", tokenDoc, {
+          grupoId: gid,
+          fecha: "2026-12-30",
+          registros: [{ estudianteId: estId, estado: "AUSENTE", observacion: "Cita médica" }],
+        });
+        await check(t, "asistencia: guardar -> 201", asistPost.status === 201, `${asistPost.status} ${asistPost.data?.error || ""}`);
+        const asistGet2 = await hit("GET", `/asistencia?grupoId=${gid}&fecha=2026-12-30`, tokenDoc);
+        await check(
+          t,
+          "asistencia: refleja el estado guardado",
+          asistGet2.data?.registros?.[0]?.estado === "AUSENTE" &&
+            asistGet2.data?.registros?.[0]?.guardada === true
+        );
+
+        const panelEst3 = await hit("GET", "/panel/estudiante", tokenEst);
+        await check(
+          t,
+          "panel estudiante: refleja asistencia y porcentaje",
+          panelEst3.data?.asistencias?.length === 1 &&
+            panelEst3.data?.asistencias?.[0]?.estado === "AUSENTE" &&
+            panelEst3.data?.resumen?.asistenciaPorcentaje === 0
+        );
+
+        // Docente no puede registrar asistencia de un grupo ajeno
+        const gruposAdmin = await hit("GET", "/grupos", token);
+        const otroGrupo = (gruposAdmin.data?.grupos || []).find((g) => g.id !== gid);
+        if (otroGrupo) {
+          const asistAjena = await hit("POST", "/asistencia", tokenDoc, {
+            grupoId: otroGrupo.id,
+            fecha: "2026-12-30",
+            registros: [{ estudianteId: estId, estado: "PRESENTE" }],
+          });
+          await check(t, "asistencia: grupo ajeno -> 403", asistAjena.status === 403, String(asistAjena.status));
+        }
+
+        if (notaId) {
+          const nDel = await hit("DELETE", `/notas/${notaId}`, tokenDoc);
+          await check(t, "notas: docente elimina su nota -> 204", nDel.status === 204, String(nDel.status));
+        }
+
+        // Limpieza
+        const delEst = await hit("DELETE", `/estudiantes/${estId}`, token);
+        await check(t, "panel: limpiar estudiante de prueba -> 204", delEst.status === 204, String(delEst.status));
+        const delGrupo = await hit("DELETE", `/grupos/${gid}`, token);
+        await check(t, "panel: limpiar grupo de prueba -> 204", delGrupo.status === 204, String(delGrupo.status));
+      }
+
+      if (docenteId) {
+        const delDoc = await hit("DELETE", `/docentes/${docenteId}`, token);
+        await check(t, "panel: limpiar docente de prueba -> 204", delDoc.status === 204, String(delDoc.status));
+      }
+    }
+
     // ---------- invariantes generales ----------
     const all = await hit("GET", "/pagos", token);
     const over = (all.data?.pagos || []).filter(

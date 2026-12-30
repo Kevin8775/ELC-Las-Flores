@@ -14,13 +14,19 @@ export function isAdminRole(role?: string): boolean {
 const ADMIN_PATHS =
   /^\/(estudiantes|docentes|pagos|noticias|slides|testimonios|comentarios|configuracion|reportes|usuarios)(\/|$)/;
 
+const PORTAL_PATHS = /^\/portal(\/|$)/;
+
 export function canAccessPanelPath(role: string, pathname: string): boolean {
-  if (role === "ESTUDIANTE") return false;
+  if (role === "ESTUDIANTE") return PORTAL_PATHS.test(pathname);
+  if (!PANEL_ROLES.includes(role)) return false;
+  if (PORTAL_PATHS.test(pathname)) return false;
   if (ADMIN_PATHS.test(pathname)) return isAdminRole(role);
-  return PANEL_ROLES.includes(role);
+  return true;
 }
 
 /** Destino tras iniciar sesión según el rol. */
 export function homeForRole(role: string): string {
-  return role === "ESTUDIANTE" ? "/" : "/dashboard";
+  if (role === "ESTUDIANTE") return "/portal";
+  if (role === "DOCENTE") return "/docente";
+  return "/dashboard";
 }

@@ -33,5 +33,7 @@ export const config = {
     "/configuracion/:path*",
     "/reportes/:path*",
     "/usuarios/:path*",
+    "/docente/:path*",
+    "/portal/:path*",
   ],
 };

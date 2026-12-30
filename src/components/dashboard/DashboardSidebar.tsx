@@ -6,9 +6,9 @@ import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { BarChart3, BookOpenText, ChevronLeft, ChevronRight, CreditCard, GraduationCap, LayoutDashboard, Megaphone, MessageSquareText, ThumbsUp, UserCog, Users2 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
-import { isAdminRole } from "@/lib/access";
+import { homeForRole, isAdminRole } from "@/lib/access";
 
-const links = [
+const adminLinks = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/estudiantes", label: "Estudiantes", icon: Users2 },
   { href: "/docentes", label: "Docentes", icon: GraduationCap },
@@ -21,17 +21,32 @@ const links = [
   { href: "/usuarios", label: "Usuarios", icon: UserCog },
 ];
 
+const docenteLinks = [
+  { href: "/docente", label: "Panel docente", icon: LayoutDashboard },
+  { href: "/grupos", label: "Grupos", icon: BookOpenText },
+];
+
+const estudianteLinks = [
+  { href: "/portal", label: "Mi panel", icon: LayoutDashboard },
+];
+
 export function DashboardSidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [collapsed, setCollapsed] = useState(false);
   const { user } = useAuth();
   const pathname = usePathname() ?? "";
 
-  // Solo administradores ven la gestión completa; DOCENTE se queda con
-  // dashboard y grupos (el resto serían 403 en el backend).
+  // Cada rol ve solo lo que su backend le permite usar: el admin la gestión
+  // completa, el docente su panel/grupos y el estudiante su propio portal.
   const admin = isAdminRole(user?.role);
-  const visibleLinks = admin
-    ? links
-    : links.filter((link) => link.href === "/dashboard" || link.href === "/grupos");
+  const visibleLinks =
+    admin ? adminLinks : user?.role === "ESTUDIANTE" ? estudianteLinks : docenteLinks;
+  const panelLabel = admin ? "Admin panel" : user?.role === "ESTUDIANTE" ? "Portal estudiante" : "Panel docente";
+  const homeHref = user ? homeForRole(user.role) : "/dashboard";
+  const blurb = admin
+    ? "Gestiona estudiantes, pagos, noticias y reportes desde un solo lugar."
+    : user?.role === "ESTUDIANTE"
+      ? "Consulta tus notas, pagos y asistencia."
+      : "Revisa tus grupos, captura notas y registra asistencia.";
 
   return (
     <>
@@ -51,13 +66,13 @@ export function DashboardSidebar({ open, onClose }: { open: boolean; onClose: ()
         <div className="flex h-full flex-col">
           <div className="space-y-4">
             <div className={`flex items-center gap-2 ${collapsed ? "justify-center" : "justify-between"}`}>
-              <Link href="/dashboard" className={`flex min-w-0 items-center gap-3 ${collapsed ? "justify-center p-1" : "p-2"}`}>
+              <Link href={homeHref} className={`flex min-w-0 items-center gap-3 ${collapsed ? "justify-center p-1" : "p-2"}`}>
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white/95 shadow-sm">
                   <Image src="/LogoELCLFM.webp" alt="ELC Las Flores" width={48} height={48} className="h-full w-full object-contain p-0.5" />
                 </span>
                 {!collapsed && (
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold tracking-[0.12em] text-white">{admin ? "Admin panel" : "Panel docente"}</p>
+                    <p className="text-sm font-semibold tracking-[0.12em] text-white">{panelLabel}</p>
                     <h2 className="truncate font-serif text-lg font-bold">Las Flores</h2>
                   </div>
                 )}
@@ -103,7 +118,7 @@ export function DashboardSidebar({ open, onClose }: { open: boolean; onClose: ()
           {!collapsed && (
             <div className="mt-8 rounded-3xl border border-white/10 bg-white/5 p-4">
               <p className="text-sm font-semibold text-white">Control central</p>
-              <p className="mt-2 text-sm leading-6 text-white/70">Gestiona estudiantes, pagos, noticias y reportes desde un solo lugar.</p>
+              <p className="mt-2 text-sm leading-6 text-white/70">{blurb}</p>
             </div>
           )}
         </div>

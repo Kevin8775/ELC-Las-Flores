@@ -49,6 +49,9 @@ const createEstudianteSchema = z.object({
   tutorTelefono: z.string().min(1),
   tutorDireccion: z.string().optional().or(z.literal("")),
   docenteAsignadoId: z.string().optional().or(z.literal("")),
+  // Opcional: grupo específico (si no se envía se usa el primer grupo
+  // activo del nivel/turno). Permite mover estudiantes entre grupos.
+  grupoId: z.string().optional().or(z.literal("")),
 });
 
 estudiantesRouter.post("/", adminOnly, async (req, res) => {
@@ -59,22 +62,34 @@ estudiantesRouter.post("/", adminOnly, async (req, res) => {
     }
 
     const data = parsed.data;
-    // Con grupos de nombre libre puede haber varios activos del mismo
-    // nivel/turno: se asigna el primero creado. Si no hay ninguno, el
-    // estudiante queda sin grupo (el admin podra moverlo despues).
-    const grupo = await prisma.grupo.findFirst({
-      where: {
-        nivel: data.nivel,
-        turno: data.turno,
-        estado: "ACTIVO",
-      },
-      orderBy: { createdAt: "asc" },
-      select: {
-        id: true,
-        nombre: true,
-        docenteId: true,
-      },
-    });
+    // Si se indica grupoId se valida y se usa ese grupo. Si no, con grupos
+    // de nombre libre puede haber varios activos del mismo nivel/turno: se
+    // asigna el primero creado. Si no hay ninguno, el estudiante queda sin
+    // grupo (el admin podrá moverlo después).
+    let grupo: { id: string; nombre: string; docenteId: string | null } | null;
+    if (data.grupoId) {
+      grupo = await prisma.grupo.findUnique({
+        where: { id: data.grupoId },
+        select: { id: true, nombre: true, docenteId: true },
+      });
+      if (!grupo) {
+        return res.status(404).json({ error: "Grupo no encontrado" });
+      }
+    } else {
+      grupo = await prisma.grupo.findFirst({
+        where: {
+          nivel: data.nivel,
+          turno: data.turno,
+          estado: "ACTIVO",
+        },
+        orderBy: { createdAt: "asc" },
+        select: {
+          id: true,
+          nombre: true,
+          docenteId: true,
+        },
+      });
+    }
 
     const numeroMatricula = await generarMatricula(data.nivel);
     const estudiante = await prisma.estudiante.create({
@@ -152,6 +167,30 @@ estudiantesRouter.put("/:id", adminOnly, async (req, res) => {
     }
 
     const data = parsed.data;
+
+    // Si se cambia de grupo, se valida que exista y se sincroniza el
+    // docente asignado con el del nuevo grupo (salvo que se indique otro).
+    let cambioGrupo: { grupoId: string | null; docenteAsignadoId?: string | null } | null = null;
+    if (data.grupoId !== undefined) {
+      if (!data.grupoId) {
+        cambioGrupo = { grupoId: null };
+      } else {
+        const grupo = await prisma.grupo.findUnique({
+          where: { id: data.grupoId },
+          select: { id: true, docenteId: true },
+        });
+        if (!grupo) {
+          return res.status(404).json({ error: "Grupo no encontrado" });
+        }
+        cambioGrupo = {
+          grupoId: grupo.id,
+          ...(data.docenteAsignadoId === undefined
+            ? { docenteAsignadoId: grupo.docenteId }
+            : {}),
+        };
+      }
+    }
+
     const estudiante = await prisma.estudiante.update({
       where: { id: req.params.id },
       data: {
@@ -169,6 +208,7 @@ estudiantesRouter.put("/:id", adminOnly, async (req, res) => {
         ...(data.tutorTelefono && { tutorTelefono: data.tutorTelefono }),
         ...(data.tutorDireccion !== undefined && { tutorDireccion: data.tutorDireccion || null }),
         ...(data.docenteAsignadoId !== undefined && { docenteAsignadoId: data.docenteAsignadoId || null }),
+        ...(cambioGrupo ?? {}),
       },
     });
     res.json({ estudiante });
