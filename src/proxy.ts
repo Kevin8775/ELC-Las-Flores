@@ -32,5 +32,6 @@ export const config = {
     "/comentarios/:path*",
     "/configuracion/:path*",
     "/reportes/:path*",
+    "/usuarios/:path*",
   ],
 };

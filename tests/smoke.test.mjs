@@ -338,6 +338,130 @@ test("smoke: API de pagos/docentes y E2E del panel", { skip: skipApi }, async (t
       await check(t, "delete docente inexistente → 404", del2.status === 404, String(del2.status));
     }
 
+    // ---------- I. usuarios (Lote 7) ----------
+    {
+      const sufijo = Date.now().toString(36);
+      const usuariosList = await hit("GET", "/usuarios", token);
+      await check(t, "usuarios: listar -> 200", usuariosList.status === 200, String(usuariosList.status));
+      const lista = usuariosList.data?.usuarios || [];
+      await check(
+        t,
+        "usuarios: nunca expone passwordHash",
+        lista.length > 0 && lista.every((u) => !("passwordHash" in u))
+      );
+
+      const crearAdmin = await hit("POST", "/usuarios", token, {
+        nombre: "Admin Intruso",
+        email: `admin-test-${sufijo}@elc.edu.ni`,
+        password: "Admin123*",
+        role: "ADMIN",
+      });
+      await check(
+        t,
+        "usuarios: ADMIN no puede crear ADMIN -> 403",
+        crearAdmin.status === 403,
+        String(crearAdmin.status)
+      );
+
+      const crearEstSinVincular = await hit("POST", "/usuarios", token, {
+        nombre: "Est Sin Vinculo",
+        email: `est-test-${sufijo}@elc.edu.ni`,
+        password: "Estudiante123*",
+        role: "ESTUDIANTE",
+      });
+      await check(
+        t,
+        "usuarios: ESTUDIANTE sin estudianteId -> 400",
+        crearEstSinVincular.status === 400,
+        String(crearEstSinVincular.status)
+      );
+
+      const emailDocente = `docente-usuario-${sufijo}@elc.edu.ni`;
+      const crearDoc = await hit("POST", "/usuarios", token, {
+        nombre: "Docente Usuario Test",
+        email: emailDocente,
+        password: "Docente123*",
+        role: "DOCENTE",
+      });
+      await check(
+        t,
+        "usuarios: crear DOCENTE -> 201",
+        crearDoc.status === 201 && crearDoc.data?.usuario?.role === "DOCENTE",
+        `${crearDoc.status} ${crearDoc.data?.error || ""}`
+      );
+      const uid = crearDoc.data?.usuario?.id;
+
+      if (uid) {
+        const dup = await hit("POST", "/usuarios", token, {
+          nombre: "Duplicado",
+          email: emailDocente,
+          password: "Docente123*",
+          role: "DOCENTE",
+        });
+        await check(t, "usuarios: correo duplicado -> 409", dup.status === 409, String(dup.status));
+
+        const loginNuevo = await hit("POST", "/auth/login", null, {
+          email: emailDocente,
+          password: "Docente123*",
+        });
+        await check(t, "usuarios: la cuenta nueva puede iniciar sesion", loginNuevo.status === 200, String(loginNuevo.status));
+
+        const desactivar = await hit("PUT", `/usuarios/${uid}`, token, { activo: false });
+        await check(
+          t,
+          "usuarios: desactivar cuenta -> 200",
+          desactivar.status === 200 && desactivar.data?.usuario?.activo === false,
+          `${desactivar.status} ${desactivar.data?.error || ""}`
+        );
+        const loginDesactivada = await hit("POST", "/auth/login", null, {
+          email: emailDocente,
+          password: "Docente123*",
+        });
+        await check(
+          t,
+          "usuarios: cuenta desactivada no inicia sesion",
+          loginDesactivada.status >= 400,
+          String(loginDesactivada.status)
+        );
+        if (loginNuevo.data?.token) {
+          const conTokenViejo = await hit("GET", "/estudiantes", loginNuevo.data.token);
+          await check(
+            t,
+            "usuarios: token viejo de cuenta desactivada -> 401",
+            conTokenViejo.status === 401,
+            String(conTokenViejo.status)
+          );
+        }
+
+        const autoDesactivar = await hit("PUT", `/usuarios/${login.data.user.id}`, token, {
+          activo: false,
+        });
+        await check(
+          t,
+          "usuarios: no puedes desactivar tu propia cuenta -> 400",
+          autoDesactivar.status === 400,
+          String(autoDesactivar.status)
+        );
+
+        // Limpieza: el perfil docente tiene la cuenta vinculada; borrar el
+        // docente elimina tambien su User en cascada.
+        const docentesList = await hit("GET", "/docentes", token);
+        const perfil = (docentesList.data?.docentes || []).find(
+          (d) => d.correoElectronico === emailDocente
+        );
+        if (perfil) {
+          const delDoc = await hit("DELETE", `/docentes/${perfil.id}`, token);
+          await check(t, "usuarios: limpiar docente de prueba -> 204", delDoc.status === 204, String(delDoc.status));
+        }
+        const tras = await hit("GET", "/usuarios", token);
+        await check(
+          t,
+          "usuarios: cuenta eliminada con el docente",
+          !(tras.data?.usuarios || []).some((u) => u.id === uid)
+        );
+      }
+    }
+
     // ---------- invariantes generales ----------
     const all = await hit("GET", "/pagos", token);
     const over = (all.data?.pagos || []).filter(
@@ -380,6 +504,25 @@ test("smoke: API de pagos/docentes y E2E del panel", { skip: skipApi }, async (t
           t2,
           "grupos: tarjetas con nombre",
           (await page.locator("main h2").count()) > 0
+        );
+
+        // ---- sidebar: Usuarios presente, Carrusel fuera ----
+        const sidebarText = await page.locator("aside, nav").first().innerText().catch(() => "");
+        await check(t2, "sidebar: enlace Usuarios", /Usuarios/i.test(sidebarText));
+        await check(t2, "sidebar: Carrusel eliminado", !/Carrusel/i.test(sidebarText));
+
+        await page.goto(`${FRONT}/usuarios`, { waitUntil: "domcontentloaded" });
+        await page.waitForLoadState("networkidle").catch(() => {});
+        await page.waitForTimeout(800);
+        await check(
+          t2,
+          "usuarios: boton Nuevo usuario visible",
+          (await page.getByRole("button", { name: "Nuevo usuario" }).count()) > 0
+        );
+        await check(
+          t2,
+          "usuarios: tabla de cuentas",
+          (await page.locator("table tbody tr").count()) > 0
         );
 
         // ---- edición de pago: no convertir a PAGADO ni pisar montos ----

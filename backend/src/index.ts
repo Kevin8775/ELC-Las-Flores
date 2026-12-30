@@ -18,6 +18,7 @@ import { comentariosRouter } from "./routes/comentarios";
 import { slidesRouter } from "./routes/slides";
 import { recuperacionRouter } from "./routes/recuperacion";
 import { notasRouter } from "./routes/notas";
+import { usuariosRouter } from "./routes/usuarios";
 import { rateLimit } from "./middleware/rate-limit";
 
 // Validar configuración al arrancar: los getters de config llaman a
@@ -74,6 +75,7 @@ app.use("/api/testimonios", testimoniosRouter);
 app.use("/api/comentarios", comentariosRouter);
 app.use("/api/slides", slidesRouter);
 app.use("/api/notas", notasRouter);
+app.use("/api/usuarios", usuariosRouter);
 
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });

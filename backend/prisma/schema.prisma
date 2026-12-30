@@ -120,8 +120,10 @@ model Docente {
   especialidad      String?
   fechaIngreso      DateTime?
   estado            EstadoGeneral @default(ACTIVO)
-  userId            String        @unique
-  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Opcional: un docente puede existir sin cuenta de acceso; la cuenta se
+  // crea/vincula explicitamente desde /usuarios.
+  userId            String?       @unique
+  user              User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
   estudiantes       Estudiante[]
   notas             Nota[]
   grupos            Grupo[]

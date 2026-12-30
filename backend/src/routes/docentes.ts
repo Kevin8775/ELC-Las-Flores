@@ -2,7 +2,6 @@ import { Router } from "express";
 import { prisma } from "../lib/prisma";
 import { requireAuth, requireRole } from "../middleware/auth";
 import { z } from "zod";
-import { hash } from "bcryptjs";
 
 export const docentesRouter = Router();
 
@@ -34,8 +33,10 @@ docentesRouter.post("/", adminOnly, async (req, res) => {
     }
 
     const data = parsed.data;
-    const passwordHash = await hash("Docente123*", 12);
 
+    // El perfil de docente ya no crea una cuenta de acceso automatica:
+    // las cuentas se crean explicitamente en /usuarios (con contrasena
+    // elegida por el admin) y alli se vinculan a este docente por correo.
     const docente = await prisma.docente.create({
       data: {
         nombre: data.nombre,
@@ -46,14 +47,6 @@ docentesRouter.post("/", adminOnly, async (req, res) => {
         direccion: data.direccion || undefined,
         especialidad: data.especialidad || undefined,
         fechaIngreso: data.fechaIngreso ? new Date(data.fechaIngreso) : undefined,
-        user: {
-          create: {
-            nombre: data.nombre,
-            email: data.correoElectronico,
-            passwordHash,
-            role: "DOCENTE",
-          },
-        },
       },
       include: { user: { select: userSelect } },
     });

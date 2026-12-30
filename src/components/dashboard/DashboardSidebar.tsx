@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { BarChart3, BookOpenText, ChevronLeft, ChevronRight, CreditCard, GraduationCap, LayoutDashboard, Megaphone, MessageSquareText, Sliders, ThumbsUp, Users2 } from "lucide-react";
+import { BarChart3, BookOpenText, ChevronLeft, ChevronRight, CreditCard, GraduationCap, LayoutDashboard, Megaphone, MessageSquareText, ThumbsUp, UserCog, Users2 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { isAdminRole } from "@/lib/access";
 
@@ -17,8 +17,8 @@ const links = [
   { href: "/testimonios", label: "Testimonios", icon: ThumbsUp },
   { href: "/comentarios", label: "Comentarios", icon: MessageSquareText },
   { href: "/noticias", label: "Noticias", icon: Megaphone },
-  { href: "/slides", label: "Carrusel", icon: Sliders },
   { href: "/reportes", label: "Reportes", icon: BarChart3 },
+  { href: "/usuarios", label: "Usuarios", icon: UserCog },
 ];
 
 export function DashboardSidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
