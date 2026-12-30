@@ -20,6 +20,14 @@ import { recuperacionRouter } from "./routes/recuperacion";
 import { notasRouter } from "./routes/notas";
 import { rateLimit } from "./middleware/rate-limit";
 
+// Validar configuración al arrancar: los getters de config llaman a
+// process.exit(1) si faltan DATABASE_URL o JWT_SECRET (mínimo 32 chars).
+// Evaluarlos aquí hace que un secreto inválido falle el deploy con el
+// mensaje visible en los logs, en lugar de tumbar la instancia recién en
+// la primera petición autenticada (justo al iniciar sesión).
+console.log(`Configuración validada (puerto ${config.port}, JWT_SECRET de ${config.jwtSecret.length} caracteres).`);
+void config.databaseUrl;
+
 const app = express();
 
 // Render corre detrás de su proxy: sin esto req.ip sería el IP del proxy y

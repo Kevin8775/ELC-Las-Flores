@@ -30,8 +30,21 @@ export default function LoginPage() {
         remember
       );
       router.push(homeForRole(user.role));
-    } catch {
-      setError("Credenciales invalidas. Verifica tu correo y contrasena.");
+    } catch (err) {
+      // Mostrar el error real: 401 = credenciales incorrectas, 429 = rate
+      // limit (con minutos de espera), 5xx = fallo del servidor, y un
+      // TypeError de fetch = no se pudo conectar. Antes todo se mostraba
+      // como "Credenciales invalidas", incluso un servidor caído.
+      const message = err instanceof Error ? err.message : "";
+      if (err instanceof TypeError) {
+        setError("No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.");
+      } else if (message === "Credenciales invalidas") {
+        setError("Credenciales invalidas. Verifica tu correo y contrasena.");
+      } else if (message) {
+        setError(message);
+      } else {
+        setError("Credenciales invalidas. Verifica tu correo y contrasena.");
+      }
     } finally {
       setLoading(false);
     }
