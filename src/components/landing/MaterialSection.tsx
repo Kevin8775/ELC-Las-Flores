@@ -4,6 +4,7 @@ import Image from "next/image";
 import { BookOpen, ChevronUp, ExternalLink } from "lucide-react";
 import { useRef, useState } from "react";
 import { BookCatalog } from "./BookCatalog";
+import { LibrosDescargables } from "./LibrosDescargables";
 import StarBorder from "./StarBorder";
 
 export function MaterialSection() {
@@ -100,6 +101,8 @@ export function MaterialSection() {
             )}
           </StarBorder>
         </div>
+
+        <LibrosDescargables />
       </div>
     </section>
   );

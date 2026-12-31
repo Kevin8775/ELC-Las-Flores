@@ -45,6 +45,13 @@ enum Turno {
 enum TipoPago {
   MENSUAL
   SEMANAL
+  LIBRO
+}
+
+enum FormatoLibro {
+  PDF
+  WORD
+  POWERPOINT
 }
 
 enum EstadoPago {
@@ -225,11 +232,36 @@ model Pago {
   // Restringido a propósito: no se puede borrar un usuario que registró
   // pagos (la historia financiera no debe perder su auditoría).
   registradoPor    User       @relation("PagoRegistradoPor", fields: [registradoPorId], references: [id], onDelete: Restrict)
+  // Venta de libro (tipoPago = LIBRO). Si el libro tiene ventas no se
+  // elimina físicamente: pasa a estado INACTIVO (soft delete).
+  libroId          String?
+  libro            Libro?     @relation(fields: [libroId], references: [id], onDelete: SetNull)
   createdAt        DateTime   @default(now())
   updatedAt        DateTime   @updatedAt
 
   @@index([estudianteId, mes, anio])
   @@index([registradoPorId])
+  @@index([libroId])
+  @@index([tipoPago])
+}
+
+model Libro {
+  id            String        @id @default(cuid())
+  titulo        String
+  autor         String?
+  descripcion   String?
+  formato       FormatoLibro
+  archivoNombre String
+  archivoUrl    String
+  archivoTipo   String
+  archivoTamano Int
+  estado        EstadoGeneral @default(ACTIVO)
+  pagos         Pago[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([estado])
+  @@index([formato])
 }
 
 model Noticia {

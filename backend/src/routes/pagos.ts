@@ -17,7 +17,7 @@ const userSelect = { id: true, nombre: true, email: true, role: true } as const;
 
 const createPagoSchema = z.object({
   estudianteId: z.string().min(1),
-  tipoPago: z.enum(["MENSUAL", "SEMANAL"]),
+  tipoPago: z.enum(["MENSUAL", "SEMANAL", "LIBRO"]),
   concepto: z.string().min(1),
   mes: z.number().int().min(1).max(12).optional().nullable(),
   anio: z.number().int().optional().nullable(),
@@ -32,7 +32,44 @@ const createPagoSchema = z.object({
   fechaPago: z.string().optional().nullable(),
   fechaVencimiento: z.string().min(1),
   observaciones: z.string().optional().nullable(),
+  // Solo para ventas de libros (tipoPago = LIBRO).
+  libroId: z.string().optional().nullable(),
 });
+
+type DbClient = Prisma.TransactionClient | typeof prisma;
+
+/** Valida que un pago LIBRO apunte a un libro existente y activo. */
+async function buscarLibroActivo(libroId: string | null | undefined, client: DbClient = prisma) {
+  if (!libroId) return { error: "Selecciona un libro para el pago" as const };
+  const libro = await client.libro.findFirst({
+    where: { id: libroId, estado: "ACTIVO" },
+    select: { id: true, titulo: true },
+  });
+  if (!libro) return { error: "Libro no encontrado o inactivo" as const };
+  return { libro };
+}
+
+/** Normaliza los montos de una venta de libro (sin reglas de tarifa). */
+function normalizarVentaLibro(data: {
+  monto: number;
+  montoPagado: number;
+  estadoPago: "PAGADO" | "PENDIENTE" | "PARCIAL" | "VENCIDO";
+}) {
+  const pendiente = data.estadoPago === "PENDIENTE";
+  const monto = data.monto;
+  const montoPagado = pendiente
+    ? 0
+    : Math.min(Math.max(0, toNumber(data.montoPagado)), monto);
+  const saldo = Math.max(0, monto - montoPagado);
+  const estadoPago: "PAGADO" | "PENDIENTE" | "PARCIAL" | "VENCIDO" = pendiente
+    ? "PENDIENTE"
+    : saldo <= 0 && montoPagado > 0
+      ? "PAGADO"
+      : data.estadoPago === "PAGADO"
+        ? "PARCIAL"
+        : data.estadoPago;
+  return { monto, montoPagado, saldo, estadoPago };
+}
 
 const MESES = [
   "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
@@ -125,7 +162,11 @@ pagosRouter.get("/verificar", adminOnly, async (req, res) => {
 pagosRouter.get("/", adminOnly, async (_req, res) => {
   try {
     const pagos = await prisma.pago.findMany({
-      include: { estudiante: true, registradoPor: { select: userSelect } },
+      include: {
+        estudiante: true,
+        registradoPor: { select: userSelect },
+        libro: { select: { id: true, titulo: true, formato: true } },
+      },
       orderBy: { createdAt: "desc" },
     });
     res.json({ pagos });
@@ -139,7 +180,11 @@ pagosRouter.get("/:id", adminOnly, async (req, res) => {
   try {
     const pago = await prisma.pago.findUnique({
       where: { id: req.params.id },
-      include: { estudiante: true, registradoPor: { select: userSelect } },
+      include: {
+        estudiante: true,
+        registradoPor: { select: userSelect },
+        libro: { select: { id: true, titulo: true, formato: true } },
+      },
     });
     if (!pago) return res.status(404).json({ error: "Pago no encontrado" });
     res.json({ pago });
@@ -160,7 +205,21 @@ pagosRouter.post("/", adminOnly, async (req, res) => {
     // La tarifa semanal vive en ConfiguracionGeneral (respaldo 125).
     const tarifaSemanal = await getTarifaSemanal();
 
-    if (data.mes && data.anio) {
+    // Venta de libro: apunta a un libro activo y no participa de las
+    // reglas de mensualidad/semanalidad.
+    if (data.tipoPago === "LIBRO") {
+      const resultado = await buscarLibroActivo(data.libroId);
+      if ("error" in resultado) {
+        return res.status(400).json({ error: resultado.error });
+      }
+      data.mes = null;
+      data.anio = null;
+      data.numeroSemana = null;
+      data.concepto = data.concepto.trim() || `Venta de libro: ${resultado.libro.titulo}`;
+      Object.assign(data, normalizarVentaLibro(data));
+    }
+
+    if (data.tipoPago !== "LIBRO" && data.mes && data.anio) {
       const pagosExistentes = await prisma.pago.findMany({
         where: {
           estudianteId: data.estudianteId,
@@ -240,9 +299,11 @@ pagosRouter.post("/", adminOnly, async (req, res) => {
         fechaPago: data.fechaPago ? new Date(data.fechaPago) : null,
         fechaVencimiento: new Date(data.fechaVencimiento),
         observaciones: data.observaciones ?? null,
+        libroId: data.tipoPago === "LIBRO" ? data.libroId ?? null : null,
         recibo,
         registradoPorId: req.user!.id,
       },
+      include: { libro: { select: { id: true, titulo: true, formato: true } } },
     });
 
     res.status(201).json({ pago });
@@ -275,6 +336,35 @@ pagosRouter.post("/batch", adminOnly, async (req, res) => {
       const mensualCache = new Map<string, boolean>();
 
       for (const data of parsed.data.pagos) {
+        if (data.tipoPago === "LIBRO") {
+          const resultado = await buscarLibroActivo(data.libroId, tx);
+          if ("error" in resultado) throw new Error(resultado.error);
+          const recibo = await generarRecibo(tx);
+          const montos = normalizarVentaLibro(data);
+          const pago = await tx.pago.create({
+            data: {
+              estudianteId: data.estudianteId,
+              tipoPago: "LIBRO",
+              concepto: data.concepto.trim() || `Venta de libro: ${resultado.libro.titulo}`,
+              mes: null,
+              anio: null,
+              numeroSemana: null,
+              fechaInicio: null,
+              fechaFin: null,
+              ...montos,
+              metodoPago: data.metodoPago,
+              fechaPago: data.fechaPago ? new Date(data.fechaPago) : null,
+              fechaVencimiento: new Date(data.fechaVencimiento),
+              observaciones: data.observaciones ?? null,
+              libroId: resultado.libro.id,
+              recibo,
+              registradoPorId: req.user!.id,
+            },
+          });
+          out.push(pago);
+          continue;
+        }
+
         // Igual que en el alta simple: no permitir semanales cuando ya
         // existe la mensual del mes (antes el batch lo permitía y
         // generaba doble cobro).
@@ -342,7 +432,12 @@ pagosRouter.post("/batch", adminOnly, async (req, res) => {
 
     res.status(201).json({ pagos: results });
   } catch (error) {
-    if (error instanceof Error && error.message.includes("pago mensual registrado")) {
+    if (
+      error instanceof Error &&
+      (error.message.includes("pago mensual registrado") ||
+        error.message === "Selecciona un libro para el pago" ||
+        error.message === "Libro no encontrado o inactivo")
+    ) {
       return res.status(400).json({ error: error.message });
     }
     console.error(error);
@@ -361,12 +456,22 @@ pagosRouter.put("/:id", adminOnly, async (req, res) => {
     }
 
     const data = parsed.data;
+    const tipoPagoFinal = data.tipoPago ?? existing.tipoPago;
+    const libroIdFinal = data.libroId !== undefined ? data.libroId : existing.libroId;
+    if (tipoPagoFinal === "LIBRO") {
+      const resultado = await buscarLibroActivo(libroIdFinal);
+      if ("error" in resultado) {
+        return res.status(400).json({ error: resultado.error });
+      }
+    }
     const pago = await prisma.pago.update({
       where: { id: req.params.id },
       data: {
         ...(data.estudianteId !== undefined && { estudianteId: data.estudianteId }),
         ...(data.tipoPago !== undefined && { tipoPago: data.tipoPago }),
         ...(data.concepto !== undefined && { concepto: data.concepto }),
+        ...(data.libroId !== undefined && { libroId: data.libroId }),
+        ...(data.tipoPago === "LIBRO" && data.libroId === undefined && { libroId: libroIdFinal }),
         ...(data.mes !== undefined && { mes: data.mes }),
         ...(data.anio !== undefined && { anio: data.anio }),
         ...(data.numeroSemana !== undefined && { numeroSemana: data.numeroSemana }),

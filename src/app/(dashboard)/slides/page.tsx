@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { confirmAction } from "@/lib/confirm";
+import { uploadImage } from "@/lib/blob";
 import { Loader2, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
@@ -45,12 +46,7 @@ export default function SlidesAdminPage() {
     setSaving(true);
 
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      fd.append("folder", "elc/slides");
-      const blobRes = await fetch("/api/blob/upload", { method: "POST", body: fd });
-      if (!blobRes.ok) throw new Error("Error al subir imagen");
-      const { url } = await blobRes.json() as { url: string };
+      const url = await uploadImage(file, "elc/slides");
 
       await api("/slides", {
         method: "POST",

@@ -375,3 +375,98 @@ reportesRouter.get("/deudores", async (req, res) => {
     res.status(500).json({ error: "Error al obtener el reporte de deudores" });
   }
 });
+
+// 5) Ventas de libros
+const FORMATOS_LIBRO = ["PDF", "WORD", "POWERPOINT"] as const;
+const ESTADOS_PAGO = ["PAGADO", "PENDIENTE", "PARCIAL", "VENCIDO"] as const;
+
+reportesRouter.get("/ventas-libros", async (req, res) => {
+  try {
+    const libroId = queryString(req.query.libroId);
+    const formato = parseEnum(queryString(req.query.formato), FORMATOS_LIBRO);
+    const estadoPago = parseEnum(queryString(req.query.estado), ESTADOS_PAGO);
+    const desde = queryString(req.query.desde);
+    const hasta = queryString(req.query.hasta);
+    const buscar = queryString(req.query.buscar);
+
+    const fechaFiltro: Prisma.DateTimeFilter = {};
+    if (desde) {
+      const d = new Date(`${desde}T00:00:00`);
+      if (!Number.isNaN(d.getTime())) fechaFiltro.gte = d;
+    }
+    if (hasta) {
+      const h = new Date(`${hasta}T23:59:59.999`);
+      if (!Number.isNaN(h.getTime())) fechaFiltro.lte = h;
+    }
+
+    const where: Prisma.PagoWhereInput = {
+      tipoPago: "LIBRO",
+      ...(libroId && { libroId }),
+      ...(estadoPago && { estadoPago }),
+      ...(Object.keys(fechaFiltro).length > 0 && { fechaPago: fechaFiltro }),
+      ...(formato && { libro: { formato } }),
+      ...(buscar && {
+        OR: [
+          { recibo: { contains: buscar, mode: "insensitive" } },
+          { concepto: { contains: buscar, mode: "insensitive" } },
+          { libro: { titulo: { contains: buscar, mode: "insensitive" } } },
+          { estudiante: { nombre: { contains: buscar, mode: "insensitive" } } },
+          { estudiante: { numeroMatricula: { contains: buscar, mode: "insensitive" } } },
+        ],
+      }),
+    };
+
+    const [pagos, libros] = await Promise.all([
+      prisma.pago.findMany({
+        where,
+        include: {
+          libro: { select: { id: true, titulo: true, formato: true } },
+          estudiante: {
+            select: {
+              id: true,
+              nombre: true,
+              numeroMatricula: true,
+              nivel: true,
+              turno: true,
+            },
+          },
+        },
+        orderBy: [{ fechaPago: "desc" }, { createdAt: "desc" }],
+      }),
+      prisma.libro.findMany({
+        select: { id: true, titulo: true, formato: true, estado: true },
+        orderBy: { titulo: "asc" },
+      }),
+    ]);
+
+    const ventas = pagos.map((p) => ({
+      id: p.id,
+      recibo: p.recibo,
+      concepto: p.concepto,
+      monto: Number(p.monto),
+      montoPagado: Number(p.montoPagado),
+      saldo: Number(p.saldo),
+      estadoPago: p.estadoPago,
+      metodoPago: p.metodoPago,
+      fechaPago: p.fechaPago,
+      fechaVencimiento: p.fechaVencimiento,
+      observaciones: p.observaciones,
+      libro: p.libro,
+      estudiante: p.estudiante,
+    }));
+
+    res.json({
+      ventas,
+      libros,
+      resumen: {
+        cantidad: ventas.length,
+        total: ventas.reduce((acc, v) => acc + v.monto, 0),
+        totalPagado: ventas.reduce((acc, v) => acc + v.montoPagado, 0),
+        saldo: ventas.reduce((acc, v) => acc + v.saldo, 0),
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Error al obtener el reporte de ventas de libros" });
+  }
+});

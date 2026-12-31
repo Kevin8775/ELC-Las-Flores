@@ -22,6 +22,7 @@ import { usuariosRouter } from "./routes/usuarios";
 import { asistenciaRouter } from "./routes/asistencia";
 import { panelRouter } from "./routes/panel";
 import { reportesRouter } from "./routes/reportes";
+import { librosRouter } from "./routes/libros";
 import { rateLimit } from "./middleware/rate-limit";
 
 // Validar configuración al arrancar: los getters de config llaman a
@@ -82,6 +83,7 @@ app.use("/api/usuarios", usuariosRouter);
 app.use("/api/asistencia", asistenciaRouter);
 app.use("/api/panel", panelRouter);
 app.use("/api/reportes", reportesRouter);
+app.use("/api/libros", librosRouter);
 
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });

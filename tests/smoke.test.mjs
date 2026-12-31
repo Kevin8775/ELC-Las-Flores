@@ -138,6 +138,7 @@ test("smoke: API de pagos/docentes y E2E del panel", { skip: skipApi }, async (t
     concepto: "x",
   };
   const createdIds = [];
+  const cleanupLibros = [];
 
   try {
     // Fixtures de corridas anteriores (anio 2028 = datos de prueba): sin
@@ -840,6 +841,352 @@ test("smoke: API de pagos/docentes y E2E del panel", { skip: skipApi }, async (t
       );
     }
 
+    // ---------- M. libros y ventas de libros (Lote 12) ----------
+    let libroVisibleTitulo = null;
+    let libroTituloEditado = null;
+    {
+      const sufijo = Date.now().toString(36);
+      const tituloOriginal = `Libro Test ${sufijo}`;
+      const tituloEditado = `${tituloOriginal} editado`;
+      libroTituloEditado = tituloEditado;
+      const archivoBase = {
+        archivoNombre: "libro-test.pdf",
+        archivoUrl: "https://example.com/libro-test.pdf",
+        archivoTipo: "application/pdf",
+        archivoTamano: 1024,
+      };
+
+      const sinAuth = await hit("POST", "/libros", null, {
+        titulo: tituloOriginal,
+        ...archivoBase,
+      });
+      await check(t, "libros: crear sin sesion -> 401", sinAuth.status === 401, String(sinAuth.status));
+
+      const formatoInvalido = await hit("POST", "/libros", token, {
+        titulo: "Archivo invalido",
+        archivoNombre: "malware.exe",
+        archivoUrl: "https://example.com/malware.exe",
+        archivoTipo: "application/x-msdownload",
+        archivoTamano: 1024,
+      });
+      await check(
+        t,
+        "libros: formato no permitido -> 400",
+        formatoInvalido.status === 400,
+        String(formatoInvalido.status)
+      );
+
+      const muyGrande = await hit("POST", "/libros", token, {
+        titulo: "Archivo gigante",
+        ...archivoBase,
+        archivoTamano: 50 * 1024 * 1024 + 1,
+      });
+      await check(
+        t,
+        "libros: archivo mayor a 50 MB -> 400",
+        muyGrande.status === 400,
+        String(muyGrande.status)
+      );
+
+      const crear = await hit("POST", "/libros", token, {
+        titulo: tituloOriginal,
+        autor: "Autor Test",
+        descripcion: "Libro de prueba",
+        ...archivoBase,
+      });
+      const libroId = crear.data?.libro?.id;
+      await check(
+        t,
+        "libros: crear PDF -> 201 con formato detectado",
+        crear.status === 201 && crear.data?.libro?.formato === "PDF" && !!libroId,
+        `${crear.status} ${crear.data?.error || ""}`
+      );
+
+      if (libroId) {
+        const publico = await hit("GET", "/libros");
+        const listaPublica = publico.data?.libros || [];
+        await check(
+          t,
+          "libros: listado publico incluye el libro sin exponer la URL del archivo",
+          publico.status === 200 &&
+            listaPublica.some((l) => l.id === libroId && l.titulo === tituloOriginal) &&
+            listaPublica.every((l) => !("archivoUrl" in l)),
+          `${publico.status}`
+        );
+
+        const sinToken = await hit("GET", `/libros/${libroId}/descarga`);
+        await check(
+          t,
+          "libros: descarga sin sesion -> 401",
+          sinToken.status === 401,
+          String(sinToken.status)
+        );
+        const conToken = await hit("GET", `/libros/${libroId}/descarga`, token);
+        await check(
+          t,
+          "libros: descarga con sesion -> 200 con URL del archivo",
+          conToken.status === 200 &&
+            conToken.data?.url === archivoBase.archivoUrl &&
+            conToken.data?.nombre === archivoBase.archivoNombre,
+          `${conToken.status} ${conToken.data?.error || ""}`
+        );
+
+        const editar = await hit("PUT", `/libros/${libroId}`, token, {
+          titulo: tituloEditado,
+          autor: "Autor Editado",
+        });
+        await check(
+          t,
+          "libros: editar metadatos -> 200",
+          editar.status === 200 &&
+            editar.data?.libro?.titulo === tituloEditado &&
+            editar.data?.libro?.autor === "Autor Editado",
+          `${editar.status} ${editar.data?.error || ""}`
+        );
+
+        const pagoSinLibro = await hit("POST", "/pagos", token, {
+          estudianteId: eid,
+          tipoPago: "LIBRO",
+          concepto: "Venta sin libro",
+          monto: 400,
+          montoPagado: 400,
+          saldo: 0,
+          estadoPago: "PAGADO",
+          metodoPago: "EFECTIVO",
+          fechaPago: "2026-12-30",
+          fechaVencimiento: "2026-12-30",
+        });
+        await check(
+          t,
+          "libros: pago LIBRO sin libroId -> 400",
+          pagoSinLibro.status === 400,
+          String(pagoSinLibro.status)
+        );
+        const pagoLibroInexistente = await hit("POST", "/pagos", token, {
+          estudianteId: eid,
+          tipoPago: "LIBRO",
+          libroId: "libro-inexistente",
+          concepto: "Venta inexistente",
+          monto: 400,
+          montoPagado: 400,
+          saldo: 0,
+          estadoPago: "PAGADO",
+          metodoPago: "EFECTIVO",
+          fechaPago: "2026-12-30",
+          fechaVencimiento: "2026-12-30",
+        });
+        await check(
+          t,
+          "libros: pago LIBRO con libro inexistente -> 400",
+          pagoLibroInexistente.status === 400,
+          String(pagoLibroInexistente.status)
+        );
+
+        const pagoLibro = await hit("POST", "/pagos", token, {
+          estudianteId: eid,
+          tipoPago: "LIBRO",
+          libroId,
+          concepto: `Venta de libro: ${tituloEditado}`,
+          mes: 12,
+          anio: 2028,
+          monto: 450,
+          montoPagado: 450,
+          saldo: 0,
+          estadoPago: "PAGADO",
+          metodoPago: "EFECTIVO",
+          fechaPago: "2026-12-30T12:00:00.000Z",
+          fechaVencimiento: "2026-12-30",
+        });
+        const pagoId = pagoLibro.data?.pago?.id;
+        if (pagoId) createdIds.push(pagoId);
+        await check(
+          t,
+          "libros: pago LIBRO vinculado al libro -> 201",
+          pagoLibro.status === 201 &&
+            pagoLibro.data?.pago?.tipoPago === "LIBRO" &&
+            pagoLibro.data?.pago?.libroId === libroId &&
+            pagoLibro.data?.pago?.libro?.id === libroId &&
+            pagoLibro.data?.pago?.mes === null,
+          `${pagoLibro.status} ${pagoLibro.data?.error || ""}`
+        );
+
+        const reporte = await hit("GET", "/reportes/ventas-libros", token);
+        await check(
+          t,
+          "libros: reporte de ventas incluye la venta y su resumen",
+          reporte.status === 200 &&
+            (reporte.data?.ventas || []).some(
+              (v) => v.id === pagoId && v.libro?.id === libroId && v.monto === 450
+            ) &&
+            typeof reporte.data?.resumen?.total === "number",
+          `${reporte.status} ${reporte.data?.error || ""}`
+        );
+        const reporteFiltrado = await hit(
+          "GET",
+          `/reportes/ventas-libros?libroId=${libroId}&formato=PDF&estado=PAGADO&desde=2026-12-30&hasta=2026-12-30&buscar=${encodeURIComponent("Libro Test")}`,
+          token
+        );
+        await check(
+          t,
+          "libros: reporte filtra por libro, formato, estado, fecha y texto",
+          reporteFiltrado.status === 200 &&
+            (reporteFiltrado.data?.ventas || []).length >= 1 &&
+            (reporteFiltrado.data?.ventas || []).every(
+              (v) => v.libro?.id === libroId && v.libro?.formato === "PDF" && v.estadoPago === "PAGADO"
+            ),
+          `${reporteFiltrado.status}`
+        );
+        const reporteOtroFormato = await hit(
+          "GET",
+          `/reportes/ventas-libros?libroId=${libroId}&formato=WORD`,
+          token
+        );
+        await check(
+          t,
+          "libros: reporte filtra por formato sin coincidencias",
+          reporteOtroFormato.status === 200 &&
+            (reporteOtroFormato.data?.ventas || []).length === 0,
+          `${reporteOtroFormato.status}`
+        );
+
+        // Soft delete: con pagos asociados solo se desactiva.
+        const delConPagos = await hit("DELETE", `/libros/${libroId}`, token);
+        await check(
+          t,
+          "libros: eliminar con pagos -> 204 (soft delete)",
+          delConPagos.status === 204,
+          String(delConPagos.status)
+        );
+        const listaTrasSoft = await hit("GET", "/libros");
+        await check(
+          t,
+          "libros: el libro desactivado ya no aparece en el listado publico",
+          !(listaTrasSoft.data?.libros || []).some((l) => l.id === libroId)
+        );
+        const descargaDesactivado = await hit("GET", `/libros/${libroId}/descarga`, token);
+        await check(
+          t,
+          "libros: descarga de libro desactivado -> 404",
+          descargaDesactivado.status === 404,
+          String(descargaDesactivado.status)
+        );
+        const reporteTrasSoft = await hit("GET", `/reportes/ventas-libros?libroId=${libroId}`, token);
+        await check(
+          t,
+          "libros: la venta se conserva en el reporte tras el soft delete",
+          reporteTrasSoft.status === 200 &&
+            (reporteTrasSoft.data?.ventas || []).some(
+              (v) => v.id === pagoId && v.libro?.titulo === tituloEditado
+            ),
+          `${reporteTrasSoft.status}`
+        );
+      }
+
+      // Libro sin pagos: se elimina fisicamente.
+      const crearSinPagos = await hit("POST", "/libros", token, {
+        titulo: `Libro Sin Pagos ${sufijo}`,
+        ...archivoBase,
+      });
+      const idSinPagos = crearSinPagos.data?.libro?.id;
+      if (idSinPagos) {
+        const delSinPagos = await hit("DELETE", `/libros/${idSinPagos}`, token);
+        await check(
+          t,
+          "libros: eliminar sin pagos -> 204",
+          delSinPagos.status === 204,
+          String(delSinPagos.status)
+        );
+        const descargaBorrado = await hit("GET", `/libros/${idSinPagos}/descarga`, token);
+        await check(
+          t,
+          "libros: descarga de libro eliminado -> 404",
+          descargaBorrado.status === 404,
+          String(descargaBorrado.status)
+        );
+      }
+
+      // Libro activo para las vistas E2E (se elimina al final de la suite).
+      libroVisibleTitulo = `Libro Visible ${sufijo}`;
+      const crearVisible = await hit("POST", "/libros", token, {
+        titulo: libroVisibleTitulo,
+        autor: "Docente ELC",
+        ...archivoBase,
+      });
+      await check(
+        t,
+        "libros: crear libro visible para E2E -> 201",
+        crearVisible.status === 201 && !!crearVisible.data?.libro?.id,
+        `${crearVisible.status} ${crearVisible.data?.error || ""}`
+      );
+      if (crearVisible.data?.libro?.id) cleanupLibros.push(crearVisible.data.libro.id);
+
+      // Un estudiante no puede gestionar libros ni ver el reporte de ventas.
+      const emailEstLibros = `estudiante-libros-${sufijo}@elc.edu.ni`;
+      const eCreate = await hit("POST", "/estudiantes", token, {
+        nombre: "Estudiante Libros Test",
+        fechaNacimiento: "2010-05-10",
+        genero: "M",
+        direccion: "Managua",
+        nivel: "BASICO",
+        turno: "MATUTINO",
+        tutorNombre: "Tutor Libros",
+        tutorParentesco: "Padre",
+        tutorTelefono: "88888888",
+      });
+      const estId = eCreate.data?.estudiante?.id;
+      if (estId) {
+        const uEst = await hit("POST", "/usuarios", token, {
+          nombre: "Estudiante Libros Test",
+          email: emailEstLibros,
+          password: "Estudiante123*",
+          role: "ESTUDIANTE",
+          estudianteId: estId,
+        });
+        const uidEst = uEst.data?.usuario?.id;
+        if (uidEst) {
+          const loginEst = await hit("POST", "/auth/login", null, {
+            email: emailEstLibros,
+            password: "Estudiante123*",
+          });
+          const tokenEst = loginEst.data?.token;
+          if (tokenEst) {
+            const estCrearLibro = await hit("POST", "/libros", tokenEst, {
+              titulo: "No permitido",
+              ...archivoBase,
+            });
+            await check(
+              t,
+              "libros: estudiante no puede crear libros -> 403",
+              estCrearLibro.status === 403,
+              String(estCrearLibro.status)
+            );
+            const estVentas = await hit("GET", "/reportes/ventas-libros", tokenEst);
+            await check(
+              t,
+              "libros: estudiante no accede a reporte de ventas -> 403",
+              estVentas.status === 403,
+              String(estVentas.status)
+            );
+            const estDescarga = await hit(
+              "GET",
+              `/libros/${cleanupLibros[0] ?? "x"}/descarga`,
+              tokenEst
+            );
+            await check(
+              t,
+              "libros: estudiante autenticado puede descargar -> 200",
+              estDescarga.status === 200 && typeof estDescarga.data?.url === "string",
+              `${estDescarga.status} ${estDescarga.data?.error || ""}`
+            );
+          }
+          const delUser = await hit("DELETE", `/usuarios/${uidEst}`, token);
+          await check(t, "libros: limpiar usuario de prueba -> 204", delUser.status === 204, String(delUser.status));
+        }
+        const delEst = await hit("DELETE", `/estudiantes/${estId}`, token);
+        await check(t, "libros: limpiar estudiante de prueba -> 204", delEst.status === 204, String(delEst.status));
+      }
+    }
+
     // ---------- invariantes generales ----------
     const all = await hit("GET", "/pagos", token);
     const over = (all.data?.pagos || []).filter(
@@ -849,6 +1196,25 @@ test("smoke: API de pagos/docentes y E2E del panel", { skip: skipApi }, async (t
 
     // ================= Frontend =================
     await t.test("E2E del panel", { skip: skipE2E }, async (t2) => {
+      const uploadNoAuth = await fetch(`${FRONT}/api/blob/handle-upload`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "blob.generate-client-token",
+          payload: {
+            pathname: "elc/libros/test.pdf",
+            clientPayload: JSON.stringify({ kind: "libro" }),
+            multipart: false,
+          },
+        }),
+      });
+      await check(
+        t2,
+        "blob: handle-upload sin sesion -> 401",
+        uploadNoAuth.status === 401,
+        String(uploadNoAuth.status)
+      );
+
       const browser = await chromium.launch();
       try {
         const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
@@ -949,6 +1315,7 @@ test("smoke: API de pagos/docentes y E2E del panel", { skip: skipApi }, async (t
         // ---- sidebar: Usuarios presente, Carrusel fuera ----
         const sidebarText = await page.locator("aside, nav").first().innerText().catch(() => "");
         await check(t2, "sidebar: enlace Usuarios", /Usuarios/i.test(sidebarText));
+        await check(t2, "sidebar: enlace Libros", /Libros/i.test(sidebarText));
         await check(t2, "sidebar: Carrusel eliminado", !/Carrusel/i.test(sidebarText));
 
         await page.goto(`${FRONT}/usuarios`, { waitUntil: "domcontentloaded" });
@@ -970,12 +1337,13 @@ test("smoke: API de pagos/docentes y E2E del panel", { skip: skipApi }, async (t
         await page.waitForLoadState("networkidle").catch(() => {});
         await page.waitForTimeout(500);
         const reportesLinks = await page.locator("main a").count();
-        await check(t2, "reportes: indice lista los 9 reportes", reportesLinks >= 9, `${reportesLinks} enlaces`);
+        await check(t2, "reportes: indice lista los 10 reportes", reportesLinks >= 10, `${reportesLinks} enlaces`);
         for (const ruta of [
           "/reportes/docentes-grupos",
           "/reportes/inventario",
           "/reportes/historial-academico",
           "/reportes/deudores",
+          "/reportes/ventas-libros",
         ]) {
           await page.goto(`${FRONT}${ruta}`, { waitUntil: "domcontentloaded" });
           await page.waitForLoadState("networkidle").catch(() => {});
@@ -992,6 +1360,70 @@ test("smoke: API de pagos/docentes y E2E del panel", { skip: skipApi }, async (t
         }
         const reportesError = errors.find((e) => !/favicon/i.test(e));
         await check(t2, "reportes: sin errores JS", !reportesError, reportesError || "");
+
+        // ---- ventas de libros: muestra la venta de prueba y sus filtros ----
+        await page.goto(`${FRONT}/reportes/ventas-libros`, { waitUntil: "domcontentloaded" });
+        await page.waitForLoadState("networkidle").catch(() => {});
+        await page.waitForTimeout(800);
+        const ventasBody = await page.locator("main").innerText();
+        await check(
+          t2,
+          "reportes: ventas de libros muestra la venta registrada",
+          !!libroTituloEditado && ventasBody.includes(libroTituloEditado),
+          `titulo="${libroTituloEditado}"`
+        );
+        await check(
+          t2,
+          "reportes: ventas de libros tiene filtro por libro y formato",
+          (await page.locator('label:has-text("Libro") select').count()) > 0 &&
+            (await page.locator('label:has-text("Formato") select').count()) > 0 &&
+            (await page.locator('label:has-text("Estado") select').count()) > 0
+        );
+
+        // ---- libros: administracion desde el panel ----
+        await page.goto(`${FRONT}/libros`, { waitUntil: "domcontentloaded" });
+        await page.waitForLoadState("networkidle").catch(() => {});
+        await page.waitForTimeout(800);
+        const librosH1 = await page.locator("h1").first().innerText().catch(() => "");
+        const librosBody = await page.locator("main").innerText();
+        await check(t2, "libros: página de administración visible", /libros/i.test(librosH1), librosH1);
+        await check(
+          t2,
+          "libros: botón Agregar libro visible",
+          (await page.getByRole("button", { name: /Agregar libro/i }).count()) > 0
+        );
+        await check(
+          t2,
+          "libros: listado muestra el libro de prueba",
+          !!libroVisibleTitulo && librosBody.includes(libroVisibleTitulo),
+          `titulo="${libroVisibleTitulo}"`
+        );
+        await page.getByRole("button", { name: /Agregar libro/i }).click();
+        await page.waitForTimeout(300);
+        const modalLibro = await page.getByRole("dialog").innerText().catch(() => "");
+        await check(
+          t2,
+          "libros: modal de subida con campos y aviso de 50 MB",
+          /Titulo/i.test(modalLibro) &&
+            /Archivo/i.test(modalLibro) &&
+            /50 MB/i.test(modalLibro),
+          modalLibro.slice(0, 120)
+        );
+        await page.keyboard.press("Escape");
+        await page.waitForTimeout(200);
+
+        // ---- landing: biblioteca digital con libros activos ----
+        await page.goto(`${FRONT}/`, { waitUntil: "domcontentloaded" });
+        await page.waitForLoadState("networkidle").catch(() => {});
+        await page.waitForTimeout(800);
+        const landingBody = await page.locator("body").innerText();
+        await check(
+          t2,
+          "landing: biblioteca digital lista el libro activo",
+          /Biblioteca digital/i.test(landingBody) &&
+            !!libroVisibleTitulo &&
+            landingBody.includes(libroVisibleTitulo)
+        );
 
         // ---- edición de pago: no convertir a PAGADO ni pisar montos ----
         await page.goto(`${FRONT}/pagos`, { waitUntil: "domcontentloaded" });
@@ -1091,6 +1523,9 @@ test("smoke: API de pagos/docentes y E2E del panel", { skip: skipApi }, async (t
     // ---------- limpieza de fixtures (anio >= 2028) ----------
     for (const id of createdIds) {
       await hit("DELETE", `/pagos/${id}`, token);
+    }
+    for (const id of cleanupLibros) {
+      await hit("DELETE", `/libros/${id}`, token);
     }
   }
 });

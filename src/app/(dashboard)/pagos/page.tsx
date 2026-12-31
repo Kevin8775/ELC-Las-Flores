@@ -20,12 +20,21 @@ interface Estudiante {
   numeroMatricula: string;
 }
 
+interface LibroOpcion {
+  id: string;
+  titulo: string;
+  autor: string | null;
+  formato: string;
+}
+
 interface Pago {
   id: string;
   recibo: string;
   estudianteId: string;
   estudiante: { id: string; nombre: string; numeroMatricula: string };
   tipoPago: string;
+  libroId?: string | null;
+  libro?: { id: string; titulo: string; formato: string } | null;
   concepto: string;
   mes: number | null;
   anio: number | null;
@@ -54,6 +63,7 @@ interface VerificacionPago {
 const defaultForm = {
   estudianteId: "",
   tipoPago: "MENSUAL",
+  libroId: "",
   concepto: "",
   mes: new Date().getMonth() + 1,
   anio: new Date().getFullYear(),
@@ -90,6 +100,7 @@ const STEPS = [
 export default function PagosPage() {
   const [pagos, setPagos] = useState<Pago[]>([]);
   const [estudiantes, setEstudiantes] = useState<Estudiante[]>([]);
+  const [libros, setLibros] = useState<LibroOpcion[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<FormData>(defaultForm);
@@ -196,10 +207,12 @@ export default function PagosPage() {
     Promise.all([
       api<{ pagos: Pago[] }>("/pagos"),
       api<{ estudiantes: Estudiante[] }>("/estudiantes"),
+      api<{ libros: LibroOpcion[] }>("/libros"),
     ])
-      .then(([pagosData, estudiantesData]) => {
+      .then(([pagosData, estudiantesData, librosData]) => {
         setPagos(pagosData.pagos);
         setEstudiantes(estudiantesData.estudiantes);
+        setLibros(librosData.libros);
       })
       .catch(() => toast.error("Error al cargar datos"))
       .finally(() => setLoading(false));
@@ -207,7 +220,7 @@ export default function PagosPage() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      if (!form.estudianteId || !form.mes || !form.anio || editingId) {
+      if (!form.estudianteId || !form.mes || !form.anio || editingId || form.tipoPago === "LIBRO") {
         setVerificacion(null);
         return;
       }
@@ -264,6 +277,7 @@ export default function PagosPage() {
   function validateStep(step: number): string | null {
     if (step === 0 && !form.estudianteId) return "Selecciona un estudiante";
     if (step === 1) {
+      if (form.tipoPago === "LIBRO" && !form.libroId) return "Selecciona el libro vendido";
       if (!form.concepto) return "Ingresa el concepto del pago";
       if (form.tipoPago === "SEMANAL" && selectedSaturdays.size === 0) return "Selecciona al menos un sabado";
     }
@@ -355,9 +369,10 @@ export default function PagosPage() {
         const body = {
           estudianteId: form.estudianteId,
           tipoPago: form.tipoPago,
+          ...(form.tipoPago === "LIBRO" && { libroId: form.libroId }),
           concepto: form.concepto,
-          mes: form.mes,
-          anio: form.anio,
+          mes: form.tipoPago === "LIBRO" ? null : form.mes,
+          anio: form.tipoPago === "LIBRO" ? null : form.anio,
           monto,
           montoPagado,
           saldo: saldo >= 0 ? saldo : 0,
@@ -395,6 +410,7 @@ export default function PagosPage() {
     setForm({
       estudianteId: p.estudianteId,
       tipoPago: p.tipoPago,
+      libroId: p.libroId ?? p.libro?.id ?? "",
       concepto: p.concepto,
       mes: p.mes ?? new Date().getMonth() + 1,
       anio: p.anio ?? new Date().getFullYear(),
@@ -536,13 +552,20 @@ export default function PagosPage() {
                   <select
                     value={form.tipoPago}
                     onChange={(e) => {
-                      setForm({ ...form, tipoPago: e.target.value });
+                      const tipo = e.target.value;
+                      setForm({
+                        ...form,
+                        tipoPago: tipo,
+                        libroId: tipo === "LIBRO" ? form.libroId : "",
+                        concepto: tipo === "LIBRO" ? "" : form.concepto,
+                      });
                       setSelectedSaturdays(new Set());
                     }}
                     className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
                   >
                     <option value="MENSUAL">Mensual</option>
                     <option value="SEMANAL">Semanal</option>
+                    <option value="LIBRO">Libro</option>
                   </select>
                 </label>
 
@@ -552,44 +575,78 @@ export default function PagosPage() {
                     value={form.concepto}
                     onChange={(e) => setForm({ ...form, concepto: e.target.value })}
                     className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
-                    placeholder="Ej: Mensualidad Mayo 2026"
+                    placeholder={form.tipoPago === "LIBRO" ? "Ej: Venta de libro American English File 1" : "Ej: Mensualidad Mayo 2026"}
                     required
                   />
                 </label>
 
-                <label className="block text-sm">
-                  <span className="flex items-center gap-1">Mes <span className="text-red-500">*</span></span>
-                  <select
-                    value={form.mes}
-                    onChange={(e) => {
-                      setForm({ ...form, mes: parseInt(e.target.value) });
-                      setSelectedSaturdays(new Set());
-                    }}
-                    className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
-                  >
-                    {["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-                      "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
-                    ].map((m, i) => (
-                      <option key={i + 1} value={i + 1}>{m}</option>
-                    ))}
-                  </select>
-                </label>
+                {form.tipoPago === "LIBRO" ? (
+                  <label className="block text-sm sm:col-span-2">
+                    <span className="flex items-center gap-1">Libro <span className="text-red-500">*</span></span>
+                    <select
+                      value={form.libroId}
+                      onChange={(e) => {
+                        const libroId = e.target.value;
+                        const libro = libros.find((l) => l.id === libroId);
+                        setForm({
+                          ...form,
+                          libroId,
+                          concepto: libro ? `Venta de libro: ${libro.titulo}` : form.concepto,
+                        });
+                      }}
+                      className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
+                      required
+                    >
+                      <option value="">Seleccionar libro</option>
+                      {libros.map((l) => (
+                        <option key={l.id} value={l.id}>
+                          {l.titulo} ({l.formato})
+                        </option>
+                      ))}
+                    </select>
+                    {libros.length === 0 && (
+                      <p className="mt-1 text-xs text-amber-700">
+                        No hay libros activos. Agrega uno en la seccion Libros.
+                      </p>
+                    )}
+                  </label>
+                ) : (
+                  <>
+                    <label className="block text-sm">
+                      <span className="flex items-center gap-1">Mes <span className="text-red-500">*</span></span>
+                      <select
+                        value={form.mes}
+                        onChange={(e) => {
+                          setForm({ ...form, mes: parseInt(e.target.value) });
+                          setSelectedSaturdays(new Set());
+                        }}
+                        className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
+                      >
+                        {["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+                          "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+                        ].map((m, i) => (
+                          <option key={i + 1} value={i + 1}>{m}</option>
+                        ))}
+                      </select>
+                    </label>
 
-                <label className="block text-sm">
-                  <span className="flex items-center gap-1">Ano <span className="text-red-500">*</span></span>
-                  <input
-                    type="number"
-                    value={form.anio}
-                    onChange={(e) => {
-                      setForm({ ...form, anio: parseInt(e.target.value) });
-                      setSelectedSaturdays(new Set());
-                    }}
-                    className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
-                    min={2020}
-                    max={2030}
-                    required
-                  />
-                </label>
+                    <label className="block text-sm">
+                      <span className="flex items-center gap-1">Ano <span className="text-red-500">*</span></span>
+                      <input
+                        type="number"
+                        value={form.anio}
+                        onChange={(e) => {
+                          setForm({ ...form, anio: parseInt(e.target.value) });
+                          setSelectedSaturdays(new Set());
+                        }}
+                        className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
+                        min={2020}
+                        max={2030}
+                        required
+                      />
+                    </label>
+                  </>
+                )}
               </div>
 
               {form.tipoPago === "SEMANAL" && saturdays.length > 0 && (
@@ -797,7 +854,14 @@ export default function PagosPage() {
                 <tr key={p.id} className="border-t border-slate-200">
                   <td className="p-3 font-mono text-xs">{p.recibo}</td>
                   <td className="p-3">{p.estudiante?.nombre ?? "-"}</td>
-                  <td className="p-3">{p.concepto}</td>
+                  <td className="p-3">
+                    {p.concepto}
+                    {p.tipoPago === "LIBRO" && (
+                      <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                        Libro
+                      </span>
+                    )}
+                  </td>
                   <td className="p-3">{formatMoney(p.monto)}</td>
                   <td className="p-3">{formatMoney(p.montoPagado)}</td>
                   <td className="p-3">{formatMoney(p.saldo)}</td>

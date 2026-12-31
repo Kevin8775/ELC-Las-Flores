@@ -12,7 +12,7 @@ export function isAdminRole(role?: string): boolean {
 
 /** Rutas del panel reservadas a administradores (gestión y finanzas). */
 const ADMIN_PATHS =
-  /^\/(estudiantes|docentes|pagos|noticias|slides|testimonios|comentarios|configuracion|reportes|usuarios)(\/|$)/;
+  /^\/(estudiantes|docentes|pagos|noticias|slides|testimonios|comentarios|configuracion|reportes|usuarios|libros)(\/|$)/;
 
 const PORTAL_PATHS = /^\/portal(\/|$)/;
 

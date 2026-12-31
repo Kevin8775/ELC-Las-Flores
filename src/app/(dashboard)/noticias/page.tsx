@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 import { api } from "@/lib/api";
+import { uploadImage } from "@/lib/blob";
 import { Loader2, Megaphone, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { MultiStepForm, Step } from "@/components/ui/MultiStepForm";
@@ -94,12 +95,7 @@ export default function NoticiasAdminPage() {
       if (files.length > 0) {
         const uploaded: { url: string; orden: number }[] = [];
         for (let i = 0; i < files.length; i++) {
-          const fd = new FormData();
-          fd.append("file", files[i]);
-          fd.append("folder", "elc/noticias");
-          const blobRes = await fetch("/api/blob/upload", { method: "POST", body: fd });
-          if (!blobRes.ok) throw new Error("Error al subir imagen");
-          const { url } = await blobRes.json() as { url: string };
+          const url = await uploadImage(files[i], "elc/noticias");
           uploaded.push({ url, orden: i });
         }
         imagenes = uploaded;

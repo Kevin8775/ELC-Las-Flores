@@ -46,6 +46,11 @@ const reportes = [
     nombre: "Deudores y pagos vencidos",
     descripcion: "Saldos pendientes, vencimientos y días de atraso",
   },
+  {
+    href: "/reportes/ventas-libros",
+    nombre: "Ventas de libros",
+    descripcion: "Pagos de libros con filtros por libro, formato, estado y fecha",
+  },
 ];
 
 export default function ReportesPage() {
