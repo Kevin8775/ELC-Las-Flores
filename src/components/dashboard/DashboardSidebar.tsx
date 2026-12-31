@@ -25,6 +25,8 @@ const adminLinks = [
 const docenteLinks = [
   { href: "/docente", label: "Panel docente", icon: LayoutDashboard },
   { href: "/grupos", label: "Grupos", icon: BookOpenText },
+  { href: "/pagos", label: "Pagos", icon: CreditCard },
+  { href: "/docente/reportes", label: "Reportes", icon: BarChart3 },
 ];
 
 const estudianteLinks = [
@@ -41,6 +43,12 @@ export function DashboardSidebar({ open, onClose }: { open: boolean; onClose: ()
   const admin = isAdminRole(user?.role);
   const visibleLinks =
     admin ? adminLinks : user?.role === "ESTUDIANTE" ? estudianteLinks : docenteLinks;
+  // El enlace activo es el prefijo más largo que coincide con la ruta actual
+  // (así /reportes/deudores resalta Reportes y /docente/reportes no resalta
+  // también Panel docente).
+  const activeHref = visibleLinks
+    .filter((link) => pathname === link.href || pathname.startsWith(`${link.href}/`))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
   const panelLabel = admin ? "Admin panel" : user?.role === "ESTUDIANTE" ? "Portal estudiante" : "Panel docente";
   const homeHref = user ? homeForRole(user.role) : "/dashboard";
   const blurb = admin
@@ -94,7 +102,7 @@ export function DashboardSidebar({ open, onClose }: { open: boolean; onClose: ()
             <nav className="mt-8 space-y-2">
               {visibleLinks.map((link) => {
                 const Icon = link.icon;
-                const active = pathname === link.href;
+                const active = pathname === link.href || activeHref === link.href;
                 return (
                   <Link
                     key={link.href}

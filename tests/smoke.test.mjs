@@ -1187,6 +1187,247 @@ test("smoke: API de pagos/docentes y E2E del panel", { skip: skipApi }, async (t
       }
     }
 
+    // ---------- L. alcance del docente: grupos, estudiantes y pagos (Lote 13) ----------
+    {
+      const sufijo = Date.now().toString(36);
+      const emailDoc = `docente-alcance-${sufijo}@elc.edu.ni`;
+      const dCreate = await hit("POST", "/docentes", token, {
+        nombre: "Docente Alcance Test",
+        correoElectronico: emailDoc,
+      });
+      const docenteId = dCreate.data?.docente?.id;
+      const uDoc = await hit("POST", "/usuarios", token, {
+        nombre: "Docente Alcance Test",
+        email: emailDoc,
+        password: "Docente123*",
+        role: "DOCENTE",
+      });
+      const uidDoc = uDoc.data?.usuario?.id;
+      const gCreate = await hit("POST", "/grupos", token, {
+        nombre: `Grupo Alcance ${sufijo}`,
+        nivel: "BASICO",
+        turno: "SABATINO",
+      });
+      const gid = gCreate.data?.grupo?.id;
+      if (gid && docenteId) {
+        await hit("POST", `/grupos/${gid}/assign-teacher`, token, { docenteId });
+      }
+      const ePropio = await hit("POST", "/estudiantes", token, {
+        nombre: "Estudiante Propio Alcance",
+        fechaNacimiento: "2010-05-10",
+        genero: "M",
+        direccion: "Managua",
+        nivel: "BASICO",
+        turno: "SABATINO",
+        tutorNombre: "Tutor Propio",
+        tutorParentesco: "Padre",
+        tutorTelefono: "88888888",
+        grupoId: gid,
+      });
+      const estPropio = ePropio.data?.estudiante?.id;
+      const eAjeno = await hit("POST", "/estudiantes", token, {
+        nombre: "Estudiante Ajeno Alcance",
+        fechaNacimiento: "2010-05-10",
+        genero: "F",
+        direccion: "Managua",
+        nivel: "BASICO",
+        turno: "SABATINO",
+        tutorNombre: "Tutor Ajeno",
+        tutorParentesco: "Madre",
+        tutorTelefono: "77777777",
+      });
+      const estAjeno = eAjeno.data?.estudiante?.id;
+      const loginDoc = await hit("POST", "/auth/login", null, {
+        email: emailDoc,
+        password: "Docente123*",
+      });
+      const tokenDoc = loginDoc.data?.token;
+      await check(
+        t,
+        "alcance: login docente de prueba",
+        loginDoc.status === 200 && !!tokenDoc,
+        String(loginDoc.status)
+      );
+
+      let pagoPropioId = null;
+      let pagoAjenoId = null;
+      try {
+        if (tokenDoc && gid && estPropio && estAjeno) {
+          const gr = await hit("GET", "/grupos", tokenDoc);
+          const gruposDoc = gr.data?.grupos || [];
+          await check(
+            t,
+            "alcance: docente solo ve sus grupos",
+            gr.status === 200 &&
+              gruposDoc.some((g) => g.id === gid) &&
+              gruposDoc.every((g) => g.docente?.id === docenteId),
+            `${gr.status} n=${gruposDoc.length}`
+          );
+
+          const es = await hit("GET", "/estudiantes", tokenDoc);
+          const estDoc = es.data?.estudiantes || [];
+          await check(
+            t,
+            "alcance: docente solo ve estudiantes de sus grupos",
+            es.status === 200 &&
+              estDoc.some((e) => e.id === estPropio) &&
+              !estDoc.some((e) => e.id === estAjeno),
+            `${es.status} n=${estDoc.length}`
+          );
+
+          const esAjeno = await hit("GET", `/estudiantes/${estAjeno}`, tokenDoc);
+          await check(
+            t,
+            "alcance: docente no ve estudiante ajeno -> 403",
+            esAjeno.status === 403,
+            String(esAjeno.status)
+          );
+
+          const pagoBody = (estudianteId) => ({
+            estudianteId,
+            tipoPago: "MENSUAL",
+            concepto: "Alcance mensual",
+            mes: 5,
+            anio: 2029,
+            monto: 500,
+            montoPagado: 500,
+            saldo: 0,
+            estadoPago: "PAGADO",
+            metodoPago: "EFECTIVO",
+            fechaPago: "2029-05-05T12:00:00.000Z",
+            fechaVencimiento: "2029-05-31",
+          });
+
+          const pPropio = await hit("POST", "/pagos", tokenDoc, pagoBody(estPropio));
+          pagoPropioId = pPropio.data?.pago?.id ?? null;
+          if (pagoPropioId) createdIds.push(pagoPropioId);
+          await check(
+            t,
+            "alcance: docente registra pago de estudiante propio -> 201",
+            pPropio.status === 201 && !!pagoPropioId,
+            `${pPropio.status} ${pPropio.data?.error || ""}`
+          );
+
+          const pAjeno = await hit("POST", "/pagos", tokenDoc, pagoBody(estAjeno));
+          await check(
+            t,
+            "alcance: docente no registra pago de estudiante ajeno -> 403",
+            pAjeno.status === 403,
+            String(pAjeno.status)
+          );
+
+          const pAdminAjeno = await hit("POST", "/pagos", token, pagoBody(estAjeno));
+          pagoAjenoId = pAdminAjeno.data?.pago?.id ?? null;
+          if (pagoAjenoId) createdIds.push(pagoAjenoId);
+
+          const pl = await hit("GET", "/pagos", tokenDoc);
+          const pagosDoc = pl.data?.pagos || [];
+          await check(
+            t,
+            "alcance: docente solo lista pagos de sus estudiantes",
+            pl.status === 200 &&
+              pagosDoc.some((p) => p.id === pagoPropioId) &&
+              !pagosDoc.some((p) => p.estudianteId === estAjeno),
+            `${pl.status} n=${pagosDoc.length}`
+          );
+
+          if (pagoAjenoId) {
+            const pGetAjeno = await hit("GET", `/pagos/${pagoAjenoId}`, tokenDoc);
+            await check(
+              t,
+              "alcance: docente no ve pago de estudiante ajeno -> 403",
+              pGetAjeno.status === 403,
+              String(pGetAjeno.status)
+            );
+          }
+
+          const verificarAjeno = await hit(
+            "GET",
+            `/pagos/verificar?estudianteId=${estAjeno}&mes=5&anio=2029`,
+            tokenDoc
+          );
+          await check(
+            t,
+            "alcance: docente no verifica pagos de estudiante ajeno -> 403",
+            verificarAjeno.status === 403,
+            String(verificarAjeno.status)
+          );
+
+          if (pagoPropioId) {
+            const pPut = await hit("PUT", `/pagos/${pagoPropioId}`, tokenDoc, {
+              observaciones: "Editado por docente",
+            });
+            await check(
+              t,
+              "alcance: docente edita pago de su estudiante -> 200",
+              pPut.status === 200,
+              `${pPut.status} ${pPut.data?.error || ""}`
+            );
+            const pDel = await hit("DELETE", `/pagos/${pagoPropioId}`, tokenDoc);
+            await check(
+              t,
+              "alcance: docente no elimina pagos -> 403",
+              pDel.status === 403,
+              String(pDel.status)
+            );
+          }
+
+          for (const ruta of ["/reportes/deudores", "/reportes/ventas-libros"]) {
+            const r = await hit("GET", ruta, tokenDoc);
+            await check(
+              t,
+              `alcance: docente no accede a ${ruta} -> 403`,
+              r.status === 403,
+              String(r.status)
+            );
+          }
+
+          for (const ruta of [
+            "/reportes/docente/pagos",
+            "/reportes/docente/notas",
+            "/reportes/docente/asistencia",
+            "/reportes/docente/listas",
+          ]) {
+            const r = await hit("GET", ruta, tokenDoc);
+            const rAdmin = await hit("GET", ruta, token);
+            await check(
+              t,
+              `alcance: ${ruta} responde para docente y admin`,
+              r.status === 200 && typeof r.data?.resumen === "object" && rAdmin.status === 200,
+              `${r.status}/${rAdmin.status}`
+            );
+          }
+          const repPagos = await hit("GET", "/reportes/docente/pagos", tokenDoc);
+          const pagosRep = repPagos.data?.pagos || [];
+          await check(
+            t,
+            "alcance: reporte de pagos del docente solo trae sus estudiantes",
+            pagosRep.some((p) => p.estudiante.id === estPropio) &&
+              !pagosRep.some((p) => p.estudiante.id === estAjeno),
+            `n=${pagosRep.length}`
+          );
+          const repListas = await hit("GET", "/reportes/docente/listas", tokenDoc);
+          const gruposRep = repListas.data?.grupos || [];
+          await check(
+            t,
+            "alcance: listas del docente solo traen sus grupos",
+            gruposRep.length > 0 &&
+              gruposRep.every((g) => g.id === gid) &&
+              (gruposRep[0]?.estudiantes || []).some((e) => e.id === estPropio),
+            `n=${gruposRep.length}`
+          );
+        }
+      } finally {
+        if (pagoPropioId) await hit("DELETE", `/pagos/${pagoPropioId}`, token);
+        if (pagoAjenoId) await hit("DELETE", `/pagos/${pagoAjenoId}`, token);
+        if (estPropio) await hit("DELETE", `/estudiantes/${estPropio}`, token);
+        if (estAjeno) await hit("DELETE", `/estudiantes/${estAjeno}`, token);
+        if (gid) await hit("DELETE", `/grupos/${gid}`, token);
+        if (uidDoc) await hit("DELETE", `/usuarios/${uidDoc}`, token);
+        if (docenteId) await hit("DELETE", `/docentes/${docenteId}`, token);
+      }
+    }
+
     // ---------- invariantes generales ----------
     const all = await hit("GET", "/pagos", token);
     const over = (all.data?.pagos || []).filter(
@@ -1517,6 +1758,196 @@ test("smoke: API de pagos/docentes y E2E del panel", { skip: skipApi }, async (t
         await ctx.close();
       } finally {
         await browser.close();
+      }
+    });
+
+    // ================= E2E docente y header responsivo (Lote 13) =================
+    await t.test("E2E docente y header responsivo", { skip: skipE2E }, async (t2) => {
+      const sufijo = Date.now().toString(36);
+      const emailDoc = `docente-e2e-${sufijo}@elc.edu.ni`;
+      const nombreGrupo = `Grupo E2E Docente ${sufijo}`;
+      const dCreate = await hit("POST", "/docentes", token, {
+        nombre: "Docente E2E Test",
+        correoElectronico: emailDoc,
+      });
+      const docenteId = dCreate.data?.docente?.id;
+      const uDoc = await hit("POST", "/usuarios", token, {
+        nombre: "Docente E2E Test",
+        email: emailDoc,
+        password: "Docente123*",
+        role: "DOCENTE",
+      });
+      const uidDoc = uDoc.data?.usuario?.id;
+      const gCreate = await hit("POST", "/grupos", token, {
+        nombre: nombreGrupo,
+        nivel: "BASICO",
+        turno: "SABATINO",
+      });
+      const gid = gCreate.data?.grupo?.id;
+      if (gid && docenteId) {
+        await hit("POST", `/grupos/${gid}/assign-teacher`, token, { docenteId });
+      }
+      const eCreate = await hit("POST", "/estudiantes", token, {
+        nombre: "Estudiante E2E Docente",
+        fechaNacimiento: "2010-05-10",
+        genero: "M",
+        direccion: "Managua",
+        nivel: "BASICO",
+        turno: "SABATINO",
+        tutorNombre: "Tutor E2E",
+        tutorParentesco: "Padre",
+        tutorTelefono: "88888888",
+        grupoId: gid,
+      });
+      const estId = eCreate.data?.estudiante?.id;
+
+      const browser = await chromium.launch();
+      try {
+        const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+        const page = await ctx.newPage();
+        const errors = [];
+        page.on("pageerror", (e) => errors.push(String(e)));
+
+        await page.goto(`${FRONT}/login`, { waitUntil: "domcontentloaded" });
+        await page.waitForLoadState("networkidle").catch(() => {});
+        await page.fill('input[type="email"]', emailDoc);
+        await page.fill('input[type="password"]', "Docente123*");
+        await page.click('button[type="submit"]');
+        const okLogin = await page
+          .waitForURL("**/docente", { timeout: 15000 })
+          .then(() => true)
+          .catch(() => false);
+        await check(t2, "docente e2e: login → /docente", okLogin, page.url());
+        await page.waitForLoadState("networkidle").catch(() => {});
+        await page.waitForTimeout(800);
+
+        // ---- header escritorio: grupo Tema+Avatar pegado a la derecha ----
+        const headerBox = await page.locator("header").boundingBox();
+        const themeBox = await page.locator("header [data-theme-toggle]").boundingBox();
+        const burgerDesktop = await page.locator('header button[aria-label="Abrir menu"]').boundingBox();
+        await check(
+          t2,
+          "header escritorio: Tema+Avatar alineados a la derecha",
+          !!headerBox && !!themeBox && themeBox.x > headerBox.x + headerBox.width / 2,
+          JSON.stringify({ headerBox, themeBox })
+        );
+        await check(
+          t2,
+          "header escritorio: hamburguesa oculta en lg",
+          burgerDesktop === null,
+          JSON.stringify(burgerDesktop)
+        );
+
+        // ---- sidebar docente: Pagos y Reportes ----
+        const sidebarText = await page.locator("aside").first().innerText().catch(() => "");
+        await check(t2, "sidebar docente: enlace Pagos", /Pagos/i.test(sidebarText), sidebarText.slice(0, 120));
+        await check(t2, "sidebar docente: enlace Reportes", /Reportes/i.test(sidebarText), sidebarText.slice(0, 120));
+
+        // ---- grupos: el docente solo ve sus grupos y no puede crear ----
+        await page.goto(`${FRONT}/grupos`, { waitUntil: "domcontentloaded" });
+        await page.waitForLoadState("networkidle").catch(() => {});
+        await page.waitForTimeout(800);
+        const gruposBody = await page.locator("main").innerText();
+        const nuevoGrupoBtn = await page.getByRole("button", { name: "Nuevo grupo" }).count();
+        await check(
+          t2,
+          "grupos docente: ve su grupo y no el botón Nuevo grupo",
+          gruposBody.includes(nombreGrupo) && nuevoGrupoBtn === 0,
+          `nuevoGrupoBtn=${nuevoGrupoBtn}`
+        );
+
+        // ---- pagos: el docente accede a la gestión de pagos ----
+        await page.goto(`${FRONT}/pagos`, { waitUntil: "domcontentloaded" });
+        await page.waitForLoadState("networkidle").catch(() => {});
+        await page.waitForTimeout(1000);
+        const pagosH1 = await page.locator("h1").first().innerText().catch(() => "");
+        await check(
+          t2,
+          "pagos docente: la página carga con Gestión de pagos",
+          /Gestión de pagos/i.test(pagosH1),
+          pagosH1
+        );
+
+        // ---- reportes del docente: índice con 4 tarjetas ----
+        await page.goto(`${FRONT}/docente/reportes`, { waitUntil: "domcontentloaded" });
+        await page.waitForLoadState("networkidle").catch(() => {});
+        await page.waitForTimeout(500);
+        const reportesLinks = await page
+          .locator('main a[href^="/docente/reportes/"]')
+          .count();
+        await check(
+          t2,
+          "docente reportes: índice con 4 tarjetas",
+          reportesLinks === 4,
+          `${reportesLinks} enlaces`
+        );
+        for (const ruta of [
+          "/docente/reportes/pagos",
+          "/docente/reportes/notas",
+          "/docente/reportes/asistencia",
+          "/docente/reportes/listas",
+        ]) {
+          await page.goto(`${FRONT}${ruta}`, { waitUntil: "domcontentloaded" });
+          await page.waitForLoadState("networkidle").catch(() => {});
+          await page.waitForTimeout(800);
+          const h1 = await page.locator("h1").first().innerText().catch(() => "");
+          const csvBtn = await page.getByRole("button", { name: /Exportar CSV/i }).count();
+          const printBtn = await page.getByRole("button", { name: /Imprimir/i }).count();
+          await check(
+            t2,
+            `docente ${ruta}: renderiza con CSV e impresión`,
+            h1.length > 0 && csvBtn > 0 && printBtn > 0,
+            `h1="${h1}" csv=${csvBtn} print=${printBtn}`
+          );
+        }
+
+        // ---- header móvil (390px): hamburguesa visible y dropdown alineado ----
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto(`${FRONT}/docente`, { waitUntil: "domcontentloaded" });
+        await page.waitForLoadState("networkidle").catch(() => {});
+        await page.waitForTimeout(800);
+        const headerMovil = await page.locator("header").boundingBox();
+        const themeMovil = await page.locator("header [data-theme-toggle]").boundingBox();
+        const burgerMovil = await page.locator('header button[aria-label="Abrir menu"]').boundingBox();
+        await check(
+          t2,
+          "header móvil: hamburguesa visible y Tema+Avatar a la derecha",
+          !!headerMovil &&
+            !!themeMovil &&
+            !!burgerMovil &&
+            burgerMovil.x < headerMovil.x + headerMovil.width / 2 &&
+            themeMovil.x > headerMovil.x + headerMovil.width / 2,
+          JSON.stringify({ headerMovil, themeMovil, burgerMovil })
+        );
+        const avatarBtn = page.locator("header button:has(svg.lucide-chevron-down)").first();
+        await avatarBtn.click();
+        await page.waitForTimeout(300);
+        const dropdownBox = await page
+          .locator("header div.absolute")
+          .first()
+          .boundingBox()
+          .catch(() => null);
+        await check(
+          t2,
+          "header móvil: dropdown abierto alineado a la derecha",
+          !!headerMovil &&
+            !!dropdownBox &&
+            dropdownBox.x >= 0 &&
+            dropdownBox.x + dropdownBox.width <= headerMovil.x + headerMovil.width + 1 &&
+            Math.abs(dropdownBox.x + dropdownBox.width - (headerMovil.x + headerMovil.width - 16)) <= 2,
+          JSON.stringify({ headerMovil, dropdownBox })
+        );
+        await page.keyboard.press("Escape");
+
+        const err = errors.find((e) => !/favicon/i.test(e));
+        await check(t2, "docente e2e: sin errores JS", !err, err || "");
+        await ctx.close();
+      } finally {
+        await browser.close();
+        if (estId) await hit("DELETE", `/estudiantes/${estId}`, token);
+        if (gid) await hit("DELETE", `/grupos/${gid}`, token);
+        if (uidDoc) await hit("DELETE", `/usuarios/${uidDoc}`, token);
+        if (docenteId) await hit("DELETE", `/docentes/${docenteId}`, token);
       }
     });
   } finally {

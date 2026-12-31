@@ -2,6 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { prisma } from "../lib/prisma";
 import { requireAuth, requireRole } from "../middleware/auth";
+import { docenteDelUsuario } from "../lib/docente";
 
 export const gruposRouter = Router();
 
@@ -26,10 +27,20 @@ const grupoUpdateSchema = grupoSchema.partial();
 // Get all groups with their students and teacher info.
 // Ya no hay combinaciones fijas: cualquier grupo activo creado por el admin
 // se devuelve (antes se filtraba contra una lista hardcodeada de 6).
-gruposRouter.get("/", async (_req, res) => {
+gruposRouter.get("/", async (req, res) => {
   try {
+    // Un docente solo ve los grupos que tiene asignados; el admin ve todos.
+    let filtroDocente: { docenteId?: string } = {};
+    if (req.user!.role === "DOCENTE") {
+      const propio = await docenteDelUsuario(req.user!.id);
+      if (!propio) {
+        return res.status(403).json({ error: "Tu cuenta no está vinculada a un perfil docente" });
+      }
+      filtroDocente = { docenteId: propio };
+    }
+
     const grupos = await prisma.grupo.findMany({
-      where: { estado: "ACTIVO" },
+      where: { estado: "ACTIVO", ...filtroDocente },
       include: {
         docente: {
           select: {
@@ -78,6 +89,12 @@ gruposRouter.get("/", async (_req, res) => {
 gruposRouter.get("/teacher/:docenteId", async (req, res) => {
   try {
     const { docenteId } = req.params;
+    if (req.user!.role === "DOCENTE") {
+      const propio = await docenteDelUsuario(req.user!.id);
+      if (!propio || propio !== docenteId) {
+        return res.status(403).json({ error: "No puedes ver los grupos de otro docente" });
+      }
+    }
 
     const grupos = await prisma.grupo.findMany({
       where: { docenteId, estado: "ACTIVO" },
@@ -97,8 +114,8 @@ gruposRouter.get("/teacher/:docenteId", async (req, res) => {
   }
 });
 
-// Get all available teachers (for assignment dropdown)
-gruposRouter.get("/available/teachers", async (_req, res) => {
+// Get all available teachers (for assignment dropdown, admin only)
+gruposRouter.get("/available/teachers", adminOnly, async (_req, res) => {
   try {
     const docentes = await prisma.docente.findMany({
       where: { estado: "ACTIVO" },

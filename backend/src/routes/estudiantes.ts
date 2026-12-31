@@ -2,6 +2,7 @@ import { Router } from "express";
 import { prisma } from "../lib/prisma";
 import { requireAuth, requireRole } from "../middleware/auth";
 import { z } from "zod";
+import { docenteDelUsuario, estudiantesDelDocente } from "../lib/docente";
 
 export const estudiantesRouter = Router();
 
@@ -122,12 +123,24 @@ estudiantesRouter.post("/", adminOnly, async (req, res) => {
   }
 });
 
-estudiantesRouter.get("/", staffOnly, async (_req, res) => {
+estudiantesRouter.get("/", staffOnly, async (req, res) => {
   try {
+    // Un docente solo ve los estudiantes de sus grupos/asignaciones.
+    let where = {};
+    if (req.user!.role === "DOCENTE") {
+      const propio = await docenteDelUsuario(req.user!.id);
+      if (!propio) {
+        return res.status(403).json({ error: "Tu cuenta no está vinculada a un perfil docente" });
+      }
+      where = estudiantesDelDocente(propio);
+    }
+
     const estudiantes = await prisma.estudiante.findMany({
+      where,
       include: {
         user: { select: userSelect },
         docenteAsignado: { include: { user: { select: userSelect } } },
+        grupo: { select: { id: true, nombre: true, nivel: true, turno: true } },
         pagos: true,
         notas: true,
       },
@@ -147,11 +160,24 @@ estudiantesRouter.get("/:id", staffOnly, async (req, res) => {
       include: {
         user: { select: userSelect },
         docenteAsignado: { include: { user: { select: userSelect } } },
+        grupo: { select: { id: true, nombre: true, nivel: true, turno: true, docenteId: true } },
         pagos: true,
         notas: true,
       },
     });
     if (!estudiante) return res.status(404).json({ error: "Estudiante no encontrado" });
+    if (req.user!.role === "DOCENTE") {
+      const propio = await docenteDelUsuario(req.user!.id);
+      if (!propio) {
+        return res.status(403).json({ error: "Tu cuenta no está vinculada a un perfil docente" });
+      }
+      if (
+        estudiante.docenteAsignadoId !== propio &&
+        estudiante.grupo?.docenteId !== propio
+      ) {
+        return res.status(403).json({ error: "El estudiante no pertenece a tus grupos" });
+      }
+    }
     res.json({ estudiante });
   } catch (error) {
     console.error(error);

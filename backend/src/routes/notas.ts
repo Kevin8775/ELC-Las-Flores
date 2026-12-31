@@ -2,6 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { prisma } from "../lib/prisma";
 import { requireAuth, requireRole } from "../middleware/auth";
+import { docenteDelUsuario } from "../lib/docente";
 
 export const notasRouter = Router();
 
@@ -10,15 +11,6 @@ notasRouter.use(requireAuth);
 // Calificaciones: las gestionan administradores y docentes. El estudiante
 // ve sus propias notas desde /api/panel/estudiante.
 notasRouter.use(requireRole("ADMIN", "SUPER_ADMIN", "DOCENTE"));
-
-/** Perfil docente del usuario autenticado (si es DOCENTE). */
-async function docenteDelUsuario(userId: string): Promise<string | null> {
-  const docente = await prisma.docente.findUnique({
-    where: { userId },
-    select: { id: true },
-  });
-  return docente?.id ?? null;
-}
 
 /** Escala de letras simple a partir de la nota 0-100. */
 function escalaLetras(calificacion: number): string {

@@ -13,6 +13,7 @@ import { SearchInput } from "@/components/ui/SearchInput";
 import { Pagination } from "@/components/ui/Pagination";
 import { usePagination } from "@/hooks/usePagination";
 import { StepWizard } from "@/components/ui/StepWizard";
+import { useAuth } from "@/lib/auth-context";
 
 interface Estudiante {
   id: string;
@@ -98,6 +99,10 @@ const STEPS = [
 ];
 
 export default function PagosPage() {
+  const { user } = useAuth();
+  // Los docentes registran y editan pagos de sus estudiantes; eliminar
+  // recibos sigue siendo exclusivo del administrador.
+  const esAdmin = user?.role === "ADMIN" || user?.role === "SUPER_ADMIN";
   const [pagos, setPagos] = useState<Pago[]>([]);
   const [estudiantes, setEstudiantes] = useState<Estudiante[]>([]);
   const [libros, setLibros] = useState<LibroOpcion[]>([]);
@@ -875,7 +880,9 @@ export default function PagosPage() {
                   <td className="p-3">
                     <div className="flex gap-3">
                       <button onClick={() => handleEdit(p)} className="text-sm font-medium text-[#1E3A5F] underline-offset-2 hover:underline">Editar</button>
-                      <button onClick={() => handleDelete(p.id)} className="text-sm font-medium text-red-700 underline-offset-2 hover:underline">Eliminar</button>
+                      {esAdmin && (
+                        <button onClick={() => handleDelete(p.id)} className="text-sm font-medium text-red-700 underline-offset-2 hover:underline">Eliminar</button>
+                      )}
                     </div>
                   </td>
                 </tr>

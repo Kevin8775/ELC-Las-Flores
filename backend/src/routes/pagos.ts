@@ -1,16 +1,36 @@
-import { Router } from "express";
+import { Router, type Request } from "express";
 import { prisma } from "../lib/prisma";
 import { requireAuth, requireRole } from "../middleware/auth";
 import { z } from "zod";
 import type { Prisma } from "@prisma/client";
 import { getTarifaSemanal } from "../lib/tarifa";
+import {
+  docenteDelUsuario,
+  estudianteEsDelDocente,
+  estudiantesDelDocente,
+} from "../lib/docente";
 
 export const pagosRouter = Router();
 
 pagosRouter.use(requireAuth);
 
-// Datos financieros: solo administradores, lectura y escritura.
+// Administradores y docentes: el docente solo opera sobre estudiantes de sus
+// grupos (se valida en cada handler con alcanceDocente). Eliminar pagos sigue
+// siendo exclusivo del admin.
 const adminOnly = requireRole("ADMIN", "SUPER_ADMIN");
+const staffOnly = requireRole("ADMIN", "SUPER_ADMIN", "DOCENTE");
+
+type ScopeDocente = { docenteId: string | null } | { error: string };
+
+/** Perfil docente del usuario autenticado cuando su rol es DOCENTE. */
+async function alcanceDocente(req: Request): Promise<ScopeDocente> {
+  if (req.user!.role !== "DOCENTE") return { docenteId: null };
+  const propio = await docenteDelUsuario(req.user!.id);
+  if (!propio) return { error: "Tu cuenta no está vinculada a un perfil docente" };
+  return { docenteId: propio };
+}
+
+const ERROR_ESTUDIANTE_AJENO = "El estudiante no pertenece a tus grupos";
 
 // Nunca devolver el User completo: incluiría passwordHash.
 const userSelect = { id: true, nombre: true, email: true, role: true } as const;
@@ -107,12 +127,21 @@ async function generarRecibo(client: Prisma.TransactionClient | typeof prisma = 
   return `${prefix}${seq}`;
 }
 
-pagosRouter.get("/verificar", adminOnly, async (req, res) => {
+pagosRouter.get("/verificar", staffOnly, async (req, res) => {
   try {
     const { estudianteId, mes, anio, tipoPago } = req.query;
 
     if (!estudianteId || !mes || !anio) {
       return res.status(400).json({ error: "Faltan parametros: estudianteId, mes, anio" });
+    }
+
+    const alcance = await alcanceDocente(req);
+    if ("error" in alcance) return res.status(403).json({ error: alcance.error });
+    if (
+      alcance.docenteId &&
+      !(await estudianteEsDelDocente(String(estudianteId), alcance.docenteId))
+    ) {
+      return res.status(403).json({ error: ERROR_ESTUDIANTE_AJENO });
     }
 
     const mesNum = parseInt(mes as string);
@@ -159,9 +188,17 @@ pagosRouter.get("/verificar", adminOnly, async (req, res) => {
   }
 });
 
-pagosRouter.get("/", adminOnly, async (_req, res) => {
+pagosRouter.get("/", staffOnly, async (req, res) => {
   try {
+    const alcance = await alcanceDocente(req);
+    if ("error" in alcance) return res.status(403).json({ error: alcance.error });
+
+    const where: Prisma.PagoWhereInput = alcance.docenteId
+      ? { estudiante: estudiantesDelDocente(alcance.docenteId) }
+      : {};
+
     const pagos = await prisma.pago.findMany({
+      where,
       include: {
         estudiante: true,
         registradoPor: { select: userSelect },
@@ -176,7 +213,7 @@ pagosRouter.get("/", adminOnly, async (_req, res) => {
   }
 });
 
-pagosRouter.get("/:id", adminOnly, async (req, res) => {
+pagosRouter.get("/:id", staffOnly, async (req, res) => {
   try {
     const pago = await prisma.pago.findUnique({
       where: { id: req.params.id },
@@ -187,6 +224,14 @@ pagosRouter.get("/:id", adminOnly, async (req, res) => {
       },
     });
     if (!pago) return res.status(404).json({ error: "Pago no encontrado" });
+    const alcance = await alcanceDocente(req);
+    if ("error" in alcance) return res.status(403).json({ error: alcance.error });
+    if (
+      alcance.docenteId &&
+      !(await estudianteEsDelDocente(pago.estudianteId, alcance.docenteId))
+    ) {
+      return res.status(403).json({ error: ERROR_ESTUDIANTE_AJENO });
+    }
     res.json({ pago });
   } catch (error) {
     console.error(error);
@@ -194,7 +239,7 @@ pagosRouter.get("/:id", adminOnly, async (req, res) => {
   }
 });
 
-pagosRouter.post("/", adminOnly, async (req, res) => {
+pagosRouter.post("/", staffOnly, async (req, res) => {
   try {
     const parsed = createPagoSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -202,6 +247,14 @@ pagosRouter.post("/", adminOnly, async (req, res) => {
     }
 
     const data = parsed.data;
+    const alcance = await alcanceDocente(req);
+    if ("error" in alcance) return res.status(403).json({ error: alcance.error });
+    if (
+      alcance.docenteId &&
+      !(await estudianteEsDelDocente(data.estudianteId, alcance.docenteId))
+    ) {
+      return res.status(403).json({ error: ERROR_ESTUDIANTE_AJENO });
+    }
     // La tarifa semanal vive en ConfiguracionGeneral (respaldo 125).
     const tarifaSemanal = await getTarifaSemanal();
 
@@ -317,11 +370,21 @@ const batchPagoSchema = z.object({
   pagos: z.array(createPagoSchema).min(1).max(20),
 });
 
-pagosRouter.post("/batch", adminOnly, async (req, res) => {
+pagosRouter.post("/batch", staffOnly, async (req, res) => {
   try {
     const parsed = batchPagoSchema.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({ error: "Datos invalidos", details: parsed.error.flatten() });
+    }
+
+    const alcance = await alcanceDocente(req);
+    if ("error" in alcance) return res.status(403).json({ error: alcance.error });
+    if (alcance.docenteId) {
+      for (const data of parsed.data.pagos) {
+        if (!(await estudianteEsDelDocente(data.estudianteId, alcance.docenteId))) {
+          return res.status(403).json({ error: ERROR_ESTUDIANTE_AJENO });
+        }
+      }
     }
 
     // La tarifa semanal vive en ConfiguracionGeneral (respaldo 125); se
@@ -445,10 +508,19 @@ pagosRouter.post("/batch", adminOnly, async (req, res) => {
   }
 });
 
-pagosRouter.put("/:id", adminOnly, async (req, res) => {
+pagosRouter.put("/:id", staffOnly, async (req, res) => {
   try {
     const existing = await prisma.pago.findUnique({ where: { id: req.params.id } });
     if (!existing) return res.status(404).json({ error: "Pago no encontrado" });
+
+    const alcance = await alcanceDocente(req);
+    if ("error" in alcance) return res.status(403).json({ error: alcance.error });
+    if (
+      alcance.docenteId &&
+      !(await estudianteEsDelDocente(existing.estudianteId, alcance.docenteId))
+    ) {
+      return res.status(403).json({ error: ERROR_ESTUDIANTE_AJENO });
+    }
 
     const parsed = createPagoSchema.partial().safeParse(req.body);
     if (!parsed.success) {
@@ -456,6 +528,14 @@ pagosRouter.put("/:id", adminOnly, async (req, res) => {
     }
 
     const data = parsed.data;
+    if (
+      alcance.docenteId &&
+      data.estudianteId &&
+      data.estudianteId !== existing.estudianteId &&
+      !(await estudianteEsDelDocente(data.estudianteId, alcance.docenteId))
+    ) {
+      return res.status(403).json({ error: ERROR_ESTUDIANTE_AJENO });
+    }
     const tipoPagoFinal = data.tipoPago ?? existing.tipoPago;
     const libroIdFinal = data.libroId !== undefined ? data.libroId : existing.libroId;
     if (tipoPagoFinal === "LIBRO") {
