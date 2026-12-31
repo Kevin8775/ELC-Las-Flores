@@ -14,7 +14,7 @@ import { PhotoRowsSection } from "@/components/landing/PhotoRowsSection";
 
 export default function Home() {
   return (
-    <div className="landing-type min-h-screen bg-[linear-gradient(180deg,#f8fbff_0%,#eef4fb_100%)] text-slate-900">
+    <div className="landing-type elc-landing-bg min-h-screen bg-[linear-gradient(180deg,#f8fbff_0%,#eef4fb_100%)] text-slate-900">
       <LandingHeader />
       <main>
         <HeroSection />

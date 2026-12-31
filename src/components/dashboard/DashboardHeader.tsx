@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronDown, LogOut, Menu, Settings2, User2 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { isAdminRole } from "@/lib/access";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 export function DashboardHeader({ onToggleSidebar }: { onToggleSidebar: () => void }) {
   const { user, logout } = useAuth();
@@ -44,6 +45,8 @@ export function DashboardHeader({ onToggleSidebar }: { onToggleSidebar: () => vo
           <Menu className="h-5 w-5" />
         </button>
 
+        <div className="flex items-center gap-2">
+        <ThemeToggle tone="on-dark" />
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
@@ -58,6 +61,7 @@ export function DashboardHeader({ onToggleSidebar }: { onToggleSidebar: () => vo
           </div>
           <ChevronDown className="h-4 w-4 text-white/70" />
         </button>
+        </div>
 
         {open && (
           <div className="absolute right-4 top-16 w-72 rounded-3xl border border-white/10 bg-[linear-gradient(180deg,#13273f_0%,#1E3A5F_100%)] p-4 text-white shadow-2xl shadow-slate-950/20 md:right-6">

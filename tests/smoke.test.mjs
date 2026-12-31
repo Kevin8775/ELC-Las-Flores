@@ -860,6 +860,41 @@ test("smoke: API de pagos/docentes y E2E del panel", { skip: skipApi }, async (t
         // Dejar hidratar: en la primera compilación de la ruta en dev, hacer
         // click antes de tiempo dispara un submit nativo sin sesión.
         await page.waitForLoadState("networkidle").catch(() => {});
+
+        // ---- modo oscuro (Lote 11): toggle, persistencia y vuelta a claro ----
+        const themeBtn = page.locator("[data-theme-toggle]").first();
+        await check(t2, "tema: botón de modo oscuro visible en login", (await themeBtn.count()) > 0);
+        await themeBtn.click();
+        await page.waitForTimeout(200);
+        const darkTrasClick = await page.evaluate(() => ({
+          dark: document.documentElement.classList.contains("dark"),
+          stored: localStorage.getItem("elc-theme"),
+        }));
+        await check(
+          t2,
+          "tema: click activa dark y guarda preferencia",
+          darkTrasClick.dark && darkTrasClick.stored === "dark",
+          JSON.stringify(darkTrasClick)
+        );
+        await page.reload({ waitUntil: "domcontentloaded" });
+        await page.waitForLoadState("networkidle").catch(() => {});
+        const darkTrasRecarga = await page.evaluate(() =>
+          document.documentElement.classList.contains("dark")
+        );
+        await check(t2, "tema: persiste tras recargar", darkTrasRecarga);
+        await page.locator("[data-theme-toggle]").first().click();
+        await page.waitForTimeout(200);
+        const claroTrasClick = await page.evaluate(() => ({
+          dark: document.documentElement.classList.contains("dark"),
+          stored: localStorage.getItem("elc-theme"),
+        }));
+        await check(
+          t2,
+          "tema: segundo click vuelve a claro",
+          !claroTrasClick.dark && claroTrasClick.stored === "light",
+          JSON.stringify(claroTrasClick)
+        );
+
         await page.fill('input[type="email"]', "admin@elc.edu.ni");
         await page.fill('input[type="password"]', "Admin123*");
         await page.click('button[type="submit"]');
@@ -868,6 +903,18 @@ test("smoke: API de pagos/docentes y E2E del panel", { skip: skipApi }, async (t
           .then(() => true)
           .catch(() => false);
         await check(t2, "frontend: login → /dashboard", okLogin, page.url());
+
+        // ---- dashboard: toggle de tema también en el panel ----
+        const headerThemeBtn = page.locator("[data-theme-toggle]").first();
+        await check(t2, "tema: botón visible en el panel", (await headerThemeBtn.count()) > 0);
+        await headerThemeBtn.click();
+        await page.waitForTimeout(250);
+        const panelDark = await page.evaluate(() => document.documentElement.classList.contains("dark"));
+        await check(t2, "tema: toggle activa dark en el panel", panelDark);
+        await page.locator("[data-theme-toggle]").first().click();
+        await page.waitForTimeout(250);
+        const panelLight = await page.evaluate(() => !document.documentElement.classList.contains("dark"));
+        await check(t2, "tema: toggle vuelve a claro en el panel", panelLight);
 
         // ---- dashboard: alertas, gráficas SVG y métricas ----
         await page.waitForLoadState("networkidle").catch(() => {});
@@ -1015,6 +1062,26 @@ test("smoke: API de pagos/docentes y E2E del panel", { skip: skipApi }, async (t
         }
 
         await check(t2, "sin errores JS", errors.length === 0, errors.slice(0, 2).join(" | "));
+
+        // ---- landing: el botón de tema aplica dark con wipe ----
+        await page.goto(`${FRONT}/`, { waitUntil: "domcontentloaded" });
+        await page.waitForLoadState("networkidle").catch(() => {});
+        await page.waitForTimeout(800);
+        const landingThemeBtn = page.locator("[data-theme-toggle]").first();
+        await check(t2, "tema: botón visible en landing", (await landingThemeBtn.count()) > 0);
+        await landingThemeBtn.click();
+        await page.waitForTimeout(250);
+        const landingDark = await page.evaluate(() => document.documentElement.classList.contains("dark"));
+        const landingToggleLabel = await page
+          .locator("[data-theme-toggle]")
+          .first()
+          .getAttribute("aria-label");
+        await check(
+          t2,
+          "tema: landing cambia a dark y actualiza etiqueta accesible",
+          landingDark && landingToggleLabel === "Activar modo claro",
+          `dark=${landingDark} label=${landingToggleLabel}`
+        );
         await ctx.close();
       } finally {
         await browser.close();

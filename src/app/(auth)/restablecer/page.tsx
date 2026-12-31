@@ -4,6 +4,7 @@ import { FormEvent, Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { apiPost } from "@/lib/api";
 import { toast } from "sonner";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 function RestablecerContent() {
   const params = useSearchParams();
@@ -16,6 +17,7 @@ function RestablecerContent() {
   if (!token) {
     return (
       <main className="min-h-screen grid place-items-center bg-slate-100 p-4">
+        <ThemeToggle className="fixed right-4 top-4 z-20" />
         <p className="text-slate-500">Enlace de recuperacion invalido o incompleto.</p>
       </main>
     );
@@ -41,6 +43,7 @@ function RestablecerContent() {
 
   return (
     <main className="min-h-screen grid place-items-center bg-slate-100 p-4">
+      <ThemeToggle className="fixed right-4 top-4 z-20" />
       <section className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
         <h1 className="text-center font-serif text-2xl font-bold text-[#1E3A5F]">Restablecer contrasena</h1>
         <p className="mt-2 text-center text-sm text-slate-500">Elige una nueva contrasena para tu cuenta.</p>

@@ -7,6 +7,7 @@ import { FormEvent, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { homeForRole } from "@/lib/access";
 import { Eye, EyeOff } from "lucide-react";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -52,6 +53,7 @@ export default function LoginPage() {
 
   return (
     <main className="min-h-screen grid place-items-center bg-slate-100 p-4">
+      <ThemeToggle className="fixed right-4 top-4 z-20" />
       <section className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
         <div className="mb-8 text-center">
           <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl bg-slate-100">

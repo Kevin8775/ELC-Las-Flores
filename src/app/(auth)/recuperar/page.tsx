@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { apiPost } from "@/lib/api";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 export default function RecuperarPage() {
   const [email, setEmail] = useState("");
@@ -24,6 +25,7 @@ export default function RecuperarPage() {
 
   return (
     <main className="min-h-screen grid place-items-center bg-slate-100 p-4">
+      <ThemeToggle className="fixed right-4 top-4 z-20" />
       <section className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
         <h1 className="text-center font-serif text-2xl font-bold text-[#1E3A5F]">Recuperar contrasena</h1>
         <p className="mt-2 text-center text-sm text-slate-500">

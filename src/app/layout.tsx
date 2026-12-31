@@ -72,8 +72,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={`${lato.variable} ${merriweather.variable} ${karla.variable} h-full antialiased`} data-scroll-behavior="smooth">
+    <html lang="es" suppressHydrationWarning className={`${lato.variable} ${merriweather.variable} ${karla.variable} h-full antialiased`} data-scroll-behavior="smooth">
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){try{var k='elc-theme',s=localStorage.getItem(k),m=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches,d=s?s==='dark':m;if(d){document.documentElement.classList.add('dark');document.documentElement.style.colorScheme='dark';}}catch(e){}})();",
+          }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
