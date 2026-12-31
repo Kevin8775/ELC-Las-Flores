@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 import { api } from "@/lib/api";
 import { Loader2, Megaphone, Plus, Trash2, X } from "lucide-react";
@@ -13,6 +13,9 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { Button } from "@/components/ui/Button";
+import { SearchInput } from "@/components/ui/SearchInput";
+import { Pagination } from "@/components/ui/Pagination";
+import { usePagination } from "@/hooks/usePagination";
 
 type NoticiaImagen = {
   id: string;
@@ -51,6 +54,18 @@ export default function NoticiasAdminPage() {
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
+  const [busqueda, setBusqueda] = useState("");
+  const [categoria, setCategoria] = useState("");
+
+  const filtrados = useMemo(() => {
+    const q = busqueda.trim().toLowerCase();
+    return items.filter((n) => {
+      if (categoria && n.categoria !== categoria) return false;
+      if (!q) return true;
+      return [n.titulo, n.contenido].some((v) => v.toLowerCase().includes(q));
+    });
+  }, [items, busqueda, categoria]);
+  const { page, setPage, pageItems, totalItems, pageSize } = usePagination(filtrados, 8);
 
   const load = () => {
     api<{ noticias: Noticia[] }>("/noticias")
@@ -192,6 +207,32 @@ export default function NoticiasAdminPage() {
         />
       )}
 
+      <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_12rem]">
+        <SearchInput
+          value={busqueda}
+          onChange={(v) => {
+            setBusqueda(v);
+            setPage(1);
+          }}
+          label="Buscar noticia"
+          placeholder="Buscar por título o contenido..."
+        />
+        <select
+          value={categoria}
+          onChange={(e) => {
+            setCategoria(e.target.value);
+            setPage(1);
+          }}
+          aria-label="Filtrar por categoría"
+          className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
+        >
+          <option value="">Todas las categorías</option>
+          {CATEGORIAS.map((c) => (
+            <option key={c.value} value={c.value}>{c.label}</option>
+          ))}
+        </select>
+      </div>
+
       {loading ? (
         <div className="mt-8 flex justify-center">
           <Loader2 className="h-6 w-6 animate-spin text-[#1E3A5F]" />
@@ -204,7 +245,12 @@ export default function NoticiasAdminPage() {
               <p className="mt-3 text-sm text-slate-500">No hay noticias aun. Crea la primera.</p>
             </div>
           )}
-          {items.map((n) => (
+          {items.length > 0 && filtrados.length === 0 && (
+            <div className="elc-card border-dashed p-8 text-center text-sm text-slate-400">
+              Sin resultados para la búsqueda
+            </div>
+          )}
+          {pageItems.map((n) => (
             <div key={n.id} className="elc-card flex items-start justify-between gap-4 p-5">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
@@ -239,6 +285,11 @@ export default function NoticiasAdminPage() {
               </button>
             </div>
           ))}
+          {totalItems > pageSize && (
+            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+              <Pagination page={page} pageSize={pageSize} totalItems={totalItems} onPageChange={setPage} />
+            </div>
+          )}
         </div>
       )}
     </main>

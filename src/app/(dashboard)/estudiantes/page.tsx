@@ -11,6 +11,8 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
 import { SearchInput } from "@/components/ui/SearchInput";
+import { Pagination } from "@/components/ui/Pagination";
+import { usePagination } from "@/hooks/usePagination";
 import { useEstudiantes, type GrupoDisponible } from "@/hooks/useEstudiantes";
 
 const step1Schema = z.object({
@@ -152,6 +154,7 @@ export default function EstudiantesPage() {
       )
     );
   }, [estudiantes, busqueda]);
+  const { page, setPage, pageItems, totalItems, pageSize } = usePagination(filtrados, 10);
 
   const defaultValues = useMemo(() => {
     if (editingEstudiante) {
@@ -222,19 +225,32 @@ export default function EstudiantesPage() {
   return (
     <main>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Gestion de estudiantes</h1>
+        <div>
+          <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Gestión de estudiantes</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Expediente académico, contacto y tutor de cada estudiante
+          </p>
+        </div>
         <Button onClick={() => { setEditingId(null); setShowForm(true); }}>
           Nuevo estudiante
         </Button>
       </div>
 
-      <div className="mt-4 max-w-sm">
-        <SearchInput
-          value={busqueda}
-          onChange={setBusqueda}
-          label="Buscar estudiante"
-          placeholder="Buscar por nombre, matrícula, nivel o turno..."
-        />
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="w-full max-w-sm">
+          <SearchInput
+            value={busqueda}
+            onChange={(v) => {
+              setBusqueda(v);
+              setPage(1);
+            }}
+            label="Buscar estudiante"
+            placeholder="Buscar por nombre, matrícula, nivel o turno..."
+          />
+        </div>
+        <span className="text-xs font-medium text-slate-400">
+          {totalItems} estudiante{totalItems === 1 ? "" : "s"}
+        </span>
       </div>
 
       {showForm && (
@@ -254,41 +270,56 @@ export default function EstudiantesPage() {
           <Loader2 className="h-6 w-6 animate-spin text-[#1E3A5F]" />
         </div>
       ) : (
-        <div className="elc-card mt-6 overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left">
-              <tr>
-                <th scope="col" className="p-3">Matricula</th>
-                <th scope="col" className="p-3">Nombre</th>
-                <th scope="col" className="p-3">Nivel</th>
-                <th scope="col" className="p-3">Turno</th>
-                <th scope="col" className="p-3">Estado</th>
-                <th scope="col" className="p-3">Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtrados.map((e) => (
-                <tr key={e.id} className="border-t border-slate-200">
-                  <td className="p-3">{e.numeroMatricula}</td>
-                  <td className="p-3">{e.nombre}</td>
-                  <td className="p-3">{e.nivel}</td>
-                  <td className="p-3">{e.turno}</td>
-                  <td className="p-3">{e.estado}</td>
-                  <td className="flex gap-2 p-3">
-                    <button onClick={() => { setEditingId(e.id); setShowForm(true); }} className="text-sm text-blue-700 underline">Editar</button>
-                    <button onClick={() => handleDelete(e.id)} className="text-sm text-red-700 underline">Eliminar</button>
-                  </td>
-                </tr>
-              ))}
-              {filtrados.length === 0 && (
+        <div className="elc-card mt-6 overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-slate-50 text-left">
                 <tr>
-                  <td colSpan={6} className="p-6 text-center text-slate-400">
-                    {estudiantes.length === 0 ? "No hay estudiantes registrados" : "Sin resultados para la búsqueda"}
-                  </td>
+                  <th scope="col" className="p-3">Matrícula</th>
+                  <th scope="col" className="p-3">Nombre</th>
+                  <th scope="col" className="p-3">Nivel</th>
+                  <th scope="col" className="p-3">Turno</th>
+                  <th scope="col" className="p-3">Estado</th>
+                  <th scope="col" className="p-3">Acciones</th>
                 </tr>
-              )}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {pageItems.map((e) => (
+                  <tr key={e.id} className="border-t border-slate-200">
+                    <td className="p-3 font-mono text-xs">{e.numeroMatricula}</td>
+                    <td className="p-3 font-medium">{e.nombre}</td>
+                    <td className="p-3">{e.nivel}</td>
+                    <td className="p-3">{e.turno}</td>
+                    <td className="p-3">
+                      <span
+                        className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
+                          e.estado === "ACTIVO"
+                            ? "bg-emerald-100 text-emerald-800"
+                            : "bg-slate-100 text-slate-600"
+                        }`}
+                      >
+                        {e.estado}
+                      </span>
+                    </td>
+                    <td className="p-3">
+                      <div className="flex gap-3">
+                        <button onClick={() => { setEditingId(e.id); setShowForm(true); }} className="text-sm font-medium text-[#1E3A5F] underline-offset-2 hover:underline">Editar</button>
+                        <button onClick={() => handleDelete(e.id)} className="text-sm font-medium text-red-700 underline-offset-2 hover:underline">Eliminar</button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+                {filtrados.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="p-6 text-center text-slate-400">
+                      {estudiantes.length === 0 ? "No hay estudiantes registrados" : "Sin resultados para la búsqueda"}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          <Pagination page={page} pageSize={pageSize} totalItems={totalItems} onPageChange={setPage} />
         </div>
       )}
     </main>

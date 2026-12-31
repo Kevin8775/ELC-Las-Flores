@@ -10,6 +10,8 @@ import { GrupoFormModal } from "@/components/grupo/GrupoFormModal";
 import { TeacherWarningModal } from "@/components/grupo/TeacherWarningModal";
 import { Button } from "@/components/ui/Button";
 import { SearchInput } from "@/components/ui/SearchInput";
+import { Pagination } from "@/components/ui/Pagination";
+import { usePagination } from "@/hooks/usePagination";
 import {
   useGrupos,
   type Grupo,
@@ -59,6 +61,7 @@ export default function GruposPage() {
       )
     );
   }, [grupos, busqueda]);
+  const { page, setPage, pageItems, totalItems, pageSize } = usePagination(filtrados, 9);
 
   const handleAssignClick = (grupo: Grupo) => {
     setSelectedGrupo(grupo);
@@ -165,13 +168,21 @@ export default function GruposPage() {
         )}
       </div>
 
-      <div className="mt-4 max-w-sm">
-        <SearchInput
-          value={busqueda}
-          onChange={setBusqueda}
-          label="Buscar grupo"
-          placeholder="Buscar por nombre, nivel, turno o docente..."
-        />
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="w-full max-w-sm">
+          <SearchInput
+            value={busqueda}
+            onChange={(v) => {
+              setBusqueda(v);
+              setPage(1);
+            }}
+            label="Buscar grupo"
+            placeholder="Buscar por nombre, nivel, turno o docente..."
+          />
+        </div>
+        <span className="text-xs font-medium text-slate-400">
+          {totalItems} grupo{totalItems === 1 ? "" : "s"}
+        </span>
       </div>
 
       {grupos.length === 0 && (
@@ -189,7 +200,7 @@ export default function GruposPage() {
       )}
 
       <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {filtrados.map((grupo) => (
+        {pageItems.map((grupo) => (
           <div
             key={grupo.id}
             className="elc-card overflow-hidden transition-shadow hover:shadow-md"
@@ -289,6 +300,12 @@ export default function GruposPage() {
           </div>
         ))}
       </div>
+
+      {totalItems > pageSize && (
+        <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+          <Pagination page={page} pageSize={pageSize} totalItems={totalItems} onPageChange={setPage} />
+        </div>
+      )}
 
       {/* Crear / editar grupo */}
       <GrupoFormModal

@@ -12,6 +12,8 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
 import { SearchInput } from "@/components/ui/SearchInput";
+import { Pagination } from "@/components/ui/Pagination";
+import { usePagination } from "@/hooks/usePagination";
 
 interface Docente {
   id: string;
@@ -77,6 +79,7 @@ export default function DocentesPage() {
       )
     );
   }, [docentes, busqueda]);
+  const { page, setPage, pageItems, totalItems, pageSize } = usePagination(filtrados, 10);
 
   useEffect(() => {
     api<{ docentes: Docente[] }>("/docentes")
@@ -152,19 +155,30 @@ export default function DocentesPage() {
   return (
     <main>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Gestion de docentes</h1>
+        <div>
+          <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Gestión de docentes</h1>
+          <p className="mt-1 text-sm text-slate-500">Personal docente y sus datos de contacto</p>
+        </div>
         <Button onClick={() => { setEditingId(null); setShowForm(true); }}>
           Nuevo docente
         </Button>
       </div>
 
-      <div className="mt-4 max-w-sm">
-        <SearchInput
-          value={busqueda}
-          onChange={setBusqueda}
-          label="Buscar docente"
-          placeholder="Buscar por nombre, correo o especialidad..."
-        />
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="w-full max-w-sm">
+          <SearchInput
+            value={busqueda}
+            onChange={(v) => {
+              setBusqueda(v);
+              setPage(1);
+            }}
+            label="Buscar docente"
+            placeholder="Buscar por nombre, correo o especialidad..."
+          />
+        </div>
+        <span className="text-xs font-medium text-slate-400">
+          {totalItems} docente{totalItems === 1 ? "" : "s"}
+        </span>
       </div>
 
       {showForm && (
@@ -184,39 +198,54 @@ export default function DocentesPage() {
           <Loader2 className="h-6 w-6 animate-spin text-[#1E3A5F]" />
         </div>
       ) : (
-        <div className="elc-card mt-6 overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left">
-              <tr>
-                <th scope="col" className="p-3">Nombre</th>
-                <th scope="col" className="p-3">Correo</th>
-                <th scope="col" className="p-3">Especialidad</th>
-                <th scope="col" className="p-3">Estado</th>
-                <th scope="col" className="p-3">Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtrados.map((d) => (
-                <tr key={d.id} className="border-t border-slate-200">
-                  <td className="p-3">{d.nombre}</td>
-                  <td className="p-3">{d.correoElectronico}</td>
-                  <td className="p-3">{d.especialidad ?? "-"}</td>
-                  <td className="p-3">{d.estado}</td>
-                  <td className="flex gap-2 p-3">
-                    <button onClick={() => { setEditingId(d.id); setShowForm(true); }} className="text-sm text-blue-700 underline">Editar</button>
-                    <button onClick={() => handleDelete(d.id)} className="text-sm text-red-700 underline">Eliminar</button>
-                  </td>
-                </tr>
-              ))}
-              {filtrados.length === 0 && (
+        <div className="elc-card mt-6 overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-slate-50 text-left">
                 <tr>
-                  <td colSpan={5} className="p-6 text-center text-slate-400">
-                    {docentes.length === 0 ? "No hay docentes registrados" : "Sin resultados para la búsqueda"}
-                  </td>
+                  <th scope="col" className="p-3">Nombre</th>
+                  <th scope="col" className="p-3">Correo</th>
+                  <th scope="col" className="p-3">Especialidad</th>
+                  <th scope="col" className="p-3">Estado</th>
+                  <th scope="col" className="p-3">Acciones</th>
                 </tr>
-              )}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {pageItems.map((d) => (
+                  <tr key={d.id} className="border-t border-slate-200">
+                    <td className="p-3 font-medium">{d.nombre}</td>
+                    <td className="p-3">{d.correoElectronico}</td>
+                    <td className="p-3">{d.especialidad ?? "—"}</td>
+                    <td className="p-3">
+                      <span
+                        className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
+                          d.estado === "ACTIVO"
+                            ? "bg-emerald-100 text-emerald-800"
+                            : "bg-slate-100 text-slate-600"
+                        }`}
+                      >
+                        {d.estado}
+                      </span>
+                    </td>
+                    <td className="p-3">
+                      <div className="flex gap-3">
+                        <button onClick={() => { setEditingId(d.id); setShowForm(true); }} className="text-sm font-medium text-[#1E3A5F] underline-offset-2 hover:underline">Editar</button>
+                        <button onClick={() => handleDelete(d.id)} className="text-sm font-medium text-red-700 underline-offset-2 hover:underline">Eliminar</button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+                {filtrados.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="p-6 text-center text-slate-400">
+                      {docentes.length === 0 ? "No hay docentes registrados" : "Sin resultados para la búsqueda"}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          <Pagination page={page} pageSize={pageSize} totalItems={totalItems} onPageChange={setPage} />
         </div>
       )}
     </main>

@@ -8,6 +8,8 @@ import { useAuth } from "@/lib/auth-context";
 import { confirmAction } from "@/lib/confirm";
 import { Button } from "@/components/ui/Button";
 import { SearchInput } from "@/components/ui/SearchInput";
+import { Pagination } from "@/components/ui/Pagination";
+import { usePagination } from "@/hooks/usePagination";
 import {
   UsuarioFormModal,
   type EstudianteSinCuenta,
@@ -79,6 +81,7 @@ export default function UsuariosPage() {
       )
     );
   }, [usuarios, busqueda]);
+  const { page, setPage, pageItems, totalItems, pageSize } = usePagination(filtrados, 10);
 
   const handleSubmit = async (data: UsuarioFormData, id: string | null) => {
     if (id) {
@@ -142,19 +145,28 @@ export default function UsuariosPage() {
         </Button>
       </div>
 
-      <div className="mt-4 max-w-sm">
-        <SearchInput
-          value={busqueda}
-          onChange={setBusqueda}
-          label="Buscar usuario"
-          placeholder="Buscar por nombre, correo o rol..."
-        />
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="w-full max-w-sm">
+          <SearchInput
+            value={busqueda}
+            onChange={(v) => {
+              setBusqueda(v);
+              setPage(1);
+            }}
+            label="Buscar usuario"
+            placeholder="Buscar por nombre, correo o rol..."
+          />
+        </div>
+        <span className="text-xs font-medium text-slate-400">
+          {totalItems} usuario{totalItems === 1 ? "" : "s"}
+        </span>
       </div>
 
       {loading ? (
         <p className="mt-6 text-sm text-slate-400">Cargando usuarios...</p>
       ) : (
-        <div className="elc-card mt-6 overflow-x-auto">
+        <div className="elc-card mt-6 overflow-hidden">
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left">
               <tr>
@@ -167,7 +179,7 @@ export default function UsuariosPage() {
               </tr>
             </thead>
             <tbody>
-              {filtrados.map((u) => {
+              {pageItems.map((u) => {
                 const esPropia = u.id === user?.id;
                 const vinculo = u.estudiante
                   ? `${u.estudiante.nombre} (${u.estudiante.numeroMatricula})`
@@ -228,6 +240,8 @@ export default function UsuariosPage() {
               )}
             </tbody>
           </table>
+          </div>
+          <Pagination page={page} pageSize={pageSize} totalItems={totalItems} onPageChange={setPage} />
         </div>
       )}
 

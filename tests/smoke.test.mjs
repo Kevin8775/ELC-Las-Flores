@@ -805,6 +805,41 @@ test("smoke: API de pagos/docentes y E2E del panel", { skip: skipApi }, async (t
       }
     }
 
+    // ---------- L. dashboard ampliado (Lote 10) ----------
+    {
+      const resumen = await hit("GET", "/dashboard/summary", token);
+      const d = resumen.data;
+      await check(
+        t,
+        "dashboard: resumen incluye stats, gráficas y alertas",
+        resumen.status === 200 &&
+          typeof d?.stats?.ingresosMes === "number" &&
+          typeof d?.stats?.ingresosMesAnterior === "number" &&
+          Array.isArray(d?.graficas?.ingresosPorMes) &&
+          d.graficas.ingresosPorMes.length === 6 &&
+          typeof d?.graficas?.estudiantesPorNivel === "object" &&
+          typeof d?.graficas?.pagosPorEstado === "object" &&
+          typeof d?.alertas?.pagosVencidos === "number" &&
+          typeof d?.alertas?.pagosPorVencer === "number" &&
+          typeof d?.alertas?.estudiantesSinGrupo === "number" &&
+          typeof d?.alertas?.docentesSinGrupos === "number",
+        `${resumen.status} ${JSON.stringify(d?.graficas || {})}`
+      );
+      const meses = (d?.graficas?.ingresosPorMes || []).map((m) => m.mes);
+      await check(
+        t,
+        "dashboard: serie de ingresos de 6 meses consecutivos",
+        meses.length === 6 && meses.every((m) => /^\d{4}-\d{2}$/.test(m)) && meses[5] === meses.slice().sort()[5],
+        meses.join(",")
+      );
+      await check(
+        t,
+        "dashboard: alertas con montos numéricos",
+        typeof d?.alertas?.montoVencido === "number" && d.alertas.montoVencido >= 0,
+        String(d?.alertas?.montoVencido)
+      );
+    }
+
     // ---------- invariantes generales ----------
     const all = await hit("GET", "/pagos", token);
     const over = (all.data?.pagos || []).filter(
@@ -833,6 +868,21 @@ test("smoke: API de pagos/docentes y E2E del panel", { skip: skipApi }, async (t
           .then(() => true)
           .catch(() => false);
         await check(t2, "frontend: login → /dashboard", okLogin, page.url());
+
+        // ---- dashboard: alertas, gráficas SVG y métricas ----
+        await page.waitForLoadState("networkidle").catch(() => {});
+        await page.waitForTimeout(1000);
+        const dashAlertas = await page.getByRole("heading", { name: "Alertas" }).count();
+        const dashSvgs = await page.locator('main svg[role="img"]').count();
+        const dashIngresos = await page.getByText("Ingresos últimos 6 meses").count();
+        const dashNiveles = await page.getByText("Estudiantes por nivel").count();
+        const dashEstados = await page.getByText("Pagos por estado").count();
+        await check(
+          t2,
+          "dashboard: sección de alertas, 2 gráficas SVG y desglose de pagos",
+          dashAlertas > 0 && dashSvgs >= 2 && dashIngresos > 0 && dashNiveles > 0 && dashEstados > 0,
+          `alertas=${dashAlertas} svgs=${dashSvgs} ingresos=${dashIngresos} niveles=${dashNiveles} estados=${dashEstados}`
+        );
 
         // ---- grupos: el admin ve el boton de crear y las tarjetas con nombre ----
         await page.goto(`${FRONT}/grupos`, { waitUntil: "domcontentloaded" });

@@ -10,6 +10,8 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 import { SearchInput } from "@/components/ui/SearchInput";
+import { Pagination } from "@/components/ui/Pagination";
+import { usePagination } from "@/hooks/usePagination";
 import { StepWizard } from "@/components/ui/StepWizard";
 
 interface Estudiante {
@@ -114,11 +116,15 @@ export default function PagosPage() {
     };
   }, []);
 
-  const estudiantesFiltrados = estudiantes.filter(
-    (e) =>
-      e.nombre.toLowerCase().includes(busquedaEstudiante.toLowerCase()) ||
-      e.numeroMatricula.toLowerCase().includes(busquedaEstudiante.toLowerCase())
-  );
+  const estudiantesFiltrados = useMemo(() => {
+    const q = busquedaEstudiante.trim().toLowerCase();
+    if (!q) return estudiantes;
+    return estudiantes.filter(
+      (e) =>
+        e.nombre.toLowerCase().includes(q) ||
+        e.numeroMatricula.toLowerCase().includes(q)
+    );
+  }, [estudiantes, busquedaEstudiante]);
 
   const pagosFiltrados = useMemo(() => {
     const q = busquedaPago.trim().toLowerCase();
@@ -134,6 +140,7 @@ export default function PagosPage() {
       ].some((v) => v.toLowerCase().includes(q))
     );
   }, [pagos, busquedaPago]);
+  const { page, setPage, pageItems, totalItems, pageSize } = usePagination(pagosFiltrados, 10);
 
   const pagosSemanalesDelMes = verificacion?.pagosExistentes.filter((p) => p.tipoPago === "SEMANAL" && p.estadoPago !== "PENDIENTE") ?? [];
 
@@ -428,7 +435,10 @@ export default function PagosPage() {
   return (
     <main>
       <div className="flex items-center justify-between">
-        <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Gestion de pagos</h1>
+        <div>
+          <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Gestión de pagos</h1>
+          <p className="mt-1 text-sm text-slate-500">Registro de pagos mensuales y semanales por estudiante</p>
+        </div>
         <Button variant="accent" onClick={() => { setShowForm(true); setEditingId(null); setForm(defaultForm); setVerificacion(null); setBusquedaEstudiante(""); setSelectedSaturdays(new Set()); setCurrentStep(0); }}>
           Registrar pago
         </Button>
@@ -743,13 +753,21 @@ export default function PagosPage() {
         </StepWizard>
       )}
 
-      <div className="mt-4 max-w-sm">
-        <SearchInput
-          value={busquedaPago}
-          onChange={setBusquedaPago}
-          label="Buscar pago"
-          placeholder="Buscar por recibo, estudiante, concepto o estado..."
-        />
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="w-full max-w-sm">
+          <SearchInput
+            value={busquedaPago}
+            onChange={(v) => {
+              setBusquedaPago(v);
+              setPage(1);
+            }}
+            label="Buscar pago"
+            placeholder="Buscar por recibo, estudiante, concepto o estado..."
+          />
+        </div>
+        <span className="text-xs font-medium text-slate-400">
+          {totalItems} pago{totalItems === 1 ? "" : "s"}
+        </span>
       </div>
 
       {loading ? (
@@ -757,53 +775,58 @@ export default function PagosPage() {
           <Loader2 className="h-6 w-6 animate-spin text-[#1E3A5F]" />
         </div>
       ) : (
-      <div className="elc-card mt-6 overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-left">
-            <tr>
-              <th scope="col" className="p-3">Recibo</th>
-              <th scope="col" className="p-3">Estudiante</th>
-              <th scope="col" className="p-3">Concepto</th>
-              <th scope="col" className="p-3">Monto</th>
-              <th scope="col" className="p-3">Pagado</th>
-              <th scope="col" className="p-3">Saldo</th>
-              <th scope="col" className="p-3">Estado</th>
-              <th scope="col" className="p-3">Metodo</th>
-              <th scope="col" className="p-3">Fecha</th>
-              <th scope="col" className="p-3">Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            {pagosFiltrados.map((p) => (
-              <tr key={p.id} className="border-t border-slate-200">
-                <td className="p-3 font-mono text-xs">{p.recibo}</td>
-                <td className="p-3">{p.estudiante?.nombre ?? "-"}</td>
-                <td className="p-3">{p.concepto}</td>
-                <td className="p-3">{formatMoney(p.monto)}</td>
-                <td className="p-3">{formatMoney(p.montoPagado)}</td>
-                <td className="p-3">{formatMoney(p.saldo)}</td>
-                <td className="p-3">
-                  <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${estadoColors[p.estadoPago] ?? "bg-slate-100 text-slate-800"}`}>
-                    {p.estadoPago}
-                  </span>
-                </td>
-                <td className="p-3 text-xs">{p.metodoPago}</td>
-                <td className="p-3 text-xs">{formatDate(p.fechaPago)}</td>
-                <td className="flex gap-2 p-3">
-                  <button onClick={() => handleEdit(p)} className="text-sm text-blue-700 underline">Editar</button>
-                  <button onClick={() => handleDelete(p.id)} className="text-sm text-red-700 underline">Eliminar</button>
-                </td>
-              </tr>
-            ))}
-            {pagosFiltrados.length === 0 && (
+      <div className="elc-card mt-6 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-slate-50 text-left">
               <tr>
-                <td colSpan={10} className="p-6 text-center text-slate-400">
-                  {pagos.length === 0 ? "No hay pagos registrados" : "Sin resultados para la búsqueda"}
-                </td>
+                <th scope="col" className="p-3">Recibo</th>
+                <th scope="col" className="p-3">Estudiante</th>
+                <th scope="col" className="p-3">Concepto</th>
+                <th scope="col" className="p-3">Monto</th>
+                <th scope="col" className="p-3">Pagado</th>
+                <th scope="col" className="p-3">Saldo</th>
+                <th scope="col" className="p-3">Estado</th>
+                <th scope="col" className="p-3">Método</th>
+                <th scope="col" className="p-3">Fecha</th>
+                <th scope="col" className="p-3">Acciones</th>
               </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {pageItems.map((p) => (
+                <tr key={p.id} className="border-t border-slate-200">
+                  <td className="p-3 font-mono text-xs">{p.recibo}</td>
+                  <td className="p-3">{p.estudiante?.nombre ?? "-"}</td>
+                  <td className="p-3">{p.concepto}</td>
+                  <td className="p-3">{formatMoney(p.monto)}</td>
+                  <td className="p-3">{formatMoney(p.montoPagado)}</td>
+                  <td className="p-3">{formatMoney(p.saldo)}</td>
+                  <td className="p-3">
+                    <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${estadoColors[p.estadoPago] ?? "bg-slate-100 text-slate-800"}`}>
+                      {p.estadoPago}
+                    </span>
+                  </td>
+                  <td className="p-3 text-xs">{p.metodoPago}</td>
+                  <td className="p-3 text-xs">{formatDate(p.fechaPago)}</td>
+                  <td className="p-3">
+                    <div className="flex gap-3">
+                      <button onClick={() => handleEdit(p)} className="text-sm font-medium text-[#1E3A5F] underline-offset-2 hover:underline">Editar</button>
+                      <button onClick={() => handleDelete(p.id)} className="text-sm font-medium text-red-700 underline-offset-2 hover:underline">Eliminar</button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {pagosFiltrados.length === 0 && (
+                <tr>
+                  <td colSpan={10} className="p-6 text-center text-slate-400">
+                    {pagos.length === 0 ? "No hay pagos registrados" : "Sin resultados para la búsqueda"}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <Pagination page={page} pageSize={pageSize} totalItems={totalItems} onPageChange={setPage} />
       </div>
       )}
     </main>
