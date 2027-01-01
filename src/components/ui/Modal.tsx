@@ -74,7 +74,7 @@ export function Modal({ open, onClose, title, children, className }: ModalProps)
         aria-label={title}
         tabIndex={-1}
         className={cn(
-          "max-h-[90vh] w-full overflow-y-auto rounded-xl bg-white p-6 shadow-2xl outline-none",
+          "max-h-[90vh] w-full overflow-y-auto rounded-xl bg-surface-raised p-6 shadow-2xl outline-none",
           className
         )}
         onClick={(e) => e.stopPropagation()}
@@ -85,7 +85,7 @@ export function Modal({ open, onClose, title, children, className }: ModalProps)
             <button
               onClick={handleBackdrop}
               aria-label="Cerrar"
-              className="rounded-md bg-slate-200 px-3 py-1 text-sm hover:bg-slate-300"
+              className="rounded-md bg-surface-strong px-3 py-1 text-sm hover:bg-surface-stronger"
             >
               <X className="h-4 w-4" />
             </button>

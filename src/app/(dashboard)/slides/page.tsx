@@ -83,7 +83,7 @@ export default function SlidesAdminPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Carrusel</h1>
-          <p className="mt-1 text-sm text-slate-500">Administra las imágenes del carrusel principal</p>
+          <p className="mt-1 text-sm text-ink-subtle">Administra las imágenes del carrusel principal</p>
         </div>
         <button
           type="button"
@@ -100,13 +100,13 @@ export default function SlidesAdminPage() {
           <h2 className="text-lg font-bold text-[#1E3A5F]">Nueva imagen</h2>
           <div className="mt-5 space-y-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Imagen</label>
+              <label className="block text-sm font-medium text-ink-mid mb-1">Imagen</label>
               <input
                 type="file"
                 accept="image/*"
                 onChange={handleFileChange}
                 required
-                className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10 file:mr-4 file:rounded-lg file:border-0 file:bg-[#1E3A5F] file:px-3 file:py-1 file:text-sm file:text-white file:font-semibold hover:file:bg-[#2E5587]"
+                className="w-full rounded-xl border border-line px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10 file:mr-4 file:rounded-lg file:border-0 file:bg-[#1E3A5F] file:px-3 file:py-1 file:text-sm file:text-white file:font-semibold hover:file:bg-[#2E5587]"
               />
             </div>
             {preview && (
@@ -119,7 +119,7 @@ export default function SlidesAdminPage() {
               placeholder="Texto alternativo (opcional)"
               value={alt}
               onChange={(e) => setAlt(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
+              className="w-full rounded-xl border border-line px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
             />
             <button
               type="submit"
@@ -141,7 +141,7 @@ export default function SlidesAdminPage() {
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {slides.length === 0 && (
             <div className="elc-card col-span-full p-8 text-center">
-              <p className="text-sm text-slate-500">No hay imágenes en el carrusel. Agrega la primera.</p>
+              <p className="text-sm text-ink-subtle">No hay imágenes en el carrusel. Agrega la primera.</p>
             </div>
           )}
           {slides.map((slide) => (
@@ -151,8 +151,8 @@ export default function SlidesAdminPage() {
               </div>
               <div className="flex items-center justify-between p-4">
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-slate-900 truncate">{slide.alt || "Sin descripción"}</p>
-                  <p className="text-xs text-slate-400">Orden: {slide.orden}</p>
+                  <p className="text-sm font-medium text-ink truncate">{slide.alt || "Sin descripción"}</p>
+                  <p className="text-xs text-ink-faint">Orden: {slide.orden}</p>
                 </div>
                 <button
                   type="button"

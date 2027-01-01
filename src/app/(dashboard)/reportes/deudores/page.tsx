@@ -46,7 +46,7 @@ interface Respuesta {
 }
 
 const ESTADO_BADGE: Record<string, string> = {
-  PENDIENTE: "bg-slate-100 text-slate-600",
+  PENDIENTE: "bg-surface-muted text-ink-muted",
   PARCIAL: "bg-amber-100 text-amber-800",
   VENCIDO: "bg-red-100 text-red-800",
   PAGADO: "bg-emerald-100 text-emerald-800",
@@ -128,7 +128,7 @@ export default function ReporteDeudoresPage() {
 
   if (loading) {
     return (
-      <main className="flex items-center justify-center gap-2 py-24 text-slate-500">
+      <main className="flex items-center justify-center gap-2 py-24 text-ink-subtle">
         <Loader2 className="h-5 w-5 animate-spin text-[#1E3A5F]" /> Cargando reporte...
       </main>
     );
@@ -150,7 +150,7 @@ export default function ReporteDeudoresPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Deudores y pagos vencidos</h1>
-          <p className="mt-1 text-sm text-slate-500">Pagos pendientes o parciales con saldo y días de atraso</p>
+          <p className="mt-1 text-sm text-ink-subtle">Pagos pendientes o parciales con saldo y días de atraso</p>
         </div>
         <ReportActions
           onExport={() => downloadCsv(`deudores-pagos-vencidos-${fechaArchivo()}`, CSV_COLUMNS, filtrados)}
@@ -172,7 +172,7 @@ export default function ReporteDeudoresPage() {
           <select
             value={nivel}
             onChange={(e) => setNivel(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           >
             <option value="">Todos los niveles</option>
             <option value="BASICO">Básico</option>
@@ -185,7 +185,7 @@ export default function ReporteDeudoresPage() {
           <select
             value={turno}
             onChange={(e) => setTurno(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           >
             <option value="">Todos los turnos</option>
             <option value="MATUTINO">Mañana</option>
@@ -198,7 +198,7 @@ export default function ReporteDeudoresPage() {
             type="checkbox"
             checked={soloVencidos}
             onChange={(e) => setSoloVencidos(e.target.checked)}
-            className="h-4 w-4 rounded border-slate-300"
+            className="h-4 w-4 rounded border-line-strong"
           />
           Solo vencidos
         </label>
@@ -206,31 +206,31 @@ export default function ReporteDeudoresPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Estudiantes con deuda</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Estudiantes con deuda</p>
           <p className="mt-1 text-2xl font-black text-[#1E3A5F]">{totales.estudiantes}</p>
         </div>
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Pagos pendientes</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Pagos pendientes</p>
           <p className="mt-1 text-2xl font-black text-[#1E3A5F]">{totales.pagos}</p>
         </div>
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Total adeudado</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Total adeudado</p>
           <p className="mt-1 text-2xl font-black text-[#1E3A5F]">{formatMoney(totales.totalDeuda)}</p>
         </div>
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Total vencido</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Total vencido</p>
           <p className="mt-1 text-2xl font-black text-red-700">{formatMoney(totales.totalVencido)}</p>
         </div>
       </div>
 
       {filtrados.length === 0 ? (
-        <div className="elc-card border-dashed p-10 text-center text-slate-400">
+        <div className="elc-card border-dashed p-10 text-center text-ink-faint">
           Sin resultados para los filtros seleccionados
         </div>
       ) : (
         <div className="elc-card overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left">
+            <thead className="bg-surface-sunken text-left">
               <tr>
                 <th scope="col" className="p-2">Estudiante</th>
                 <th scope="col" className="p-2">Matrícula</th>
@@ -247,22 +247,22 @@ export default function ReporteDeudoresPage() {
             </thead>
             <tbody>
               {filtrados.map((p) => (
-                <tr key={p.id} className="border-t border-slate-200">
+                <tr key={p.id} className="border-t border-line">
                   <td className="p-2 font-medium">
                     {p.estudiante.nombre}
-                    <span className="block text-xs text-slate-400">
+                    <span className="block text-xs text-ink-faint">
                       Tutor: {p.estudiante.tutorNombre} · {p.estudiante.tutorTelefono}
                     </span>
                   </td>
                   <td className="whitespace-nowrap p-2 font-mono text-xs">{p.estudiante.numeroMatricula}</td>
                   <td className="whitespace-nowrap p-2">
                     {p.estudiante.nivel}
-                    <span className="block text-xs text-slate-400">{p.estudiante.turno}</span>
+                    <span className="block text-xs text-ink-faint">{p.estudiante.turno}</span>
                   </td>
                   <td className="p-2">{p.estudiante.grupo?.nombre ?? "—"}</td>
                   <td className="p-2">
                     {p.concepto}
-                    <span className="block text-xs text-slate-400">{p.tipoPago} · {p.recibo}</span>
+                    <span className="block text-xs text-ink-faint">{p.tipoPago} · {p.recibo}</span>
                   </td>
                   <td className="whitespace-nowrap p-2">{formatDate(p.fechaVencimiento)}</td>
                   <td className="whitespace-nowrap p-2 text-right">{formatMoney(p.monto)}</td>
@@ -271,7 +271,7 @@ export default function ReporteDeudoresPage() {
                   <td className="p-2">
                     <span
                       className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
-                        ESTADO_BADGE[p.estadoPago] ?? "bg-slate-100 text-slate-600"
+                        ESTADO_BADGE[p.estadoPago] ?? "bg-surface-muted text-ink-muted"
                       }`}
                     >
                       {p.estadoPago}
@@ -283,7 +283,7 @@ export default function ReporteDeudoresPage() {
                         {p.diasVencidos > 0 ? `${p.diasVencidos} día${p.diasVencidos !== 1 ? "s" : ""}` : "Vencido"}
                       </span>
                     ) : (
-                      <span className="text-slate-400">Al día</span>
+                      <span className="text-ink-faint">Al día</span>
                     )}
                   </td>
                 </tr>

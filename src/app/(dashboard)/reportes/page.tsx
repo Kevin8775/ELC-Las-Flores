@@ -57,14 +57,14 @@ export default function ReportesPage() {
   return (
     <main>
       <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Reportes e impresión</h1>
-      <p className="mt-1 text-sm text-slate-500">
+      <p className="mt-1 text-sm text-ink-subtle">
         Todos los reportes se pueden imprimir o exportar a CSV desde su propia página.
       </p>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         {reportes.map((r) => (
           <Link key={r.href} href={r.href} className="elc-card p-4 hover:border-[#2E5587]">
-            <p className="font-semibold text-slate-900">{r.nombre}</p>
-            <p className="mt-1 text-sm text-slate-500">{r.descripcion}</p>
+            <p className="font-semibold text-ink">{r.nombre}</p>
+            <p className="mt-1 text-sm text-ink-subtle">{r.descripcion}</p>
           </Link>
         ))}
       </div>

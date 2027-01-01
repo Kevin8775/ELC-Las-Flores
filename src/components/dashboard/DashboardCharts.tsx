@@ -30,7 +30,7 @@ export function IngresosBarChart({ data }: { data: IngresoMes[] }) {
   return (
     <div className="w-full">
       {maxValor === 0 && (
-        <p className="-mb-2 text-xs text-slate-400">Sin ingresos registrados en los últimos 6 meses.</p>
+        <p className="-mb-2 text-xs text-ink-faint">Sin ingresos registrados en los últimos 6 meses.</p>
       )}
       <svg
         viewBox={`0 0 ${width} ${height}`}
@@ -55,7 +55,7 @@ export function IngresosBarChart({ data }: { data: IngresoMes[] }) {
                 x={padding.left - 8}
                 y={y + 4}
                 textAnchor="end"
-                className="fill-slate-400"
+                className="fill-ink-faint"
                 fontSize="10"
               >
                 {dineroCompacto(tick)}
@@ -85,7 +85,7 @@ export function IngresosBarChart({ data }: { data: IngresoMes[] }) {
                   x={x + barW / 2}
                   y={Math.max(y - 6, padding.top - 8)}
                   textAnchor="middle"
-                  className="fill-slate-500"
+                  className="fill-ink-subtle"
                   fontSize="9"
                   fontWeight="600"
                 >
@@ -96,7 +96,7 @@ export function IngresosBarChart({ data }: { data: IngresoMes[] }) {
                 x={x + barW / 2}
                 y={height - 12}
                 textAnchor="middle"
-                className="fill-slate-500"
+                className="fill-ink-subtle"
                 fontSize="11"
               >
                 {d.label}
@@ -175,7 +175,7 @@ export function DonutChart({
           x="80"
           y="76"
           textAnchor="middle"
-          className="fill-slate-900"
+          className="fill-ink"
           fontSize="26"
           fontWeight="800"
         >
@@ -185,7 +185,7 @@ export function DonutChart({
           x="80"
           y="94"
           textAnchor="middle"
-          className="fill-slate-400"
+          className="fill-ink-faint"
           fontSize="10"
           letterSpacing="0.12em"
         >
@@ -202,10 +202,10 @@ export function DonutChart({
                 style={{ backgroundColor: d.color }}
                 aria-hidden="true"
               />
-              <span className="text-slate-600">{d.label}</span>
-              <span className="ml-auto font-semibold text-slate-900">
+              <span className="text-ink-muted">{d.label}</span>
+              <span className="ml-auto font-semibold text-ink">
                 {d.value}
-                <span className="ml-1 text-xs font-normal text-slate-400">({pct}%)</span>
+                <span className="ml-1 text-xs font-normal text-ink-faint">({pct}%)</span>
               </span>
             </li>
           );
@@ -229,12 +229,12 @@ export function EstadosPagoBars({
         return (
           <div key={d.label}>
             <div className="mb-1 flex items-center justify-between text-xs">
-              <span className="font-medium text-slate-600">{d.label}</span>
-              <span className="text-slate-400">
+              <span className="font-medium text-ink-muted">{d.label}</span>
+              <span className="text-ink-faint">
                 {d.value} · {pct}%
               </span>
             </div>
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+            <div className="h-2.5 w-full overflow-hidden rounded-full bg-surface-muted">
               <div
                 className="h-full rounded-full"
                 style={{ width: `${pct}%`, backgroundColor: d.color }}
@@ -243,7 +243,7 @@ export function EstadosPagoBars({
           </div>
         );
       })}
-      {total === 0 && <p className="text-xs text-slate-400">Sin pagos registrados.</p>}
+      {total === 0 && <p className="text-xs text-ink-faint">Sin pagos registrados.</p>}
     </div>
   );
 }

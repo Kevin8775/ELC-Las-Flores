@@ -112,7 +112,7 @@ function FormBody({
                       ? "bg-green-500 text-white"
                       : i === currentStep
                       ? "bg-[#1E3A5F] text-white"
-                      : "bg-slate-200 text-slate-500"
+                      : "bg-surface-strong text-ink-subtle"
                   )}
                 >
                   {i < currentStep ? <Check className="h-4 w-4" /> : i + 1}
@@ -120,7 +120,7 @@ function FormBody({
                 <span
                   className={cn(
                     "hidden text-xs font-medium sm:block",
-                    i <= currentStep ? "text-[#1E3A5F]" : "text-slate-400"
+                    i <= currentStep ? "text-[#1E3A5F]" : "text-ink-faint"
                   )}
                 >
                   {step.label}
@@ -128,7 +128,7 @@ function FormBody({
               </div>
             ))}
           </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
             <div
               className="h-full rounded-full bg-[#1E3A5F] transition-all duration-300"
               style={{ width: `${progress}%` }}

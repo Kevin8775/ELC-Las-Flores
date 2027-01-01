@@ -29,7 +29,7 @@ export function LandingHeader() {
 
   return (
     <header
-      className={`sticky top-0 z-30 border-b border-white/60 bg-white/75 backdrop-blur-xl transition-shadow duration-300 ${
+      className={`sticky top-0 z-30 border-b border-white/60 bg-surface-raised/75 backdrop-blur-xl transition-shadow duration-300 ${
         scrolled ? "shadow-lg shadow-slate-900/5" : ""
       }`}
     >
@@ -39,12 +39,12 @@ export function LandingHeader() {
             <Image src="/LogoELCLFM.webp" alt="ELC Las Flores" width={56} height={56} className="h-full w-full object-contain p-0.5" />
           </span>
           <div>
-            <p className="text-xs uppercase tracking-[0.28em] text-slate-500">The English Language Center</p>
+            <p className="text-xs uppercase tracking-[0.28em] text-ink-subtle">The English Language Center</p>
             <p className="text-sm font-semibold text-primary">Las Flores - Masaya</p>
           </div>
         </Link>
 
-        <div className="hidden items-center gap-8 text-sm text-slate-600 lg:flex">
+        <div className="hidden items-center gap-8 text-sm text-ink-muted lg:flex">
           {navLinks.map((link) => (
             <a key={link.href} className="transition hover:text-primary" href={link.href}>
               {link.label}
@@ -65,7 +65,7 @@ export function LandingHeader() {
           </a>
           <button
             type="button"
-            className="flex items-center justify-center rounded-full p-2 text-slate-600 transition hover:bg-slate-100 lg:hidden"
+            className="flex items-center justify-center rounded-full p-2 text-ink-muted transition hover:bg-surface-muted lg:hidden"
             onClick={() => setOpen(!open)}
             aria-label={open ? "Cerrar menú" : "Abrir menú"}
           >
@@ -75,7 +75,7 @@ export function LandingHeader() {
       </nav>
 
       <div
-        className={`origin-top-right overflow-hidden border-t border-slate-200 bg-white transition-[max-height,opacity,transform] duration-300 ease-out lg:hidden ${
+        className={`origin-top-right overflow-hidden border-t border-line bg-surface-raised transition-[max-height,opacity,transform] duration-300 ease-out lg:hidden ${
           open
             ? "max-h-[400px] translate-y-0 scale-100 opacity-100"
             : "max-h-0 -translate-y-2 scale-95 border-t-0 opacity-0"
@@ -86,7 +86,7 @@ export function LandingHeader() {
             <a
               key={link.href}
               href={link.href}
-              className="py-2.5 text-sm font-medium text-slate-700 transition hover:text-primary"
+              className="py-2.5 text-sm font-medium text-ink-mid transition hover:text-primary"
               onClick={() => setOpen(false)}
             >
               {link.label}

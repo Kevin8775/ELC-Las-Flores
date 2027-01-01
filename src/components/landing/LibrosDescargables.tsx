@@ -89,29 +89,29 @@ export function LibrosDescargables() {
   if (libros.length === 0) return null;
 
   return (
-    <div className="mt-12 border-t border-slate-200 pt-10">
+    <div className="mt-12 border-t border-line pt-10">
       <h3 className="font-serif text-2xl font-black text-primary">Biblioteca digital</h3>
-      <p className="mt-2 text-sm text-slate-600">
+      <p className="mt-2 text-sm text-ink-muted">
         Descarga los libros en PDF, Word o PowerPoint. Necesitas iniciar sesión.
       </p>
       <ul className="mt-5 grid gap-3 sm:grid-cols-2">
         {libros.map((libro) => (
           <li
             key={libro.id}
-            className="flex items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+            className="flex items-start justify-between gap-4 rounded-2xl border border-line bg-surface-raised p-4 shadow-sm"
           >
             <div className="flex min-w-0 items-start gap-3">
               <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <BookOpen className="h-4 w-4" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <p className="truncate font-semibold text-slate-900">{libro.titulo}</p>
-                <p className="text-xs text-slate-500">
+                <p className="truncate font-semibold text-ink">{libro.titulo}</p>
+                <p className="text-xs text-ink-subtle">
                   {FORMATO_LABEL[libro.formato] ?? libro.formato}
                   {libro.autor ? ` · ${libro.autor}` : ""} · {formatBytes(libro.archivoTamano)}
                 </p>
                 {libro.descripcion && (
-                  <p className="mt-1 line-clamp-2 text-xs text-slate-600">{libro.descripcion}</p>
+                  <p className="mt-1 line-clamp-2 text-xs text-ink-muted">{libro.descripcion}</p>
                 )}
               </div>
             </div>

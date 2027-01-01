@@ -21,11 +21,11 @@ export function FeaturesSection() {
           Qué ofrecemos
         </h2>
 
-        <dl className="mt-10 divide-y divide-slate-200/80 border-y border-slate-200/80">
+        <dl className="mt-10 divide-y divide-line/80 border-y border-line/80">
           {features.map((item) => (
             <div key={item.title} className="grid gap-2 py-6 md:grid-cols-[minmax(0,18rem)_1fr] md:gap-8">
-              <dt className="text-base font-bold text-slate-900">{item.title}</dt>
-              <dd className="leading-7 text-slate-600">{item.text}</dd>
+              <dt className="text-base font-bold text-ink">{item.title}</dt>
+              <dd className="leading-7 text-ink-muted">{item.text}</dd>
             </div>
           ))}
         </dl>

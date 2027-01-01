@@ -27,12 +27,12 @@ export function Pagination({ page, pageSize, totalItems, onPageChange }: Paginat
   return (
     <nav
       aria-label="Paginación"
-      className="flex flex-col gap-3 border-t border-slate-200 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-3 border-t border-line px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between"
     >
-      <p className="text-slate-500">
-        Mostrando <span className="font-semibold text-slate-700">{desde}</span>–
-        <span className="font-semibold text-slate-700">{hasta}</span> de{" "}
-        <span className="font-semibold text-slate-700">{totalItems}</span>
+      <p className="text-ink-subtle">
+        Mostrando <span className="font-semibold text-ink-mid">{desde}</span>–
+        <span className="font-semibold text-ink-mid">{hasta}</span> de{" "}
+        <span className="font-semibold text-ink-mid">{totalItems}</span>
       </p>
       <div className="flex items-center gap-1">
         <button
@@ -40,13 +40,13 @@ export function Pagination({ page, pageSize, totalItems, onPageChange }: Paginat
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
           aria-label="Página anterior"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:border-[#1E3A5F]/40 disabled:opacity-40"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line text-ink-muted transition hover:border-[#1E3A5F]/40 disabled:opacity-40"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         </button>
         {paginasVisibles(page, totalPages).map((p, i) =>
           p === "ellipsis" ? (
-            <span key={`e-${i}`} className="px-1 text-slate-400">
+            <span key={`e-${i}`} className="px-1 text-ink-faint">
               …
             </span>
           ) : (
@@ -58,7 +58,7 @@ export function Pagination({ page, pageSize, totalItems, onPageChange }: Paginat
               className={`inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-xs font-semibold transition ${
                 p === page
                   ? "bg-[#1E3A5F] text-white"
-                  : "border border-slate-200 text-slate-600 hover:border-[#1E3A5F]/40"
+                  : "border border-line text-ink-muted hover:border-[#1E3A5F]/40"
               }`}
             >
               {p}
@@ -70,7 +70,7 @@ export function Pagination({ page, pageSize, totalItems, onPageChange }: Paginat
           onClick={() => onPageChange(page + 1)}
           disabled={page >= totalPages}
           aria-label="Página siguiente"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:border-[#1E3A5F]/40 disabled:opacity-40"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line text-ink-muted transition hover:border-[#1E3A5F]/40 disabled:opacity-40"
         >
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>

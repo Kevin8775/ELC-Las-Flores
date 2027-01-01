@@ -89,7 +89,7 @@ export function GrupoFormModal({ open, grupo, onClose, onSubmit }: GrupoFormModa
             placeholder="Ej. Basico A, Basico Tarde 2"
             maxLength={80}
             required
-            className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
+            className="mt-1 w-full rounded-xl border border-line px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
           />
         </label>
 
@@ -101,7 +101,7 @@ export function GrupoFormModal({ open, grupo, onClose, onSubmit }: GrupoFormModa
             <select
               value={nivel}
               onChange={(e) => setNivel(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
+              className="mt-1 w-full rounded-xl border border-line px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
             >
               {NIVELES.map((n) => (
                 <option key={n.value} value={n.value}>{n.label}</option>
@@ -116,7 +116,7 @@ export function GrupoFormModal({ open, grupo, onClose, onSubmit }: GrupoFormModa
             <select
               value={turno}
               onChange={(e) => setTurno(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
+              className="mt-1 w-full rounded-xl border border-line px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
             >
               {TURNOS.map((t) => (
                 <option key={t.value} value={t.value}>{t.label}</option>
@@ -132,7 +132,7 @@ export function GrupoFormModal({ open, grupo, onClose, onSubmit }: GrupoFormModa
         )}
 
         <div className="flex gap-3 pt-2">
-          <Button type="button" variant="ghost" className="flex-1 border border-slate-200" onClick={onClose} disabled={saving}>
+          <Button type="button" variant="ghost" className="flex-1 border border-line" onClick={onClose} disabled={saving}>
             Cancelar
           </Button>
           <Button type="submit" className="flex-1" loading={saving}>

@@ -151,7 +151,7 @@ export default function ReporteDocentesGruposPage() {
 
   if (loading) {
     return (
-      <main className="flex items-center justify-center gap-2 py-24 text-slate-500">
+      <main className="flex items-center justify-center gap-2 py-24 text-ink-subtle">
         <Loader2 className="h-5 w-5 animate-spin text-[#1E3A5F]" /> Cargando reporte...
       </main>
     );
@@ -173,7 +173,7 @@ export default function ReporteDocentesGruposPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Docentes y sus grupos</h1>
-          <p className="mt-1 text-sm text-slate-500">Grupos activos asignados a cada docente y cantidad de estudiantes</p>
+          <p className="mt-1 text-sm text-ink-subtle">Grupos activos asignados a cada docente y cantidad de estudiantes</p>
         </div>
         <ReportActions onExport={handleExport} exportDisabled={filtrados.length === 0} />
       </div>
@@ -192,7 +192,7 @@ export default function ReporteDocentesGruposPage() {
           <select
             value={nivel}
             onChange={(e) => setNivel(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           >
             <option value="">Todos los niveles</option>
             <option value="BASICO">Básico</option>
@@ -205,7 +205,7 @@ export default function ReporteDocentesGruposPage() {
           <select
             value={turno}
             onChange={(e) => setTurno(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           >
             <option value="">Todos los turnos</option>
             <option value="MATUTINO">Mañana</option>
@@ -217,31 +217,31 @@ export default function ReporteDocentesGruposPage() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Docentes</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Docentes</p>
           <p className="mt-1 text-2xl font-black text-[#1E3A5F]">{totales.docentes}</p>
         </div>
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Grupos</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Grupos</p>
           <p className="mt-1 text-2xl font-black text-[#1E3A5F]">{totales.grupos}</p>
         </div>
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Estudiantes</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Estudiantes</p>
           <p className="mt-1 text-2xl font-black text-[#1E3A5F]">{totales.estudiantes}</p>
         </div>
       </div>
 
       {filtrados.length === 0 ? (
-        <div className="elc-card border-dashed p-10 text-center text-slate-400">
+        <div className="elc-card border-dashed p-10 text-center text-ink-faint">
           Sin resultados para los filtros seleccionados
         </div>
       ) : (
         <div className="space-y-4">
           {filtrados.map((d) => (
             <article key={d.id} className="elc-card overflow-hidden print:break-inside-avoid">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-5 py-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-sunken px-5 py-4">
                 <div>
                   <h2 className="font-serif text-xl font-bold text-[#1E3A5F]">{d.nombre}</h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-ink-subtle">
                     {d.correoElectronico}
                     {d.especialidad ? ` · ${d.especialidad}` : ""}
                   </p>
@@ -249,7 +249,7 @@ export default function ReporteDocentesGruposPage() {
                 <div className="flex items-center gap-2 text-xs">
                   <span
                     className={`rounded-full px-2 py-0.5 font-semibold ${
-                      d.estado === "ACTIVO" ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600"
+                      d.estado === "ACTIVO" ? "bg-emerald-100 text-emerald-800" : "bg-surface-strong text-ink-muted"
                     }`}
                   >
                     {d.estado}
@@ -262,11 +262,11 @@ export default function ReporteDocentesGruposPage() {
               </div>
               <div className="p-5">
                 {d.grupos.length === 0 ? (
-                  <p className="text-sm text-slate-400">Sin grupos asignados</p>
+                  <p className="text-sm text-ink-faint">Sin grupos asignados</p>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
-                      <thead className="bg-slate-50 text-left">
+                      <thead className="bg-surface-sunken text-left">
                         <tr>
                           <th scope="col" className="p-2">Grupo</th>
                           <th scope="col" className="p-2">Nivel</th>
@@ -277,12 +277,12 @@ export default function ReporteDocentesGruposPage() {
                       </thead>
                       <tbody>
                         {d.grupos.map((g) => (
-                          <tr key={g.id} className="border-t border-slate-200">
+                          <tr key={g.id} className="border-t border-line">
                             <td className="p-2 font-medium">{g.nombre}</td>
                             <td className="p-2">{NIVEL_LABEL[g.nivel] ?? g.nivel}</td>
                             <td className="p-2">{TURNO_LABEL[g.turno] ?? g.turno}</td>
                             <td className="p-2 text-right">{g.estudianteCount}</td>
-                            <td className="p-2 text-xs text-slate-500">
+                            <td className="p-2 text-xs text-ink-subtle">
                               {g.estudiantes.length > 0
                                 ? g.estudiantes.map((e) => e.nombre).join(", ")
                                 : "—"}

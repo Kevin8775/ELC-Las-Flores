@@ -24,6 +24,22 @@ export function canAccessPanelPath(role: string, pathname: string): boolean {
   return true;
 }
 
+/** Etiqueta legible del rol para header, sidebar y menús. */
+export function roleLabel(role?: string): string {
+  switch (role) {
+    case "SUPER_ADMIN":
+      return "Super administrador";
+    case "ADMIN":
+      return "Administrador";
+    case "DOCENTE":
+      return "Docente";
+    case "ESTUDIANTE":
+      return "Estudiante";
+    default:
+      return "";
+  }
+}
+
 /** Destino tras iniciar sesión según el rol. */
 export function homeForRole(role: string): string {
   if (role === "ESTUDIANTE") return "/portal";

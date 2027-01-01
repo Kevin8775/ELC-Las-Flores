@@ -48,7 +48,7 @@ interface Respuesta {
 }
 
 const ESTADO_BADGE: Record<string, string> = {
-  PENDIENTE: "bg-slate-100 text-slate-600",
+  PENDIENTE: "bg-surface-muted text-ink-muted",
   PARCIAL: "bg-amber-100 text-amber-800",
   VENCIDO: "bg-red-100 text-red-800",
   PAGADO: "bg-emerald-100 text-emerald-800",
@@ -157,7 +157,7 @@ export default function ReportePagosDocentePage() {
 
   if (loading) {
     return (
-      <main className="flex items-center justify-center gap-2 py-24 text-slate-500">
+      <main className="flex items-center justify-center gap-2 py-24 text-ink-subtle">
         <Loader2 className="h-5 w-5 animate-spin text-[#1E3A5F]" /> Cargando reporte...
       </main>
     );
@@ -179,14 +179,14 @@ export default function ReportePagosDocentePage() {
       <div>
         <Link
           href="/docente/reportes"
-          className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 transition hover:text-[#1E3A5F] print:hidden"
+          className="inline-flex items-center gap-1 text-xs font-medium text-ink-subtle transition hover:text-[#1E3A5F] print:hidden"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Reportes del docente
         </Link>
         <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Pagos de mis estudiantes</h1>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-ink-subtle">
               Estado de cuenta y deudores de los estudiantes de tus grupos
             </p>
           </div>
@@ -213,7 +213,7 @@ export default function ReportePagosDocentePage() {
           <select
             value={estado}
             onChange={(e) => setEstado(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           >
             <option value="">Todos los estados</option>
             <option value="PAGADO">Pagado</option>
@@ -227,7 +227,7 @@ export default function ReportePagosDocentePage() {
           <select
             value={tipo}
             onChange={(e) => setTipo(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           >
             <option value="">Todos los tipos</option>
             <option value="MENSUAL">Mensual</option>
@@ -240,7 +240,7 @@ export default function ReportePagosDocentePage() {
           <select
             value={grupoId}
             onChange={(e) => setGrupoId(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           >
             <option value="">Todos mis grupos</option>
             {grupos.map((g) => (
@@ -256,7 +256,7 @@ export default function ReportePagosDocentePage() {
             type="date"
             value={desde}
             onChange={(e) => setDesde(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           />
         </label>
         <label className="block text-sm">
@@ -265,7 +265,7 @@ export default function ReportePagosDocentePage() {
             type="date"
             value={hasta}
             onChange={(e) => setHasta(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           />
         </label>
         <label className="flex items-end gap-2 pb-2 text-sm">
@@ -273,7 +273,7 @@ export default function ReportePagosDocentePage() {
             type="checkbox"
             checked={soloVencidos}
             onChange={(e) => setSoloVencidos(e.target.checked)}
-            className="h-4 w-4 rounded border-slate-300"
+            className="h-4 w-4 rounded border-line-strong"
           />
           Solo vencidos
         </label>
@@ -281,20 +281,20 @@ export default function ReportePagosDocentePage() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Pagos</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Pagos</p>
           <p className="mt-1 text-2xl font-black text-[#1E3A5F]">{totales.cantidad}</p>
-          <p className="mt-1 text-xs text-slate-400">{totales.estudiantes} estudiante(s)</p>
+          <p className="mt-1 text-xs text-ink-faint">{totales.estudiantes} estudiante(s)</p>
         </div>
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Total</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Total</p>
           <p className="mt-1 text-2xl font-black text-[#1E3A5F]">{formatMoney(totales.total)}</p>
         </div>
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Cobrado</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Cobrado</p>
           <p className="mt-1 text-2xl font-black text-emerald-700">{formatMoney(totales.totalPagado)}</p>
         </div>
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Saldo pendiente</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Saldo pendiente</p>
           <p className="mt-1 text-2xl font-black text-red-700">{formatMoney(totales.saldo)}</p>
           {totales.vencido > 0 && (
             <p className="mt-1 text-xs text-red-700">Vencido: {formatMoney(totales.vencido)}</p>
@@ -303,7 +303,7 @@ export default function ReportePagosDocentePage() {
       </div>
 
       {filtrados.length === 0 ? (
-        <div className="elc-card border-dashed p-10 text-center text-slate-400">
+        <div className="elc-card border-dashed p-10 text-center text-ink-faint">
           {data.pagos.length === 0
             ? "Todavía no hay pagos registrados para tus estudiantes"
             : "Sin resultados para los filtros seleccionados"}
@@ -311,7 +311,7 @@ export default function ReportePagosDocentePage() {
       ) : (
         <div className="elc-card overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left">
+            <thead className="bg-surface-sunken text-left">
               <tr>
                 <th scope="col" className="p-2">Recibo</th>
                 <th scope="col" className="p-2">Estudiante</th>
@@ -326,16 +326,16 @@ export default function ReportePagosDocentePage() {
             </thead>
             <tbody>
               {filtrados.map((p) => (
-                <tr key={p.id} className="border-t border-slate-200">
+                <tr key={p.id} className="border-t border-line">
                   <td className="whitespace-nowrap p-2 font-mono text-xs">{p.recibo}</td>
                   <td className="p-2 font-medium">
                     {p.estudiante.nombre}
-                    <span className="block text-xs text-slate-400">{p.estudiante.numeroMatricula}</span>
+                    <span className="block text-xs text-ink-faint">{p.estudiante.numeroMatricula}</span>
                   </td>
                   <td className="p-2">{p.estudiante.grupo?.nombre ?? "—"}</td>
                   <td className="p-2">
                     {p.concepto}
-                    <span className="block text-xs text-slate-400">
+                    <span className="block text-xs text-ink-faint">
                       {TIPO_LABEL[p.tipoPago] ?? p.tipoPago} · {p.metodoPago}
                     </span>
                   </td>
@@ -349,7 +349,7 @@ export default function ReportePagosDocentePage() {
                   <td className="p-2">
                     <span
                       className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
-                        ESTADO_BADGE[p.estadoPago] ?? "bg-slate-100 text-slate-600"
+                        ESTADO_BADGE[p.estadoPago] ?? "bg-surface-muted text-ink-muted"
                       }`}
                     >
                       {p.estadoPago}

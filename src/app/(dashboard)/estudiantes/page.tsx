@@ -53,25 +53,25 @@ function GrupoPreview({ grupos }: { grupos: GrupoDisponible[] }) {
   const grupo = candidatos[0] ?? null;
 
   return (
-    <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+    <div className="mt-4 rounded-xl border border-line bg-surface-sunken p-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-semibold text-slate-900">Grupo asignado</p>
-        <span className="text-xs uppercase tracking-[0.2em] text-slate-400">Automatico</span>
+        <p className="text-sm font-semibold text-ink">Grupo asignado</p>
+        <span className="text-xs uppercase tracking-[0.2em] text-ink-faint">Automatico</span>
       </div>
       {grupo ? (
         <>
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-700">
-            <span className="rounded-full bg-white px-3 py-1 font-semibold text-[#1E3A5F]">{grupo.nombre}</span>
-            <span className="text-slate-500">{grupo.docente?.nombre ? `Docente: ${grupo.docente.nombre}` : "Sin docente"}</span>
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-ink-mid">
+            <span className="rounded-full bg-surface-raised px-3 py-1 font-semibold text-[#1E3A5F]">{grupo.nombre}</span>
+            <span className="text-ink-subtle">{grupo.docente?.nombre ? `Docente: ${grupo.docente.nombre}` : "Sin docente"}</span>
           </div>
           {candidatos.length > 1 && (
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="mt-2 text-xs text-ink-subtle">
               Hay {candidatos.length} grupos activos para ese nivel y turno; se asigna el primero creado.
             </p>
           )}
         </>
       ) : (
-        <p className="mt-3 text-sm text-slate-500">
+        <p className="mt-3 text-sm text-ink-subtle">
           {nivel && turno
             ? "No hay grupo activo para ese nivel y turno: el estudiante quedará sin grupo."
             : "Selecciona nivel y turno para ver el grupo."}
@@ -227,7 +227,7 @@ export default function EstudiantesPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Gestión de estudiantes</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-ink-subtle">
             Expediente académico, contacto y tutor de cada estudiante
           </p>
         </div>
@@ -248,7 +248,7 @@ export default function EstudiantesPage() {
             placeholder="Buscar por nombre, matrícula, nivel o turno..."
           />
         </div>
-        <span className="text-xs font-medium text-slate-400">
+        <span className="text-xs font-medium text-ink-faint">
           {totalItems} estudiante{totalItems === 1 ? "" : "s"}
         </span>
       </div>
@@ -273,7 +273,7 @@ export default function EstudiantesPage() {
         <div className="elc-card mt-6 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-left">
+              <thead className="bg-surface-sunken text-left">
                 <tr>
                   <th scope="col" className="p-3">Matrícula</th>
                   <th scope="col" className="p-3">Nombre</th>
@@ -285,7 +285,7 @@ export default function EstudiantesPage() {
               </thead>
               <tbody>
                 {pageItems.map((e) => (
-                  <tr key={e.id} className="border-t border-slate-200">
+                  <tr key={e.id} className="border-t border-line">
                     <td className="p-3 font-mono text-xs">{e.numeroMatricula}</td>
                     <td className="p-3 font-medium">{e.nombre}</td>
                     <td className="p-3">{e.nivel}</td>
@@ -295,7 +295,7 @@ export default function EstudiantesPage() {
                         className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
                           e.estado === "ACTIVO"
                             ? "bg-emerald-100 text-emerald-800"
-                            : "bg-slate-100 text-slate-600"
+                            : "bg-surface-muted text-ink-muted"
                         }`}
                       >
                         {e.estado}
@@ -311,7 +311,7 @@ export default function EstudiantesPage() {
                 ))}
                 {filtrados.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="p-6 text-center text-slate-400">
+                    <td colSpan={6} className="p-6 text-center text-ink-faint">
                       {estudiantes.length === 0 ? "No hay estudiantes registrados" : "Sin resultados para la búsqueda"}
                     </td>
                   </tr>

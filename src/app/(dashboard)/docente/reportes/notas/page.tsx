@@ -138,7 +138,7 @@ export default function ReporteNotasDocentePage() {
 
   if (loading) {
     return (
-      <main className="flex items-center justify-center gap-2 py-24 text-slate-500">
+      <main className="flex items-center justify-center gap-2 py-24 text-ink-subtle">
         <Loader2 className="h-5 w-5 animate-spin text-[#1E3A5F]" /> Cargando reporte...
       </main>
     );
@@ -160,14 +160,14 @@ export default function ReporteNotasDocentePage() {
       <div>
         <Link
           href="/docente/reportes"
-          className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 transition hover:text-[#1E3A5F] print:hidden"
+          className="inline-flex items-center gap-1 text-xs font-medium text-ink-subtle transition hover:text-[#1E3A5F] print:hidden"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Reportes del docente
         </Link>
         <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Notas por grupo</h1>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-ink-subtle">
               Calificaciones que has capturado para tus estudiantes
             </p>
           </div>
@@ -192,7 +192,7 @@ export default function ReporteNotasDocentePage() {
           <select
             value={grupoId}
             onChange={(e) => setGrupoId(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           >
             <option value="">Todos mis grupos</option>
             {grupos.map((g) => (
@@ -207,7 +207,7 @@ export default function ReporteNotasDocentePage() {
           <select
             value={tipoPeriodo}
             onChange={(e) => setTipoPeriodo(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           >
             <option value="">Todos</option>
             <option value="MENSUAL">Mensual</option>
@@ -221,7 +221,7 @@ export default function ReporteNotasDocentePage() {
           <select
             value={escala}
             onChange={(e) => setEscala(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           >
             <option value="">Todas</option>
             <option value="A">A</option>
@@ -235,27 +235,27 @@ export default function ReporteNotasDocentePage() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Notas</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Notas</p>
           <p className="mt-1 text-2xl font-black text-[#1E3A5F]">{totales.cantidad}</p>
         </div>
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Estudiantes</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Estudiantes</p>
           <p className="mt-1 text-2xl font-black text-[#1E3A5F]">{totales.estudiantes}</p>
         </div>
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Promedio</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Promedio</p>
           <p className="mt-1 text-2xl font-black text-[#1E3A5F]">
             {totales.promedio !== null ? totales.promedio.toFixed(2) : "—"}
           </p>
         </div>
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Aprobadas (≥ 60)</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Aprobadas (≥ 60)</p>
           <p className="mt-1 text-2xl font-black text-emerald-700">{totales.aprobadas}</p>
         </div>
       </div>
 
       {filtrados.length === 0 ? (
-        <div className="elc-card border-dashed p-10 text-center text-slate-400">
+        <div className="elc-card border-dashed p-10 text-center text-ink-faint">
           {data.notas.length === 0
             ? "Todavía no has capturado notas"
             : "Sin resultados para los filtros seleccionados"}
@@ -263,7 +263,7 @@ export default function ReporteNotasDocentePage() {
       ) : (
         <div className="elc-card overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left">
+            <thead className="bg-surface-sunken text-left">
               <tr>
                 <th scope="col" className="p-2">Estudiante</th>
                 <th scope="col" className="p-2">Grupo</th>
@@ -276,21 +276,21 @@ export default function ReporteNotasDocentePage() {
             </thead>
             <tbody>
               {filtrados.map((n) => (
-                <tr key={n.id} className="border-t border-slate-200">
+                <tr key={n.id} className="border-t border-line">
                   <td className="p-2 font-medium">
                     {n.estudiante.nombre}
-                    <span className="block text-xs text-slate-400">{n.estudiante.numeroMatricula}</span>
+                    <span className="block text-xs text-ink-faint">{n.estudiante.numeroMatricula}</span>
                   </td>
                   <td className="p-2">{n.estudiante.grupo?.nombre ?? "—"}</td>
                   <td className="p-2">
                     {n.periodo}
-                    <span className="block text-xs text-slate-400">
+                    <span className="block text-xs text-ink-faint">
                       {TIPO_PERIODO_LABEL[n.tipoPeriodo] ?? n.tipoPeriodo}
                     </span>
                   </td>
                   <td className="p-2">
                     {n.unidad}
-                    <span className="block text-xs text-slate-400">{n.descripcion}</span>
+                    <span className="block text-xs text-ink-faint">{n.descripcion}</span>
                   </td>
                   <td className="whitespace-nowrap p-2 text-right font-semibold">
                     {n.calificacion.toFixed(2)}
@@ -298,7 +298,7 @@ export default function ReporteNotasDocentePage() {
                   <td className="p-2">
                     <span
                       className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
-                        ESCALA_BADGE[n.escalaLetras] ?? "bg-slate-100 text-slate-600"
+                        ESCALA_BADGE[n.escalaLetras] ?? "bg-surface-muted text-ink-muted"
                       }`}
                     >
                       {n.escalaLetras}

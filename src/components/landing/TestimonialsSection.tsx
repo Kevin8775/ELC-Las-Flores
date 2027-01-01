@@ -6,6 +6,7 @@ import { Loader2, Pause, Play, PenLine, ChevronDown, Quote, Send } from "lucide-
 import { Modal } from "@/components/ui/Modal";
 import CardSwap, { Card } from "./CardSwap";
 import Folder from "./Folder";
+import { useTheme } from "@/lib/theme";
 
 type Testimonial = {
   id: string;
@@ -30,7 +31,7 @@ function TestimonialBody({ item, onReadMore }: { item: Testimonial; onReadMore?:
     <div className="flex h-full flex-col p-5 sm:p-6">
       <Quote className="h-7 w-7 text-primary/10" />
       {/* Altura fija de 4 líneas: todas las tarjetas miden igual, corto o largo. */}
-      <p ref={textRef} className="testimonial-text mt-3 line-clamp-4 text-sm leading-6 text-slate-600">
+      <p ref={textRef} className="testimonial-text mt-3 line-clamp-4 text-sm leading-6 text-ink-muted">
         &ldquo;{item.texto}&rdquo;
       </p>
       <div className="mt-2 h-5">
@@ -44,13 +45,13 @@ function TestimonialBody({ item, onReadMore }: { item: Testimonial; onReadMore?:
           </button>
         )}
       </div>
-      <div className="mt-auto flex items-center gap-3 border-t border-slate-100 pt-3">
+      <div className="mt-auto flex items-center gap-3 border-t border-line-soft pt-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
           {item.nombre.charAt(0)}
         </div>
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-slate-900">{item.nombre}</p>
-          <p className="min-h-[16px] truncate text-xs text-slate-500">{item.rol || "\u00A0"}</p>
+          <p className="truncate text-sm font-semibold text-ink">{item.nombre}</p>
+          <p className="min-h-[16px] truncate text-xs text-ink-subtle">{item.rol || "\u00A0"}</p>
         </div>
       </div>
     </div>
@@ -67,6 +68,8 @@ function stopPointerPropagation(e: PointerEvent) {
 }
 
 export function TestimonialsSection() {
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [loading, setLoading] = useState(true);
   const [nombre, setNombre] = useState("");
@@ -231,8 +234,8 @@ export function TestimonialsSection() {
   const open = openIndex !== null ? testimonials[openIndex] : null;
 
   return (
-    <section id="testimonios" className="relative bg-white py-16 sm:py-24">
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,#f8fbff_0%,#f0f6ff_50%,#f8fbff_100%)]" />
+    <section id="testimonios" className="relative bg-surface-raised py-16 sm:py-24">
+      <div className="elc-section-alt absolute inset-0" aria-hidden="true" />
       <div className="relative mx-auto max-w-6xl px-4">
         <div className="text-center">
           <h2 className="font-serif text-3xl font-black text-primary md:text-4xl">Lo que dicen de nosotros</h2>
@@ -241,21 +244,21 @@ export function TestimonialsSection() {
         {loading ? (
           <div className="mt-12 grid animate-fade-in gap-6 md:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="animate-pulse rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <div className="h-4 w-3/4 rounded bg-slate-200" />
+              <div key={i} className="animate-pulse rounded-2xl border border-line bg-surface-raised p-6 shadow-sm">
+                <div className="h-4 w-3/4 rounded bg-surface-strong" />
                 <div className="mt-4 space-y-2">
-                  <div className="h-3 w-full rounded bg-slate-200" />
-                  <div className="h-3 w-5/6 rounded bg-slate-200" />
+                  <div className="h-3 w-full rounded bg-surface-strong" />
+                  <div className="h-3 w-5/6 rounded bg-surface-strong" />
                 </div>
                 <div className="mt-4 flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-full bg-slate-200" />
-                  <div className="h-3 w-24 rounded bg-slate-200" />
+                  <div className="h-10 w-10 rounded-full bg-surface-strong" />
+                  <div className="h-3 w-24 rounded bg-surface-strong" />
                 </div>
               </div>
             ))}
           </div>
         ) : testimonials.length === 0 ? (
-          <p className="mt-12 py-8 text-center text-sm text-slate-500">
+          <p className="mt-12 py-8 text-center text-sm text-ink-subtle">
             Todavía no hay testimonios publicados. Puedes dejar el primero.
           </p>
         ) : (
@@ -268,8 +271,9 @@ export function TestimonialsSection() {
                 mode="flap"
                 variant="solid"
                 layout="spread"
-                color="#1e3a5f"
-                theme="light"
+                color={isDark ? "#2e5587" : "#1e3a5f"}
+                paperColor={isDark ? "#2a2735" : "#ffffff"}
+                theme={isDark ? "dark" : "light"}
                 label="Testimonios"
                 items={folderItems}
                 size={roomy ? 2.05 : wide ? 1.85 : 1.45}
@@ -290,6 +294,7 @@ export function TestimonialsSection() {
             <div className="md:hidden">
               <CardSwap
                 label="Testimonios"
+                theme={isDark ? "dark" : "light"}
                 autoplay={!paused}
                 onCardClick={(index, isFront) => {
                   if (isFront) setOpenIndex(index);
@@ -325,7 +330,7 @@ export function TestimonialsSection() {
                     className={`min-w-9 rounded-t-md rounded-b-lg px-3 py-2 text-sm font-bold shadow-sm transition ${
                       i === currentPage
                         ? "bg-primary text-white"
-                        : "border border-slate-200 bg-white text-slate-500 hover:border-primary/40 hover:text-primary"
+                        : "border border-line bg-surface-raised text-ink-subtle hover:border-primary/40 hover:text-primary"
                     }`}
                   >
                     {i + 1}
@@ -344,7 +349,7 @@ export function TestimonialsSection() {
                   type="button"
                   onClick={() => setPaused((p) => !p)}
                   aria-pressed={paused}
-                  className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 shadow-sm transition hover:border-primary/40 hover:text-primary"
+                  className="inline-flex items-center gap-2 rounded-full border border-line bg-surface-raised px-4 py-2 text-sm font-semibold text-ink-muted shadow-sm transition hover:border-primary/40 hover:text-primary"
                 >
                   {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
                   {paused ? "Reanudar" : "Pausar"}
@@ -357,7 +362,7 @@ export function TestimonialsSection() {
         <div className="mx-auto mt-14 max-w-lg">
           <div className="elc-card-pro p-8">
             <h3 className="text-center font-serif text-xl font-bold text-primary">Comparte tu experiencia</h3>
-            <p className="mt-2 text-center text-sm text-slate-500">Tu opinión ayuda a otros a conocer nuestra institución.</p>
+            <p className="mt-2 text-center text-sm text-ink-subtle">Tu opinión ayuda a otros a conocer nuestra institución.</p>
 
             {sent ? (
               <div className="mt-6 rounded-2xl bg-green-50 p-6 text-center">
@@ -372,7 +377,7 @@ export function TestimonialsSection() {
                   onClick={toggleForm}
                   aria-expanded={formOpen}
                   aria-controls="form-testimonio"
-                  className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-bold text-slate-700 transition hover:border-primary/40 hover:text-primary"
+                  className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-line bg-surface-raised px-6 py-3 text-sm font-bold text-ink-mid transition hover:border-primary/40 hover:text-primary"
                 >
                   <PenLine className="h-4 w-4" />
                   Dejar tu testimonio
@@ -406,7 +411,7 @@ export function TestimonialsSection() {
                         value={nombre}
                         onChange={(e) => setNombre(e.target.value)}
                         required
-                        className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm placeholder:text-slate-500 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
+                        className="w-full rounded-xl border border-line px-4 py-3 text-sm placeholder:text-ink-subtle outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
                       />
                     </div>
                     <div>
@@ -418,7 +423,7 @@ export function TestimonialsSection() {
                         value={texto}
                         onChange={(e) => setTexto(e.target.value)}
                         required
-                        className="w-full resize-none rounded-xl border border-slate-200 px-4 py-3 text-sm placeholder:text-slate-500 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
+                        className="w-full resize-none rounded-xl border border-line px-4 py-3 text-sm placeholder:text-ink-subtle outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
                       />
                     </div>
                     <div>
@@ -429,7 +434,7 @@ export function TestimonialsSection() {
                         placeholder="Tu rol (opcional): Madre de familia, Estudiante"
                         value={rol}
                         onChange={(e) => setRol(e.target.value)}
-                        className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm placeholder:text-slate-500 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
+                        className="w-full rounded-xl border border-line px-4 py-3 text-sm placeholder:text-ink-subtle outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
                       />
                     </div>
                     {error && <p className="text-sm text-red-600">{error}</p>}
@@ -455,9 +460,9 @@ export function TestimonialsSection() {
         title={open?.nombre ?? ""}
         className="max-w-lg"
       >
-        <p className="text-slate-600">&ldquo;{open?.texto}&rdquo;</p>
-        <p className="mt-4 text-sm font-semibold text-slate-900">{open?.nombre}</p>
-        {open?.rol && <p className="text-xs text-slate-500">{open.rol}</p>}
+        <p className="text-ink-muted">&ldquo;{open?.texto}&rdquo;</p>
+        <p className="mt-4 text-sm font-semibold text-ink">{open?.nombre}</p>
+        {open?.rol && <p className="text-xs text-ink-subtle">{open.rol}</p>}
       </Modal>
     </section>
   );

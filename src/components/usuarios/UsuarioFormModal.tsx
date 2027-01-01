@@ -169,7 +169,7 @@ export function UsuarioFormModal({
             onChange={(e) => setNombre(e.target.value)}
             maxLength={120}
             required
-            className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
+            className="mt-1 w-full rounded-xl border border-line px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
           />
         </label>
 
@@ -183,7 +183,7 @@ export function UsuarioFormModal({
             onChange={(e) => setEmail(e.target.value)}
             disabled={editing}
             required={!editing}
-            className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10 disabled:bg-slate-50 disabled:text-slate-500"
+            className="mt-1 w-full rounded-xl border border-line px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10 disabled:bg-surface-sunken disabled:text-ink-subtle"
           />
         </label>
 
@@ -200,7 +200,7 @@ export function UsuarioFormModal({
             required={!editing}
             autoComplete="new-password"
             placeholder={editing ? "Dejar vacío para no cambiarla" : "Mínimo 8 caracteres"}
-            className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
+            className="mt-1 w-full rounded-xl border border-line px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
           />
         </label>
 
@@ -213,14 +213,14 @@ export function UsuarioFormModal({
               value={role}
               onChange={(e) => setRole(e.target.value)}
               disabled={editing && esPropiaCuenta}
-              className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10 disabled:bg-slate-50 disabled:text-slate-500"
+              className="mt-1 w-full rounded-xl border border-line px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10 disabled:bg-surface-sunken disabled:text-ink-subtle"
             >
               {rolesDisponibles.map((r) => (
                 <option key={r} value={r}>{ROLE_LABEL[r] ?? r}</option>
               ))}
             </select>
             {editing && esPropiaCuenta && (
-              <span className="mt-1 block text-xs text-slate-500">
+              <span className="mt-1 block text-xs text-ink-subtle">
                 No puedes cambiar tu propio rol.
               </span>
             )}
@@ -233,9 +233,9 @@ export function UsuarioFormModal({
                 checked={activo}
                 onChange={(e) => setActivo(e.target.checked)}
                 disabled={esPropiaCuenta}
-                className="h-4 w-4 rounded border-slate-300"
+                className="h-4 w-4 rounded border-line-strong"
               />
-              <span className={esPropiaCuenta ? "text-slate-400" : ""}>
+              <span className={esPropiaCuenta ? "text-ink-faint" : ""}>
                 Cuenta activa
               </span>
             </label>
@@ -251,7 +251,7 @@ export function UsuarioFormModal({
               value={estudianteId}
               onChange={(e) => setEstudianteId(e.target.value)}
               required
-              className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
+              className="mt-1 w-full rounded-xl border border-line px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
             >
               <option value="">Seleccionar estudiante</option>
               {estudiantesDisponibles.map((e) => (
@@ -261,7 +261,7 @@ export function UsuarioFormModal({
               ))}
             </select>
             {estudiantesDisponibles.length === 0 && (
-              <span className="mt-1 block text-xs text-slate-500">
+              <span className="mt-1 block text-xs text-ink-subtle">
                 Todos los estudiantes ya tienen cuenta. Crea primero el estudiante en /estudiantes.
               </span>
             )}
@@ -269,14 +269,14 @@ export function UsuarioFormModal({
         )}
 
         {editing && usuario?.role === "ESTUDIANTE" && usuario.estudiante && (
-          <p className="text-xs text-slate-500">
-            Vinculado a: <span className="font-medium text-slate-700">{usuario.estudiante.nombre}</span>{" "}
+          <p className="text-xs text-ink-subtle">
+            Vinculado a: <span className="font-medium text-ink-mid">{usuario.estudiante.nombre}</span>{" "}
             ({usuario.estudiante.numeroMatricula})
           </p>
         )}
         {editing && usuario?.role === "DOCENTE" && usuario.docente && (
-          <p className="text-xs text-slate-500">
-            Perfil docente: <span className="font-medium text-slate-700">{usuario.docente.nombre}</span>
+          <p className="text-xs text-ink-subtle">
+            Perfil docente: <span className="font-medium text-ink-mid">{usuario.docente.nombre}</span>
           </p>
         )}
 
@@ -287,7 +287,7 @@ export function UsuarioFormModal({
         )}
 
         <div className="flex gap-3 pt-2">
-          <Button type="button" variant="ghost" className="flex-1 border border-slate-200" onClick={onClose} disabled={saving}>
+          <Button type="button" variant="ghost" className="flex-1 border border-line" onClick={onClose} disabled={saving}>
             Cancelar
           </Button>
           <Button type="submit" className="flex-1" loading={saving}>

@@ -52,11 +52,11 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen grid place-items-center bg-slate-100 p-4">
+    <main className="min-h-screen grid place-items-center bg-surface-muted p-4">
       <ThemeToggle className="fixed right-4 top-4 z-20" />
-      <section className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
+      <section className="w-full max-w-md rounded-2xl bg-surface-raised p-8 shadow-lg">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl bg-slate-100">
+          <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl bg-surface-muted">
             <Image src="/LogoELCLFM.webp" alt="ELC Las Flores" width={80} height={80} className="h-full w-full object-contain p-1" />
           </div>
           <p className="text-sm font-semibold text-[#2E5587]">ELC Las Flores</p>
@@ -65,13 +65,13 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <label className="block text-sm">
             Correo electronico
-            <input ref={emailRef} type="email" className="mt-1 w-full rounded-md border border-slate-300 p-2" placeholder="admin@elc.edu.ni" required />
+            <input ref={emailRef} type="email" className="mt-1 w-full rounded-md border border-line-strong p-2" placeholder="admin@elc.edu.ni" required />
           </label>
           <label className="block text-sm">
             Contrasena
             <div className="relative mt-1">
-              <input ref={passwordRef} type={showPassword ? "text" : "password"} className="w-full rounded-md border border-slate-300 p-2 pr-10" placeholder="********" required />
-              <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+              <input ref={passwordRef} type={showPassword ? "text" : "password"} className="w-full rounded-md border border-line-strong p-2 pr-10" placeholder="********" required />
+              <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-faint hover:text-ink-muted">
                 {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
             </div>

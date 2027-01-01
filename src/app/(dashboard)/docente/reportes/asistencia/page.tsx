@@ -133,7 +133,7 @@ export default function ReporteAsistenciaDocentePage() {
 
   if (loading) {
     return (
-      <main className="flex items-center justify-center gap-2 py-24 text-slate-500">
+      <main className="flex items-center justify-center gap-2 py-24 text-ink-subtle">
         <Loader2 className="h-5 w-5 animate-spin text-[#1E3A5F]" /> Cargando reporte...
       </main>
     );
@@ -155,14 +155,14 @@ export default function ReporteAsistenciaDocentePage() {
       <div>
         <Link
           href="/docente/reportes"
-          className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 transition hover:text-[#1E3A5F] print:hidden"
+          className="inline-flex items-center gap-1 text-xs font-medium text-ink-subtle transition hover:text-[#1E3A5F] print:hidden"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Reportes del docente
         </Link>
         <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Asistencia por grupo</h1>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-ink-subtle">
               Asistencia registrada para los estudiantes de tus grupos
             </p>
           </div>
@@ -187,7 +187,7 @@ export default function ReporteAsistenciaDocentePage() {
           <select
             value={estado}
             onChange={(e) => setEstado(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           >
             <option value="">Todos los estados</option>
             <option value="PRESENTE">Presente</option>
@@ -201,7 +201,7 @@ export default function ReporteAsistenciaDocentePage() {
           <select
             value={grupoId}
             onChange={(e) => setGrupoId(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           >
             <option value="">Todos mis grupos</option>
             {grupos.map((g) => (
@@ -218,7 +218,7 @@ export default function ReporteAsistenciaDocentePage() {
               type="date"
               value={desde}
               onChange={(e) => setDesde(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+              className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
             />
           </label>
           <label className="block text-sm">
@@ -227,7 +227,7 @@ export default function ReporteAsistenciaDocentePage() {
               type="date"
               value={hasta}
               onChange={(e) => setHasta(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+              className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
             />
           </label>
         </div>
@@ -235,21 +235,21 @@ export default function ReporteAsistenciaDocentePage() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Registros</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Registros</p>
           <p className="mt-1 text-2xl font-black text-[#1E3A5F]">{totales.total}</p>
-          <p className="mt-1 text-xs text-slate-400">Justificados: {totales.justificados}</p>
+          <p className="mt-1 text-xs text-ink-faint">Justificados: {totales.justificados}</p>
         </div>
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Presentes</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Presentes</p>
           <p className="mt-1 text-2xl font-black text-emerald-700">{totales.presentes}</p>
         </div>
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Ausentes</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Ausentes</p>
           <p className="mt-1 text-2xl font-black text-red-700">{totales.ausentes}</p>
-          <p className="mt-1 text-xs text-slate-400">Tardanzas: {totales.tardanzas}</p>
+          <p className="mt-1 text-xs text-ink-faint">Tardanzas: {totales.tardanzas}</p>
         </div>
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Asistencia efectiva</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Asistencia efectiva</p>
           <p className="mt-1 text-2xl font-black text-[#1E3A5F]">
             {totales.porcentaje !== null ? `${totales.porcentaje}%` : "—"}
           </p>
@@ -257,7 +257,7 @@ export default function ReporteAsistenciaDocentePage() {
       </div>
 
       {filtrados.length === 0 ? (
-        <div className="elc-card border-dashed p-10 text-center text-slate-400">
+        <div className="elc-card border-dashed p-10 text-center text-ink-faint">
           {data.asistencias.length === 0
             ? "Todavía no hay asistencia registrada para tus grupos"
             : "Sin resultados para los filtros seleccionados"}
@@ -265,7 +265,7 @@ export default function ReporteAsistenciaDocentePage() {
       ) : (
         <div className="elc-card overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left">
+            <thead className="bg-surface-sunken text-left">
               <tr>
                 <th scope="col" className="p-2">Fecha</th>
                 <th scope="col" className="p-2">Estudiante</th>
@@ -276,23 +276,23 @@ export default function ReporteAsistenciaDocentePage() {
             </thead>
             <tbody>
               {filtrados.map((a) => (
-                <tr key={a.id} className="border-t border-slate-200">
+                <tr key={a.id} className="border-t border-line">
                   <td className="whitespace-nowrap p-2">{formatDate(a.fecha)}</td>
                   <td className="p-2 font-medium">
                     {a.estudiante.nombre}
-                    <span className="block text-xs text-slate-400">{a.estudiante.numeroMatricula}</span>
+                    <span className="block text-xs text-ink-faint">{a.estudiante.numeroMatricula}</span>
                   </td>
                   <td className="p-2">{a.estudiante.grupo?.nombre ?? "—"}</td>
                   <td className="p-2">
                     <span
                       className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
-                        ESTADO_BADGE[a.estado] ?? "bg-slate-100 text-slate-600"
+                        ESTADO_BADGE[a.estado] ?? "bg-surface-muted text-ink-muted"
                       }`}
                     >
                       {ESTADO_LABEL[a.estado] ?? a.estado}
                     </span>
                   </td>
-                  <td className="p-2 text-xs text-slate-500">{a.observacion ?? "—"}</td>
+                  <td className="p-2 text-xs text-ink-subtle">{a.observacion ?? "—"}</td>
                 </tr>
               ))}
             </tbody>

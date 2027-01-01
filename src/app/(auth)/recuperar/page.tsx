@@ -24,11 +24,11 @@ export default function RecuperarPage() {
   }
 
   return (
-    <main className="min-h-screen grid place-items-center bg-slate-100 p-4">
+    <main className="min-h-screen grid place-items-center bg-surface-muted p-4">
       <ThemeToggle className="fixed right-4 top-4 z-20" />
-      <section className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
+      <section className="w-full max-w-md rounded-2xl bg-surface-raised p-8 shadow-lg">
         <h1 className="text-center font-serif text-2xl font-bold text-[#1E3A5F]">Recuperar contrasena</h1>
-        <p className="mt-2 text-center text-sm text-slate-500">
+        <p className="mt-2 text-center text-sm text-ink-subtle">
           Ingresa tu correo y te enviamos un enlace para restablecer la contrasena.
         </p>
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
@@ -37,7 +37,7 @@ export default function RecuperarPage() {
             <input
               type="email"
               required
-              className="mt-1 w-full rounded-md border border-slate-300 p-2"
+              className="mt-1 w-full rounded-md border border-line-strong p-2"
               placeholder="admin@elc.edu.ni"
               value={email}
               onChange={(e) => setEmail(e.target.value)}

@@ -57,19 +57,19 @@ export default function ConfiguracionPage() {
       <form className="elc-card mt-6 grid gap-4 p-5 md:grid-cols-2" onSubmit={handleSubmit}>
         <label className="text-sm">
           Nombre de la academia
-          <input className="mt-1 w-full rounded-md border border-slate-300 p-2" value={nombreAcademia} onChange={(e) => setNombreAcademia(e.target.value)} />
+          <input className="mt-1 w-full rounded-md border border-line-strong p-2" value={nombreAcademia} onChange={(e) => setNombreAcademia(e.target.value)} />
         </label>
         <label className="text-sm">
           Telefono
-          <input className="mt-1 w-full rounded-md border border-slate-300 p-2" value={telefono} onChange={(e) => setTelefono(e.target.value)} />
+          <input className="mt-1 w-full rounded-md border border-line-strong p-2" value={telefono} onChange={(e) => setTelefono(e.target.value)} />
         </label>
         <label className="text-sm">
           Tarifa mensual
-          <input className="mt-1 w-full rounded-md border border-slate-300 p-2" type="number" step="0.01" value={tarifaMensual} onChange={(e) => setTarifaMensual(e.target.value)} />
+          <input className="mt-1 w-full rounded-md border border-line-strong p-2" type="number" step="0.01" value={tarifaMensual} onChange={(e) => setTarifaMensual(e.target.value)} />
         </label>
         <label className="text-sm">
           Tarifa semanal
-          <input className="mt-1 w-full rounded-md border border-slate-300 p-2" type="number" step="0.01" value={tarifaSemanal} onChange={(e) => setTarifaSemanal(e.target.value)} />
+          <input className="mt-1 w-full rounded-md border border-line-strong p-2" type="number" step="0.01" value={tarifaSemanal} onChange={(e) => setTarifaSemanal(e.target.value)} />
         </label>
         <button type="submit" className="rounded-md bg-[#1E3A5F] px-4 py-2 text-white">
           Guardar

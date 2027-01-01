@@ -391,7 +391,7 @@ export default function ControlPagosSabatinoPage() {
             <div className="mt-6">
               <h3 className="mb-2 text-sm font-semibold text-[#1E3A5F]">Vista previa del período</h3>
               <table className="w-full text-sm">
-                <thead className="bg-slate-50 text-left">
+                <thead className="bg-surface-sunken text-left">
                   <tr>
                     <th scope="col" className="p-2 text-[#1E3A5F]">Mes</th>
                     <th scope="col" className="p-2 text-[#1E3A5F]">Sábados</th>
@@ -402,7 +402,7 @@ export default function ControlPagosSabatinoPage() {
                   {monthsData.map((m) => {
                     const pagosDelMes = pagos.filter((p) => p.mes === m.monthIndex + 1);
                     return (
-                      <tr key={m.monthIndex} className="border-t border-slate-200">
+                      <tr key={m.monthIndex} className="border-t border-line">
                         <td className="p-2 font-medium">{MESES[m.monthIndex]}</td>
                         <td className="p-2">{m.rows.length} sábados</td>
                         <td className="p-2">
@@ -421,7 +421,7 @@ export default function ControlPagosSabatinoPage() {
       )}
 
       {!selectedStudentId && (
-        <div className="elc-card p-6 text-center text-slate-400">
+        <div className="elc-card p-6 text-center text-ink-faint">
           Selecciona un estudiante y un período para generar el Control de Pagos
         </div>
       )}

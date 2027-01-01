@@ -139,7 +139,7 @@ export default function GruposPage() {
     return (
       <main>
         <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Grupos</h1>
-        <p className="mt-4 text-slate-400">Cargando grupos...</p>
+        <p className="mt-4 text-ink-faint">Cargando grupos...</p>
       </main>
     );
   }
@@ -149,7 +149,7 @@ export default function GruposPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Grupos</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-ink-subtle">
             {isAdmin
               ? "Crea grupos, asigna docentes y gestiona estudiantes"
               : "Grupos de estudiantes"}
@@ -180,13 +180,13 @@ export default function GruposPage() {
             placeholder="Buscar por nombre, nivel, turno o docente..."
           />
         </div>
-        <span className="text-xs font-medium text-slate-400">
+        <span className="text-xs font-medium text-ink-faint">
           {totalItems} grupo{totalItems === 1 ? "" : "s"}
         </span>
       </div>
 
       {grupos.length === 0 && (
-        <div className="elc-card mt-6 p-6 text-center text-slate-400">
+        <div className="elc-card mt-6 p-6 text-center text-ink-faint">
           {isAdmin
             ? "Todavía no hay grupos. Crea el primero con el botón «Nuevo grupo»."
             : "No hay grupos disponibles"}
@@ -194,7 +194,7 @@ export default function GruposPage() {
       )}
 
       {grupos.length > 0 && filtrados.length === 0 && (
-        <div className="elc-card mt-6 p-6 text-center text-slate-400">
+        <div className="elc-card mt-6 p-6 text-center text-ink-faint">
           Sin resultados para la búsqueda
         </div>
       )}
@@ -241,7 +241,7 @@ export default function GruposPage() {
                     className={`mt-1 whitespace-nowrap rounded px-2 py-1 text-xs font-medium transition-colors ${
                       grupo.docente
                         ? "bg-white/20 text-white hover:bg-white/30"
-                        : "bg-white font-semibold text-amber-700 hover:bg-gray-100"
+                        : "bg-surface-raised font-semibold text-amber-700 hover:bg-surface-muted"
                     }`}
                   >
                     {grupo.docente ? "Cambiar docente" : "Asignar docente"}
@@ -252,7 +252,7 @@ export default function GruposPage() {
 
             {/* Body - Students list */}
             <div className="p-4">
-              <p className="mb-2 text-xs font-semibold text-slate-500">
+              <p className="mb-2 text-xs font-semibold text-ink-subtle">
                 {grupo.estudianteCount} estudiante
                 {grupo.estudianteCount !== 1 ? "s" : ""}
               </p>
@@ -262,27 +262,27 @@ export default function GruposPage() {
                   {grupo.estudiantes.map((e) => (
                     <li
                       key={e.id}
-                      className="flex items-center justify-between rounded bg-slate-50 px-3 py-1.5 text-sm"
+                      className="flex items-center justify-between rounded bg-surface-sunken px-3 py-1.5 text-sm"
                     >
                       <span>{e.nombre}</span>
-                      <span className="font-mono text-xs text-slate-400">
+                      <span className="font-mono text-xs text-ink-faint">
                         {e.numeroMatricula}
                       </span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-slate-400">Sin estudiantes</p>
+                <p className="text-sm text-ink-faint">Sin estudiantes</p>
               )}
 
               {isAdmin && (
-                <div className="mt-4 flex gap-2 border-t border-slate-100 pt-3">
+                <div className="mt-4 flex gap-2 border-t border-line-soft pt-3">
                   <button
                     onClick={() => {
                       setEditingGrupo(grupo);
                       setFormOpen(true);
                     }}
-                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-[#1E3A5F] transition hover:bg-slate-100"
+                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-[#1E3A5F] transition hover:bg-surface-muted"
                   >
                     <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                     Editar
@@ -302,7 +302,7 @@ export default function GruposPage() {
       </div>
 
       {totalItems > pageSize && (
-        <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-surface-raised">
           <Pagination page={page} pageSize={pageSize} totalItems={totalItems} onPageChange={setPage} />
         </div>
       )}

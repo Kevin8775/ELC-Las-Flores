@@ -10,11 +10,11 @@ export function AboutSection() {
             <h2 className="font-serif text-3xl font-black leading-tight text-primary md:text-4xl">
               Un centro de inglés en Las Flores, con clases los sábados
             </h2>
-            <p className="mt-6 text-base leading-7 text-slate-600">
+            <p className="mt-6 text-base leading-7 text-ink-muted">
               The English Language Center da clases de inglés en Las Flores,
               Masaya, para niños, jóvenes y adultos.
             </p>
-            <p className="mt-4 text-base leading-7 text-slate-600">
+            <p className="mt-4 text-base leading-7 text-ink-muted">
               Abrimos en 2026 con grupos de A1 a B2 todos los sábados. Antes de
               empezar haces un examen de ubicación gratis para saber en qué
               nivel entras.

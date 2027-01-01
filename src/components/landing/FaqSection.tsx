@@ -78,9 +78,9 @@ export function FaqSection() {
                 onClick={() => setOpenIndex(isOpen ? null : i)}
                 aria-expanded={isOpen}
               >
-                <span className="text-sm font-semibold text-slate-900 md:text-base">{faq.pregunta}</span>
+                <span className="text-sm font-semibold text-ink md:text-base">{faq.pregunta}</span>
                 <ChevronDown
-                  className={`h-5 w-5 shrink-0 text-slate-500 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
+                  className={`h-5 w-5 shrink-0 text-ink-subtle transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
                 />
               </button>
               <div
@@ -89,7 +89,7 @@ export function FaqSection() {
                 }`}
               >
                 <div className="min-h-0 overflow-hidden">
-                  <p className="max-w-[68ch] px-6 pb-5 text-sm leading-7 text-slate-600">{faq.respuesta}</p>
+                  <p className="max-w-[68ch] px-6 pb-5 text-sm leading-7 text-ink-muted">{faq.respuesta}</p>
                 </div>
               </div>
             </div>
@@ -99,7 +99,7 @@ export function FaqSection() {
 
       {openIndex === LOCATION_INDEX && (
         <div className="mx-auto mt-8 max-w-3xl space-y-4">
-          <div className="overflow-hidden rounded-2xl shadow-lg ring-1 ring-slate-100">
+          <div className="overflow-hidden rounded-2xl shadow-lg ring-1 ring-line-soft">
             <iframe
               src="https://maps.google.com/maps?q=11.9911762,-86.0314609&z=17&output=embed"
               width="100%"

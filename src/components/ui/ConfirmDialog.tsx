@@ -33,7 +33,7 @@ export function ConfirmDialog() {
         title={pending?.title ?? "Confirmar"}
         className="max-w-md"
       >
-        <p className="text-sm text-slate-600">{pending?.message}</p>
+        <p className="text-sm text-ink-muted">{pending?.message}</p>
         <div className="mt-6 flex justify-end gap-3">
           <Button type="button" variant="secondary" onClick={() => settle(false)}>
             Cancelar

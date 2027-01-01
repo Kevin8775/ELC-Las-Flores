@@ -97,7 +97,7 @@ const ESTADO_BADGE: Record<string, string> = {
 };
 
 const inputCls =
-  "mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10";
+  "mt-1 w-full rounded-xl border border-line px-3 py-2 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10";
 
 function hoyLocal(): string {
   const d = new Date();
@@ -215,7 +215,7 @@ export default function DocentePanelPage() {
 
   if (loading) {
     return (
-      <main className="flex items-center justify-center gap-2 py-24 text-slate-500">
+      <main className="flex items-center justify-center gap-2 py-24 text-ink-subtle">
         <Loader2 className="h-5 w-5 animate-spin text-[#1E3A5F]" /> Cargando panel docente...
       </main>
     );
@@ -322,26 +322,26 @@ export default function DocentePanelPage() {
 
   return (
     <main className="space-y-6">
-      <section className="rounded-[28px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
+      <section className="rounded-[28px] border border-line bg-surface-raised p-6 shadow-sm md:p-8">
         <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#2E5587]">Panel docente</p>
-        <h1 className="mt-2 font-serif text-3xl font-black text-slate-900 md:text-4xl">
+        <h1 className="mt-2 font-serif text-3xl font-black text-ink md:text-4xl">
           Hola, {data.docente.nombre}
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-ink-subtle">
           {data.docente.especialidad ? `${data.docente.especialidad} · ` : ""}
           {data.docente.correoElectronico}
         </p>
         <div className="mt-5 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl bg-slate-50 p-4">
-            <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Grupos</p>
+          <div className="rounded-2xl bg-surface-sunken p-4">
+            <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Grupos</p>
             <p className="mt-1 text-2xl font-black text-[#1E3A5F]">{data.resumen.grupos}</p>
           </div>
-          <div className="rounded-2xl bg-slate-50 p-4">
-            <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Estudiantes</p>
+          <div className="rounded-2xl bg-surface-sunken p-4">
+            <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Estudiantes</p>
             <p className="mt-1 text-2xl font-black text-[#1E3A5F]">{data.resumen.estudiantes}</p>
           </div>
-          <div className="rounded-2xl bg-slate-50 p-4">
-            <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Notas registradas</p>
+          <div className="rounded-2xl bg-surface-sunken p-4">
+            <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Notas registradas</p>
             <p className="mt-1 text-2xl font-black text-[#1E3A5F]">{data.resumen.notas}</p>
           </div>
         </div>
@@ -360,7 +360,7 @@ export default function DocentePanelPage() {
               className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
                 active
                   ? "bg-[#1E3A5F] text-white"
-                  : "border border-slate-200 bg-white text-slate-600 hover:border-[#1E3A5F]/40"
+                  : "border border-line bg-surface-raised text-ink-muted hover:border-[#1E3A5F]/40"
               }`}
             >
               <Icon className="h-4 w-4" aria-hidden="true" />
@@ -373,7 +373,7 @@ export default function DocentePanelPage() {
       {tab === "grupos" && (
         <section className="space-y-4">
           {data.grupos.length === 0 && (
-            <div className="elc-card border-dashed p-8 text-center text-slate-400">
+            <div className="elc-card border-dashed p-8 text-center text-ink-faint">
               Todavía no tienes grupos asignados. Pide a administración que te asigne uno.
             </div>
           )}
@@ -394,11 +394,11 @@ export default function DocentePanelPage() {
               </div>
               <div className="p-5">
                 {g.estudiantes.length === 0 ? (
-                  <p className="text-sm text-slate-400">Sin estudiantes activos en este grupo.</p>
+                  <p className="text-sm text-ink-faint">Sin estudiantes activos en este grupo.</p>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
-                      <thead className="bg-slate-50 text-left">
+                      <thead className="bg-surface-sunken text-left">
                         <tr>
                           <th scope="col" className="p-2">#</th>
                           <th scope="col" className="p-2">Estudiante</th>
@@ -407,10 +407,10 @@ export default function DocentePanelPage() {
                       </thead>
                       <tbody>
                         {g.estudiantes.map((e, i) => (
-                          <tr key={e.id} className="border-t border-slate-200">
-                            <td className="p-2 text-slate-400">{i + 1}</td>
+                          <tr key={e.id} className="border-t border-line">
+                            <td className="p-2 text-ink-faint">{i + 1}</td>
                             <td className="p-2 font-medium">{e.nombre}</td>
-                            <td className="p-2 font-mono text-xs text-slate-500">{e.numeroMatricula}</td>
+                            <td className="p-2 font-mono text-xs text-ink-subtle">{e.numeroMatricula}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -427,9 +427,9 @@ export default function DocentePanelPage() {
         <section className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
           <article className="elc-card p-6">
             <h2 className="font-serif text-xl font-bold text-[#1E3A5F]">Registrar nota</h2>
-            <p className="mt-1 text-sm text-slate-500">Solo puedes registrar notas para estudiantes de tus grupos.</p>
+            <p className="mt-1 text-sm text-ink-subtle">Solo puedes registrar notas para estudiantes de tus grupos.</p>
             {data.estudiantes.length === 0 ? (
-              <p className="mt-4 rounded-xl border border-dashed border-slate-200 p-4 text-sm text-slate-400">
+              <p className="mt-4 rounded-xl border border-dashed border-line p-4 text-sm text-ink-faint">
                 No tienes estudiantes asignados. Pide a administración que asigne estudiantes a tus grupos.
               </p>
             ) : (
@@ -539,13 +539,13 @@ export default function DocentePanelPage() {
           <article className="elc-card p-6">
             <h2 className="font-serif text-xl font-bold text-[#1E3A5F]">Últimas notas</h2>
             {data.notas.length === 0 ? (
-              <p className="mt-4 rounded-xl border border-dashed border-slate-200 p-4 text-sm text-slate-400">
+              <p className="mt-4 rounded-xl border border-dashed border-line p-4 text-sm text-ink-faint">
                 Aún no has registrado notas.
               </p>
             ) : (
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-slate-50 text-left">
+                  <thead className="bg-surface-sunken text-left">
                     <tr>
                       <th scope="col" className="p-2">Fecha</th>
                       <th scope="col" className="p-2">Estudiante</th>
@@ -558,18 +558,18 @@ export default function DocentePanelPage() {
                   </thead>
                   <tbody>
                     {data.notas.map((n) => (
-                      <tr key={n.id} className="border-t border-slate-200">
+                      <tr key={n.id} className="border-t border-line">
                         <td className="whitespace-nowrap p-2">{formatDate(n.fechaRegistro)}</td>
                         <td className="p-2">{n.estudiante.nombre}</td>
                         <td className="whitespace-nowrap p-2">
                           {n.periodo}
-                          <span className="block text-xs text-slate-400">{n.tipoPeriodo}</span>
+                          <span className="block text-xs text-ink-faint">{n.tipoPeriodo}</span>
                         </td>
                         <td className="p-2">{n.unidad}</td>
                         <td className="p-2">{n.descripcion}</td>
                         <td className="p-2 text-right font-semibold">
                           {n.calificacion.toFixed(2)}{" "}
-                          <span className="text-xs text-slate-400">({n.escalaLetras})</span>
+                          <span className="text-xs text-ink-faint">({n.escalaLetras})</span>
                         </td>
                         <td className="p-2">
                           <button
@@ -622,11 +622,11 @@ export default function DocentePanelPage() {
           </div>
 
           {!grupoAsistEfectivo || !fechaAsist ? (
-            <div className="elc-card border-dashed p-8 text-center text-slate-400">
+            <div className="elc-card border-dashed p-8 text-center text-ink-faint">
               Selecciona un grupo y una fecha para registrar la asistencia.
             </div>
           ) : asistLoading ? (
-            <div className="flex items-center justify-center gap-2 py-12 text-slate-500">
+            <div className="flex items-center justify-center gap-2 py-12 text-ink-subtle">
               <Loader2 className="h-5 w-5 animate-spin text-[#1E3A5F]" /> Cargando lista...
             </div>
           ) : asistActual?.error ? (
@@ -634,15 +634,15 @@ export default function DocentePanelPage() {
               {asistActual.error}
             </div>
           ) : asistActual && asistActual.registros.length === 0 ? (
-            <div className="elc-card border-dashed p-8 text-center text-slate-400">
+            <div className="elc-card border-dashed p-8 text-center text-ink-faint">
               Este grupo no tiene estudiantes activos.
             </div>
           ) : asistActual ? (
             <div className="elc-card overflow-hidden">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-5 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-sunken px-5 py-3">
                 <div>
-                  <p className="font-semibold text-slate-900">{asistActual.grupo.nombre}</p>
-                  <p className="text-xs text-slate-500">{formatDate(asistActual.fecha)}</p>
+                  <p className="font-semibold text-ink">{asistActual.grupo.nombre}</p>
+                  <p className="text-xs text-ink-subtle">{formatDate(asistActual.fecha)}</p>
                 </div>
                 <Button onClick={handleGuardarAsistencia} loading={savingAsist}>
                   Guardar asistencia
@@ -650,7 +650,7 @@ export default function DocentePanelPage() {
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-slate-50 text-left">
+                  <thead className="bg-surface-sunken text-left">
                     <tr>
                       <th scope="col" className="p-3">#</th>
                       <th scope="col" className="p-3">Estudiante</th>
@@ -664,10 +664,10 @@ export default function DocentePanelPage() {
                     {asistActual.registros.map((r, i) => {
                       const edit = edits[r.estudianteId] ?? { estado: r.estado, observacion: r.observacion };
                       return (
-                        <tr key={r.estudianteId} className="border-t border-slate-200">
-                          <td className="p-3 text-slate-400">{i + 1}</td>
+                        <tr key={r.estudianteId} className="border-t border-line">
+                          <td className="p-3 text-ink-faint">{i + 1}</td>
                           <td className="p-3 font-medium">{r.nombre}</td>
-                          <td className="p-3 font-mono text-xs text-slate-500">{r.numeroMatricula}</td>
+                          <td className="p-3 font-mono text-xs text-ink-subtle">{r.numeroMatricula}</td>
                           <td className="p-3">
                             <select
                               value={edit.estado}
@@ -678,7 +678,7 @@ export default function DocentePanelPage() {
                                 }))
                               }
                               aria-label={`Estado de ${r.nombre}`}
-                              className="rounded-lg border border-slate-200 px-2 py-1.5 text-sm"
+                              className="rounded-lg border border-line px-2 py-1.5 text-sm"
                             >
                               {ESTADOS_ASISTENCIA.map((st) => (
                                 <option key={st} value={st}>{ESTADO_LABEL[st]}</option>
@@ -697,13 +697,13 @@ export default function DocentePanelPage() {
                               placeholder="Opcional"
                               maxLength={200}
                               aria-label={`Observación de ${r.nombre}`}
-                              className="w-full min-w-[10rem] rounded-lg border border-slate-200 px-2 py-1.5 text-sm"
+                              className="w-full min-w-[10rem] rounded-lg border border-line px-2 py-1.5 text-sm"
                             />
                           </td>
                           <td className="p-3">
                             <span
                               className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
-                                r.guardada ? ESTADO_BADGE[r.estado] : "bg-slate-100 text-slate-500"
+                                r.guardada ? ESTADO_BADGE[r.estado] : "bg-surface-muted text-ink-subtle"
                               }`}
                             >
                               {r.guardada ? "Sí" : "No"}

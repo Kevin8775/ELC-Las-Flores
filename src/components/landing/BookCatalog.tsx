@@ -413,7 +413,7 @@ export function BookCatalog({ autoFocus = false }: BookCatalogProps) {
         </button>
       </div>
 
-      <p className="mt-4 text-center text-sm text-slate-500">{hint}</p>
+      <p className="mt-4 text-center text-sm text-ink-subtle">{hint}</p>
       <span className="sr-only" role="status">
         {status}
       </span>

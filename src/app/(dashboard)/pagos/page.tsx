@@ -458,7 +458,7 @@ export default function PagosPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Gestión de pagos</h1>
-          <p className="mt-1 text-sm text-slate-500">Registro de pagos mensuales y semanales por estudiante</p>
+          <p className="mt-1 text-sm text-ink-subtle">Registro de pagos mensuales y semanales por estudiante</p>
         </div>
         <Button variant="accent" onClick={() => { setShowForm(true); setEditingId(null); setForm(defaultForm); setVerificacion(null); setBusquedaEstudiante(""); setSelectedSaturdays(new Set()); setCurrentStep(0); }}>
           Registrar pago
@@ -483,7 +483,7 @@ export default function PagosPage() {
           {/* Step 1: Estudiante */}
           {currentStep === 0 && (
             <div className="space-y-4">
-              <label className="block text-sm font-medium text-slate-700">
+              <label className="block text-sm font-medium text-ink-mid">
                 Buscar estudiante <span className="text-red-500">*</span>
               </label>
               <div className="relative">
@@ -497,7 +497,7 @@ export default function PagosPage() {
                   }}
                   onFocus={() => setShowDropdown(true)}
                   onBlur={() => setTimeout(() => setShowDropdown(false), 200)}
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
+                  className="w-full rounded-xl border border-line px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
                   placeholder="Buscar por nombre o matricula..."
                 />
                 {selectedStudent && (
@@ -506,9 +506,9 @@ export default function PagosPage() {
                   </span>
                 )}
                 {showDropdown && busquedaEstudiante && (
-                  <div className="absolute z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-xl border bg-white shadow-lg">
+                  <div className="absolute z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-xl border bg-surface-raised shadow-lg">
                     {estudiantesFiltrados.length === 0 ? (
-                      <div className="p-2 text-sm text-slate-400">Sin resultados</div>
+                      <div className="p-2 text-sm text-ink-faint">Sin resultados</div>
                     ) : (
                       estudiantesFiltrados.map((e) => (
                         <button
@@ -519,9 +519,9 @@ export default function PagosPage() {
                             setBusquedaEstudiante(`${e.nombre} (${e.numeroMatricula})`);
                             setShowDropdown(false);
                           }}
-                          className={`w-full px-3 py-2 text-left text-sm hover:bg-slate-100 ${form.estudianteId === e.id ? "bg-slate-100 font-semibold" : ""}`}
+                          className={`w-full px-3 py-2 text-left text-sm hover:bg-surface-muted ${form.estudianteId === e.id ? "bg-surface-muted font-semibold" : ""}`}
                         >
-                          {e.nombre} <span className="font-mono text-xs text-slate-400">{e.numeroMatricula}</span>
+                          {e.nombre} <span className="font-mono text-xs text-ink-faint">{e.numeroMatricula}</span>
                         </button>
                       ))
                     )}
@@ -530,7 +530,7 @@ export default function PagosPage() {
               </div>
 
               {verificando && (
-                <p className="text-sm text-slate-500">Verificando pagos existentes...</p>
+                <p className="text-sm text-ink-subtle">Verificando pagos existentes...</p>
               )}
 
               {verificacion?.advertencia && !editingId && (
@@ -566,7 +566,7 @@ export default function PagosPage() {
                       });
                       setSelectedSaturdays(new Set());
                     }}
-                    className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
+                    className="mt-1 w-full rounded-xl border border-line px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
                   >
                     <option value="MENSUAL">Mensual</option>
                     <option value="SEMANAL">Semanal</option>
@@ -579,7 +579,7 @@ export default function PagosPage() {
                   <input
                     value={form.concepto}
                     onChange={(e) => setForm({ ...form, concepto: e.target.value })}
-                    className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
+                    className="mt-1 w-full rounded-xl border border-line px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
                     placeholder={form.tipoPago === "LIBRO" ? "Ej: Venta de libro American English File 1" : "Ej: Mensualidad Mayo 2026"}
                     required
                   />
@@ -599,7 +599,7 @@ export default function PagosPage() {
                           concepto: libro ? `Venta de libro: ${libro.titulo}` : form.concepto,
                         });
                       }}
-                      className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
+                      className="mt-1 w-full rounded-xl border border-line px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
                       required
                     >
                       <option value="">Seleccionar libro</option>
@@ -625,7 +625,7 @@ export default function PagosPage() {
                           setForm({ ...form, mes: parseInt(e.target.value) });
                           setSelectedSaturdays(new Set());
                         }}
-                        className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
+                        className="mt-1 w-full rounded-xl border border-line px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
                       >
                         {["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
                           "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
@@ -644,7 +644,7 @@ export default function PagosPage() {
                           setForm({ ...form, anio: parseInt(e.target.value) });
                           setSelectedSaturdays(new Set());
                         }}
-                        className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
+                        className="mt-1 w-full rounded-xl border border-line px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
                         min={2020}
                         max={2030}
                         required
@@ -656,7 +656,7 @@ export default function PagosPage() {
 
               {form.tipoPago === "SEMANAL" && saturdays.length > 0 && (
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-2">
+                  <label className="block text-sm font-medium text-ink-mid mb-2">
                     Selecciona los sabados a pagar ({MESES[form.mes - 1]} {form.anio})
                   </label>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -670,8 +670,8 @@ export default function PagosPage() {
                             selectedSaturdays.has(i)
                               ? "border-green-500 bg-green-50"
                               : yaPagado
-                                ? "border-slate-200 bg-slate-100 text-slate-400"
-                                : "border-slate-200 hover:bg-slate-50"
+                                ? "border-line bg-surface-muted text-ink-faint"
+                                : "border-line hover:bg-surface-sunken"
                           }`}
                         >
                           <input
@@ -703,7 +703,7 @@ export default function PagosPage() {
                     step="0.01"
                     value={form.monto}
                     onChange={(e) => setForm({ ...form, monto: e.target.value })}
-                    className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
+                    className="mt-1 w-full rounded-xl border border-line px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
                     placeholder="0.00"
                     required
                     readOnly={form.tipoPago === "MENSUAL"}
@@ -719,7 +719,7 @@ export default function PagosPage() {
                     onChange={(e) => {
                       if (form.tipoPago !== "SEMANAL") setForm({ ...form, montoPagado: e.target.value });
                     }}
-                    className={`mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10 ${form.tipoPago === "SEMANAL" ? "bg-slate-50 text-slate-500" : ""}`}
+                    className={`mt-1 w-full rounded-xl border border-line px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10 ${form.tipoPago === "SEMANAL" ? "bg-surface-sunken text-ink-subtle" : ""}`}
                     placeholder="0.00"
                     readOnly={form.tipoPago === "SEMANAL"}
                     required
@@ -732,7 +732,7 @@ export default function PagosPage() {
                     type="number"
                     step="0.01"
                     value={form.tipoPago === "SEMANAL" ? "0.00" : (form.montoPagado && form.monto ? Math.max(0, parseFloat(form.monto) - parseFloat(form.montoPagado)).toFixed(2) : "0.00")}
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-500"
+                    className="mt-1 w-full rounded-xl border border-line bg-surface-sunken px-4 py-3 text-sm text-ink-subtle"
                     readOnly
                   />
                 </label>
@@ -756,7 +756,7 @@ export default function PagosPage() {
                   <select
                     value={form.estadoPago}
                     onChange={(e) => setForm({ ...form, estadoPago: e.target.value as FormData["estadoPago"] })}
-                    className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
+                    className="mt-1 w-full rounded-xl border border-line px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
                   >
                     <option value="PENDIENTE">Pendiente</option>
                     <option value="PAGADO">Pagado</option>
@@ -770,7 +770,7 @@ export default function PagosPage() {
                   <select
                     value={form.metodoPago}
                     onChange={(e) => setForm({ ...form, metodoPago: e.target.value as FormData["metodoPago"] })}
-                    className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
+                    className="mt-1 w-full rounded-xl border border-line px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
                   >
                     <option value="EFECTIVO">Efectivo</option>
                     <option value="TRANSFERENCIA">Transferencia</option>
@@ -784,7 +784,7 @@ export default function PagosPage() {
                     type="date"
                     value={form.fechaPago}
                     onChange={(e) => setForm({ ...form, fechaPago: e.target.value })}
-                    className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
+                    className="mt-1 w-full rounded-xl border border-line px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
                   />
                 </label>
 
@@ -794,7 +794,7 @@ export default function PagosPage() {
                     type="date"
                     value={form.fechaVencimiento}
                     onChange={(e) => setForm({ ...form, fechaVencimiento: e.target.value })}
-                    className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
+                    className="mt-1 w-full rounded-xl border border-line px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
                     required
                   />
                 </label>
@@ -804,7 +804,7 @@ export default function PagosPage() {
                   <textarea
                     value={form.observaciones}
                     onChange={(e) => setForm({ ...form, observaciones: e.target.value })}
-                    className="mt-1 w-full resize-none rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
+                    className="mt-1 w-full resize-none rounded-xl border border-line px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
                     rows={3}
                     placeholder="Notas adicionales (opcional)"
                   />
@@ -827,7 +827,7 @@ export default function PagosPage() {
             placeholder="Buscar por recibo, estudiante, concepto o estado..."
           />
         </div>
-        <span className="text-xs font-medium text-slate-400">
+        <span className="text-xs font-medium text-ink-faint">
           {totalItems} pago{totalItems === 1 ? "" : "s"}
         </span>
       </div>
@@ -840,7 +840,7 @@ export default function PagosPage() {
       <div className="elc-card mt-6 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left">
+            <thead className="bg-surface-sunken text-left">
               <tr>
                 <th scope="col" className="p-3">Recibo</th>
                 <th scope="col" className="p-3">Estudiante</th>
@@ -856,13 +856,13 @@ export default function PagosPage() {
             </thead>
             <tbody>
               {pageItems.map((p) => (
-                <tr key={p.id} className="border-t border-slate-200">
+                <tr key={p.id} className="border-t border-line">
                   <td className="p-3 font-mono text-xs">{p.recibo}</td>
                   <td className="p-3">{p.estudiante?.nombre ?? "-"}</td>
                   <td className="p-3">
                     {p.concepto}
                     {p.tipoPago === "LIBRO" && (
-                      <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                      <span className="ml-2 rounded-full bg-surface-muted px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-ink-subtle">
                         Libro
                       </span>
                     )}
@@ -871,7 +871,7 @@ export default function PagosPage() {
                   <td className="p-3">{formatMoney(p.montoPagado)}</td>
                   <td className="p-3">{formatMoney(p.saldo)}</td>
                   <td className="p-3">
-                    <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${estadoColors[p.estadoPago] ?? "bg-slate-100 text-slate-800"}`}>
+                    <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${estadoColors[p.estadoPago] ?? "bg-surface-muted text-ink-soft"}`}>
                       {p.estadoPago}
                     </span>
                   </td>
@@ -889,7 +889,7 @@ export default function PagosPage() {
               ))}
               {pagosFiltrados.length === 0 && (
                 <tr>
-                  <td colSpan={10} className="p-6 text-center text-slate-400">
+                  <td colSpan={10} className="p-6 text-center text-ink-faint">
                     {pagos.length === 0 ? "No hay pagos registrados" : "Sin resultados para la búsqueda"}
                   </td>
                 </tr>

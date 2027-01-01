@@ -21,12 +21,12 @@ export function MaterialSection() {
   };
 
   return (
-    <section id="material" className="bg-white py-16 sm:py-24">
+    <section id="material" className="bg-surface-raised py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-4">
         <h2 className="font-serif text-3xl font-black text-primary md:text-4xl">
           Material didáctico
         </h2>
-        <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600">
+        <p className="mt-4 max-w-2xl text-base leading-7 text-ink-muted">
           Estos son los libros con los que trabajamos en clase. Ábrelos y hojea el
           catálogo nivel por nivel antes de inscribirte.
         </p>

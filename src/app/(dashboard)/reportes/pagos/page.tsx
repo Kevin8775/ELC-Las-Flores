@@ -36,7 +36,7 @@ interface Pago {
 
 const estadoStyles: Record<string, string> = {
   PAGADO: "bg-emerald-100 text-emerald-700",
-  PENDIENTE: "bg-slate-100 text-slate-600",
+  PENDIENTE: "bg-surface-muted text-ink-muted",
   PARCIAL: "bg-amber-100 text-amber-700",
   VENCIDO: "bg-red-100 text-red-700",
 };
@@ -133,7 +133,7 @@ export default function ReportePagosPage() {
 
   if (loading) {
     return (
-      <main className="flex items-center justify-center gap-2 py-24 text-slate-500">
+      <main className="flex items-center justify-center gap-2 py-24 text-ink-subtle">
         <Loader2 className="h-5 w-5 animate-spin text-[#1E3A5F]" /> Cargando reporte...
       </main>
     );
@@ -168,7 +168,7 @@ export default function ReportePagosPage() {
           <select
             value={estudianteId}
             onChange={(e) => setEstudianteId(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           >
             <option value="">Todos los estudiantes</option>
             {estudiantes.map((e) => (
@@ -184,7 +184,7 @@ export default function ReportePagosPage() {
           <select
             value={anio}
             onChange={(e) => setAnio(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           >
             <option value="">Todos los años</option>
             {anios.map((y) => (
@@ -200,7 +200,7 @@ export default function ReportePagosPage() {
           <select
             value={nivel}
             onChange={(e) => setNivel(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           >
             <option value="">Todos los niveles</option>
             <option value="BASICO">Básico</option>
@@ -214,7 +214,7 @@ export default function ReportePagosPage() {
           <select
             value={turno}
             onChange={(e) => setTurno(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           >
             <option value="">Todos los turnos</option>
             <option value="MATUTINO">Mañana</option>
@@ -228,7 +228,7 @@ export default function ReportePagosPage() {
           <select
             value={estado}
             onChange={(e) => setEstado(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           >
             <option value="">Todos los estados</option>
             <option value="PAGADO">Pagado</option>
@@ -244,13 +244,13 @@ export default function ReportePagosPage() {
       </div>
 
       {filtrados.length === 0 ? (
-        <div className="elc-card border-dashed p-10 text-center text-slate-400">
+        <div className="elc-card border-dashed p-10 text-center text-ink-faint">
           Sin resultados para los filtros seleccionados
         </div>
       ) : (
         <div className="elc-card overflow-x-auto p-4">
           <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left">
+            <thead className="bg-surface-sunken text-left">
               <tr>
                 <th scope="col" className="p-2 text-[#1E3A5F]">Fecha</th>
                 <th scope="col" className="p-2 text-[#1E3A5F]">Recibo</th>
@@ -265,12 +265,12 @@ export default function ReportePagosPage() {
             </thead>
             <tbody>
               {filtrados.map((p) => (
-                <tr key={p.id} className="border-t border-slate-200">
+                <tr key={p.id} className="border-t border-line">
                   <td className="p-2 whitespace-nowrap">{formatDate(p.fechaPago ?? p.createdAt)}</td>
                   <td className="p-2 whitespace-nowrap">{p.recibo}</td>
                   <td className="p-2">
                     {p.estudiante.nombre}
-                    <span className="block text-xs text-slate-400">{p.estudiante.numeroMatricula}</span>
+                    <span className="block text-xs text-ink-faint">{p.estudiante.numeroMatricula}</span>
                   </td>
                   <td className="p-2">{p.concepto}</td>
                   <td className="p-2 whitespace-nowrap">{p.tipoPago === "MENSUAL" ? "Mensual" : "Semanal"}</td>
@@ -280,7 +280,7 @@ export default function ReportePagosPage() {
                   <td className="p-2">
                     <span
                       className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                        estadoStyles[p.estadoPago] ?? "bg-slate-100 text-slate-600"
+                        estadoStyles[p.estadoPago] ?? "bg-surface-muted text-ink-muted"
                       }`}
                     >
                       {p.estadoPago}
@@ -288,7 +288,7 @@ export default function ReportePagosPage() {
                   </td>
                 </tr>
               ))}
-              <tr className="border-t-2 border-slate-300 bg-slate-50 font-semibold">
+              <tr className="border-t-2 border-line-strong bg-surface-sunken font-semibold">
                 <td className="p-2" colSpan={5}>
                   Totales ({filtrados.length} registro{filtrados.length === 1 ? "" : "s"})
                 </td>

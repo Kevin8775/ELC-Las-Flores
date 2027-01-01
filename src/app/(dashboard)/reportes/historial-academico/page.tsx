@@ -187,7 +187,7 @@ export default function ReporteHistorialAcademicoPage() {
 
   if (loading) {
     return (
-      <main className="flex items-center justify-center gap-2 py-24 text-slate-500">
+      <main className="flex items-center justify-center gap-2 py-24 text-ink-subtle">
         <Loader2 className="h-5 w-5 animate-spin text-[#1E3A5F]" /> Cargando reporte...
       </main>
     );
@@ -209,7 +209,7 @@ export default function ReporteHistorialAcademicoPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Historial académico</h1>
-          <p className="mt-1 text-sm text-slate-500">Calificaciones y asistencia por estudiante con promedio</p>
+          <p className="mt-1 text-sm text-ink-subtle">Calificaciones y asistencia por estudiante con promedio</p>
         </div>
         <ReportActions onExport={handleExport} exportDisabled={filtrados.length === 0} />
       </div>
@@ -228,7 +228,7 @@ export default function ReporteHistorialAcademicoPage() {
           <select
             value={nivel}
             onChange={(e) => setNivel(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           >
             <option value="">Todos los niveles</option>
             <option value="BASICO">Básico</option>
@@ -241,7 +241,7 @@ export default function ReporteHistorialAcademicoPage() {
           <select
             value={turno}
             onChange={(e) => setTurno(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           >
             <option value="">Todos los turnos</option>
             <option value="MATUTINO">Mañana</option>
@@ -254,7 +254,7 @@ export default function ReporteHistorialAcademicoPage() {
           <select
             value={periodo}
             onChange={(e) => setPeriodo(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           >
             <option value="">Todos los periodos</option>
             {periodos.map((p) => (
@@ -266,15 +266,15 @@ export default function ReporteHistorialAcademicoPage() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Estudiantes</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Estudiantes</p>
           <p className="mt-1 text-2xl font-black text-[#1E3A5F]">{totales.estudiantes}</p>
         </div>
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Con calificaciones</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Con calificaciones</p>
           <p className="mt-1 text-2xl font-black text-[#1E3A5F]">{totales.conNotas}</p>
         </div>
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Promedio general</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Promedio general</p>
           <p className="mt-1 text-2xl font-black text-[#1E3A5F]">
             {totales.promedioGeneral !== null ? totales.promedioGeneral.toFixed(2) : "—"}
           </p>
@@ -282,17 +282,17 @@ export default function ReporteHistorialAcademicoPage() {
       </div>
 
       {filtrados.length === 0 ? (
-        <div className="elc-card border-dashed p-10 text-center text-slate-400">
+        <div className="elc-card border-dashed p-10 text-center text-ink-faint">
           Sin resultados para los filtros seleccionados
         </div>
       ) : (
         <div className="space-y-4">
           {filtrados.map((e) => (
             <article key={e.id} className="elc-card overflow-hidden print:break-inside-avoid">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-5 py-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-sunken px-5 py-4">
                 <div>
                   <h2 className="font-serif text-xl font-bold text-[#1E3A5F]">{e.nombre}</h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-ink-subtle">
                     {e.numeroMatricula} · {e.nivel} · {e.turno}
                     {e.grupo ? ` · ${e.grupo.nombre}` : ""}
                   </p>
@@ -304,18 +304,18 @@ export default function ReporteHistorialAcademicoPage() {
                   <span className="rounded-full bg-emerald-100 px-2 py-0.5 font-semibold text-emerald-800">
                     Asistencia: {e.asistencia.porcentaje !== null ? `${e.asistencia.porcentaje}%` : "—"}
                   </span>
-                  <span className="rounded-full bg-slate-200 px-2 py-0.5 font-semibold text-slate-600">
+                  <span className="rounded-full bg-surface-strong px-2 py-0.5 font-semibold text-ink-muted">
                     {e.notas.length} nota{e.notas.length !== 1 ? "s" : ""}
                   </span>
                 </div>
               </div>
               <div className="p-5">
                 {e.notas.length === 0 ? (
-                  <p className="text-sm text-slate-400">Sin calificaciones registradas para los filtros seleccionados.</p>
+                  <p className="text-sm text-ink-faint">Sin calificaciones registradas para los filtros seleccionados.</p>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
-                      <thead className="bg-slate-50 text-left">
+                      <thead className="bg-surface-sunken text-left">
                         <tr>
                           <th scope="col" className="p-2">Fecha</th>
                           <th scope="col" className="p-2">Periodo</th>
@@ -329,18 +329,18 @@ export default function ReporteHistorialAcademicoPage() {
                       </thead>
                       <tbody>
                         {e.notas.map((n) => (
-                          <tr key={n.id} className="border-t border-slate-200">
+                          <tr key={n.id} className="border-t border-line">
                             <td className="whitespace-nowrap p-2">{formatDate(n.fechaRegistro)}</td>
                             <td className="whitespace-nowrap p-2">
                               {n.periodo}
-                              <span className="block text-xs text-slate-400">{n.tipoPeriodo}</span>
+                              <span className="block text-xs text-ink-faint">{n.tipoPeriodo}</span>
                             </td>
                             <td className="p-2">{n.unidad}</td>
                             <td className="p-2">{n.descripcion}</td>
                             <td className="whitespace-nowrap p-2">{n.docente}</td>
                             <td className="p-2 text-right font-semibold">{n.calificacion.toFixed(2)}</td>
                             <td className="p-2">{n.escalaLetras}</td>
-                            <td className="p-2 text-slate-500">{n.observaciones ?? "—"}</td>
+                            <td className="p-2 text-ink-subtle">{n.observaciones ?? "—"}</td>
                           </tr>
                         ))}
                       </tbody>

@@ -60,7 +60,7 @@ export default function ReporteConstanciaPage() {
 
   if (loading) {
     return (
-      <main className="flex items-center justify-center gap-2 py-24 text-slate-500">
+      <main className="flex items-center justify-center gap-2 py-24 text-ink-subtle">
         <Loader2 className="h-5 w-5 animate-spin text-[#1E3A5F]" /> Cargando reporte...
       </main>
     );
@@ -103,7 +103,7 @@ export default function ReporteConstanciaPage() {
       )}
 
       {!estudiante ? (
-        <div className="elc-card border-dashed p-10 text-center text-slate-400">
+        <div className="elc-card border-dashed p-10 text-center text-ink-faint">
           Selecciona un estudiante para emitir la constancia
         </div>
       ) : (
@@ -112,50 +112,50 @@ export default function ReporteConstanciaPage() {
             <h2 className="font-serif text-2xl font-bold text-[#1E3A5F]">
               The English Language Center - Las Flores
             </h2>
-            <p className="text-sm uppercase tracking-[0.2em] text-slate-500">Constancia de matrícula</p>
+            <p className="text-sm uppercase tracking-[0.2em] text-ink-subtle">Constancia de matrícula</p>
           </header>
 
-          <div className="mt-8 space-y-4 text-sm leading-relaxed text-slate-700">
+          <div className="mt-8 space-y-4 text-sm leading-relaxed text-ink-mid">
             <p>
-              Se hace constar que <span className="font-semibold text-slate-900">{estudiante.nombre}</span>,
-              con número de matrícula <span className="font-semibold text-slate-900">{estudiante.numeroMatricula}</span>,
+              Se hace constar que <span className="font-semibold text-ink">{estudiante.nombre}</span>,
+              con número de matrícula <span className="font-semibold text-ink">{estudiante.numeroMatricula}</span>,
               se encuentra regularmente inscrito(a) en nuestra institución para el ciclo escolar en curso.
             </p>
 
             <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
               <div>
-                <dt className="text-xs uppercase tracking-wide text-slate-400">Nivel</dt>
-                <dd className="font-medium text-slate-900">{estudiante.nivel}</dd>
+                <dt className="text-xs uppercase tracking-wide text-ink-faint">Nivel</dt>
+                <dd className="font-medium text-ink">{estudiante.nivel}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wide text-slate-400">Turno</dt>
-                <dd className="font-medium text-slate-900">{estudiante.turno}</dd>
+                <dt className="text-xs uppercase tracking-wide text-ink-faint">Turno</dt>
+                <dd className="font-medium text-ink">{estudiante.turno}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wide text-slate-400">Grupo</dt>
-                <dd className="font-medium text-slate-900">
+                <dt className="text-xs uppercase tracking-wide text-ink-faint">Grupo</dt>
+                <dd className="font-medium text-ink">
                   {estudiante.grupo ? `${estudiante.grupo.nivel} - ${estudiante.grupo.turno}` : "Sin grupo asignado"}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wide text-slate-400">Docente asignado</dt>
-                <dd className="font-medium text-slate-900">
+                <dt className="text-xs uppercase tracking-wide text-ink-faint">Docente asignado</dt>
+                <dd className="font-medium text-ink">
                   {estudiante.docenteAsignado?.nombre ?? "Sin asignar"}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wide text-slate-400">Estado</dt>
-                <dd className="font-medium text-slate-900">{estudiante.estado}</dd>
+                <dt className="text-xs uppercase tracking-wide text-ink-faint">Estado</dt>
+                <dd className="font-medium text-ink">{estudiante.estado}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wide text-slate-400">Fecha de inscripción</dt>
-                <dd className="font-medium text-slate-900">
+                <dt className="text-xs uppercase tracking-wide text-ink-faint">Fecha de inscripción</dt>
+                <dd className="font-medium text-ink">
                   {formatDate(estudiante.fechaInscripcion)}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wide text-slate-400">Tutor / responsable</dt>
-                <dd className="font-medium text-slate-900">
+                <dt className="text-xs uppercase tracking-wide text-ink-faint">Tutor / responsable</dt>
+                <dd className="font-medium text-ink">
                   {estudiante.tutorNombre} ({estudiante.tutorParentesco})
                 </dd>
               </div>
@@ -167,7 +167,7 @@ export default function ReporteConstanciaPage() {
             </p>
           </div>
 
-          <footer className="mt-12 flex flex-col items-end gap-1 text-sm text-slate-600">
+          <footer className="mt-12 flex flex-col items-end gap-1 text-sm text-ink-muted">
             <p className="font-serif text-lg font-semibold text-[#1E3A5F]">Masaya, Nicaragua</p>
             <p>{fechaEmision}</p>
             <div className="mt-8 border-t border-slate-400 pt-1 text-center">

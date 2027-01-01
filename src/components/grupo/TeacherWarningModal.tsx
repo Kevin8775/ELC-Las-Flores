@@ -34,7 +34,7 @@ export function TeacherWarningModal({
       </div>
 
       <div className="mb-6 space-y-3">
-          <p className="text-sm text-gray-700">
+          <p className="text-sm text-ink">
             El docente <span className="font-semibold">{docenteNombre}</span> ya tiene asignado el grupo:
           </p>
           <div className="rounded-lg bg-blue-50 p-3">
@@ -42,7 +42,7 @@ export function TeacherWarningModal({
               {grupoActual}
             </p>
           </div>
-          <p className="text-sm text-gray-700">
+          <p className="text-sm text-ink">
             Si continúas, el docente será desasignado de ese grupo y asignado al grupo:
           </p>
           <div className="rounded-lg bg-purple-50 p-3">
@@ -56,7 +56,7 @@ export function TeacherWarningModal({
           <button
             onClick={onCancel}
             disabled={isLoading}
-            className="flex-1 rounded border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+            className="flex-1 rounded border border-line-strong px-4 py-2 text-sm font-medium text-ink hover:bg-surface-sunken disabled:opacity-50"
           >
             Cancelar
           </button>

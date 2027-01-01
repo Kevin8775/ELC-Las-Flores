@@ -22,7 +22,7 @@ export function BackToTop() {
       <button
         type="button"
         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-        className="flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-lg shadow-slate-900/15 ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:shadow-xl"
+        className="flex h-12 w-12 items-center justify-center rounded-full bg-surface-raised shadow-lg shadow-slate-900/15 ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-xl"
         aria-label="Volver arriba"
       >
         <ArrowUp className="h-5 w-5 text-primary" />

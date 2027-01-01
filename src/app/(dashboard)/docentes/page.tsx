@@ -157,7 +157,7 @@ export default function DocentesPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Gestión de docentes</h1>
-          <p className="mt-1 text-sm text-slate-500">Personal docente y sus datos de contacto</p>
+          <p className="mt-1 text-sm text-ink-subtle">Personal docente y sus datos de contacto</p>
         </div>
         <Button onClick={() => { setEditingId(null); setShowForm(true); }}>
           Nuevo docente
@@ -176,7 +176,7 @@ export default function DocentesPage() {
             placeholder="Buscar por nombre, correo o especialidad..."
           />
         </div>
-        <span className="text-xs font-medium text-slate-400">
+        <span className="text-xs font-medium text-ink-faint">
           {totalItems} docente{totalItems === 1 ? "" : "s"}
         </span>
       </div>
@@ -201,7 +201,7 @@ export default function DocentesPage() {
         <div className="elc-card mt-6 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-left">
+              <thead className="bg-surface-sunken text-left">
                 <tr>
                   <th scope="col" className="p-3">Nombre</th>
                   <th scope="col" className="p-3">Correo</th>
@@ -212,7 +212,7 @@ export default function DocentesPage() {
               </thead>
               <tbody>
                 {pageItems.map((d) => (
-                  <tr key={d.id} className="border-t border-slate-200">
+                  <tr key={d.id} className="border-t border-line">
                     <td className="p-3 font-medium">{d.nombre}</td>
                     <td className="p-3">{d.correoElectronico}</td>
                     <td className="p-3">{d.especialidad ?? "—"}</td>
@@ -221,7 +221,7 @@ export default function DocentesPage() {
                         className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
                           d.estado === "ACTIVO"
                             ? "bg-emerald-100 text-emerald-800"
-                            : "bg-slate-100 text-slate-600"
+                            : "bg-surface-muted text-ink-muted"
                         }`}
                       >
                         {d.estado}
@@ -237,7 +237,7 @@ export default function DocentesPage() {
                 ))}
                 {filtrados.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="p-6 text-center text-slate-400">
+                    <td colSpan={5} className="p-6 text-center text-ink-faint">
                       {docentes.length === 0 ? "No hay docentes registrados" : "Sin resultados para la búsqueda"}
                     </td>
                   </tr>

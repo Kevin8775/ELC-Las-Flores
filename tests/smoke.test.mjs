@@ -1559,6 +1559,94 @@ test("smoke: API de pagos/docentes y E2E del panel", { skip: skipApi }, async (t
         await check(t2, "sidebar: enlace Libros", /Libros/i.test(sidebarText));
         await check(t2, "sidebar: Carrusel eliminado", !/Carrusel/i.test(sidebarText));
 
+        // ---- sidebar (Lote 14): secciones, etiquetas y claridad ----
+        await check(
+          t2,
+          "sidebar: secciones agrupadas",
+          /académico/i.test(sidebarText) &&
+            /contenido/i.test(sidebarText) &&
+            /finanzas/i.test(sidebarText) &&
+            /sistema/i.test(sidebarText),
+          sidebarText.slice(0, 160)
+        );
+        await check(
+          t2,
+          "sidebar: Comentarios renombrado a Mensajes",
+          /Mensajes/i.test(sidebarText) && !/Comentarios/i.test(sidebarText),
+          sidebarText.slice(0, 160)
+        );
+        await check(t2, "sidebar: sin bloque Control central", !/Control central/i.test(sidebarText));
+        const activeLink = await page
+          .locator('aside nav a[aria-current="page"]')
+          .getAttribute("href")
+          .catch(() => null);
+        await check(
+          t2,
+          "sidebar: enlace activo con barra de acento y aria-current",
+          activeLink === "/grupos" &&
+            (await page.locator('aside nav a[aria-current="page"] span.bg-\\[\\#F4C430\\]').count()) > 0,
+          String(activeLink)
+        );
+        const userCard = await page.locator("aside").innerText();
+        await check(
+          t2,
+          "sidebar: tarjeta de usuario al pie reemplaza Control central",
+          /Administrador/.test(userCard.split("\n").slice(-4).join(" ")),
+          userCard.slice(-120)
+        );
+
+        // ---- sidebar (Lote 14): scroll propio en viewport corto ----
+        await page.setViewportSize({ width: 1440, height: 640 });
+        await page.waitForTimeout(250);
+        const scrollInfo = await page.evaluate(() => {
+          const sc = document.querySelector("aside .elc-sidebar-scroll");
+          if (!sc) return null;
+          const overflowY = getComputedStyle(sc).overflowY;
+          sc.scrollTop = sc.scrollHeight;
+          const links = [...sc.querySelectorAll("nav a")];
+          const last = links[links.length - 1];
+          return {
+            overflowY,
+            canScroll: sc.scrollHeight > sc.clientHeight,
+            scrolled: sc.scrollTop > 0,
+            lastBottom: last ? Math.round(last.getBoundingClientRect().bottom) : null,
+            asideBottom: Math.round(document.querySelector("aside").getBoundingClientRect().bottom),
+          };
+        });
+        await check(
+          t2,
+          "sidebar 1440x640: scroll propio alcanza el último enlace",
+          !!scrollInfo &&
+            scrollInfo.overflowY === "auto" &&
+            scrollInfo.canScroll &&
+            scrollInfo.scrolled &&
+            scrollInfo.lastBottom <= scrollInfo.asideBottom,
+          JSON.stringify(scrollInfo)
+        );
+
+        // ---- sidebar (Lote 14): colapso persiste y ajusta el margen ----
+        await page.click('aside button[aria-label="Colapsar sidebar"]');
+        await page.waitForTimeout(450);
+        const collapsedInfo = await page.evaluate(() => {
+          const a = document.querySelector("aside");
+          const main = a.nextElementSibling;
+          return {
+            width: Math.round(a.getBoundingClientRect().width),
+            marginLeft: getComputedStyle(main).marginLeft,
+            stored: localStorage.getItem("elc-sidebar-collapsed"),
+          };
+        });
+        await check(
+          t2,
+          "sidebar: colapsar persiste y ajusta el margen del contenido",
+          collapsedInfo.width === 80 && collapsedInfo.marginLeft === "80px" && collapsedInfo.stored === "1",
+          JSON.stringify(collapsedInfo)
+        );
+        await page.click('aside button[aria-label="Expandir sidebar"]');
+        await page.waitForTimeout(450);
+        await page.setViewportSize({ width: 1366, height: 900 });
+        await page.waitForTimeout(250);
+
         await page.goto(`${FRONT}/usuarios`, { waitUntil: "domcontentloaded" });
         await page.waitForLoadState("networkidle").catch(() => {});
         await page.waitForTimeout(800);
@@ -1654,6 +1742,26 @@ test("smoke: API de pagos/docentes y E2E del panel", { skip: skipApi }, async (t
         await page.waitForTimeout(200);
 
         // ---- landing: biblioteca digital con libros activos ----
+        // Stub de testimonios solo para el GET: la BD local puede no tener
+        // testimonios publicados y aqui se verifica que Folder y CardSwap
+        // (Lote 14) siguen el tema claro/oscuro del sitio.
+        const fakeTestimonios = Array.from({ length: 4 }, (_, i) => ({
+          id: `e2e-testimonio-${i}`,
+          nombre: `Estudiante E2E ${i + 1}`,
+          texto: "Excelente experiencia en clases, los docentes explican muy claro y se aprende cada sábado.",
+          rol: "Estudiante",
+        }));
+        await page.route("**/api/testimonios**", async (route) => {
+          if (route.request().method() === "GET") {
+            await route.fulfill({
+              status: 200,
+              contentType: "application/json",
+              body: JSON.stringify({ testimonios: fakeTestimonios }),
+            });
+          } else {
+            await route.continue();
+          }
+        });
         await page.goto(`${FRONT}/`, { waitUntil: "domcontentloaded" });
         await page.waitForLoadState("networkidle").catch(() => {});
         await page.waitForTimeout(800);
@@ -1665,6 +1773,60 @@ test("smoke: API de pagos/docentes y E2E del panel", { skip: skipApi }, async (t
             !!libroVisibleTitulo &&
             landingBody.includes(libroVisibleTitulo)
         );
+
+        // ---- landing dark (Lote 14): Folder y CardSwap siguen el tema ----
+        await page.locator("#testimonios").scrollIntoViewIfNeeded();
+        await page.waitForTimeout(700);
+        const lightFolder = await page
+          .locator(".folder-root")
+          .first()
+          .getAttribute("data-theme")
+          .catch(() => null);
+        await check(t2, "landing: Folder en tema claro por defecto", lightFolder === "light", String(lightFolder));
+        await page.locator("header [data-theme-toggle]").first().click();
+        await page.waitForTimeout(900);
+        const darkFolder = await page.evaluate(() => {
+          const f = document.querySelector(".folder-root");
+          if (!f) return null;
+          return {
+            dark: document.documentElement.classList.contains("dark"),
+            dataTheme: f.getAttribute("data-theme"),
+            paper: getComputedStyle(f).getPropertyValue("--folder-paper").trim(),
+          };
+        });
+        await check(
+          t2,
+          "landing dark: Folder cambia a tema oscuro (papel oscuro)",
+          !!darkFolder &&
+            darkFolder.dark &&
+            darkFolder.dataTheme === "dark" &&
+            darkFolder.paper === "rgb(42, 39, 53)",
+          JSON.stringify(darkFolder)
+        );
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.waitForTimeout(700);
+        await page.locator("#testimonios").scrollIntoViewIfNeeded();
+        await page.waitForTimeout(700);
+        const darkSwap = await page.evaluate(() => {
+          const root = document.querySelector(".card-swap");
+          if (!root) return null;
+          const card = document.querySelector(".card-swap-card");
+          return {
+            tile: getComputedStyle(root).getPropertyValue("--swap-tile").trim(),
+            cardColor: card ? getComputedStyle(card).color : null,
+          };
+        });
+        await check(
+          t2,
+          "landing dark móvil: CardSwap usa tema oscuro",
+          !!darkSwap && /#3a3644/i.test(darkSwap.tile) && darkSwap.cardColor === "rgb(244, 244, 245)",
+          JSON.stringify(darkSwap)
+        );
+        await page.locator("header [data-theme-toggle]").first().click();
+        await page.waitForTimeout(300);
+        await page.setViewportSize({ width: 1366, height: 900 });
+        await page.unroute("**/api/testimonios**").catch(() => {});
+        await page.waitForTimeout(300);
 
         // ---- edición de pago: no convertir a PAGADO ni pisar montos ----
         await page.goto(`${FRONT}/pagos`, { waitUntil: "domcontentloaded" });
@@ -1938,6 +2100,55 @@ test("smoke: API de pagos/docentes y E2E del panel", { skip: skipApi }, async (t
           JSON.stringify({ headerMovil, dropdownBox })
         );
         await page.keyboard.press("Escape");
+
+        // ---- sidebar móvil (Lote 14): backdrop con fade y drawer animado ----
+        const backdropClosed = await page.evaluate(() => {
+          const bd = document.querySelector("div.fixed.inset-0.z-30");
+          if (!bd) return null;
+          const cs = getComputedStyle(bd);
+          return { opacity: cs.opacity, pointerEvents: cs.pointerEvents, transition: cs.transitionProperty };
+        });
+        await check(
+          t2,
+          "sidebar móvil: backdrop oculto con fade y sin bloquear clics",
+          !!backdropClosed &&
+            backdropClosed.opacity === "0" &&
+            backdropClosed.pointerEvents === "none" &&
+            /opacity/.test(backdropClosed.transition),
+          JSON.stringify(backdropClosed)
+        );
+        await page.click('header button[aria-label="Abrir menu"]');
+        const drawerOpening = await page.evaluate(() => {
+          const a = document.querySelector("aside");
+          const bd = document.querySelector("div.fixed.inset-0.z-30");
+          const link = a.querySelector(".elc-sidebar-link");
+          return {
+            asideTransition: getComputedStyle(a).transitionProperty,
+            backdropTransition: bd ? getComputedStyle(bd).transitionProperty : "",
+            linkAnimation: link ? getComputedStyle(link).animationName : "",
+          };
+        });
+        await check(
+          t2,
+          "sidebar móvil: drawer, backdrop y enlaces con animación",
+          /translate/.test(drawerOpening.asideTransition) &&
+            /opacity/.test(drawerOpening.backdropTransition) &&
+            drawerOpening.linkAnimation === "elc-sidebar-link-in",
+          JSON.stringify(drawerOpening)
+        );
+        await page.waitForTimeout(700);
+        await page.mouse.click(360, 400);
+        await page.waitForTimeout(450);
+        const drawerClosed = await page.evaluate(() => {
+          const bd = document.querySelector("div.fixed.inset-0.z-30");
+          return { opacity: getComputedStyle(bd).opacity, pointerEvents: getComputedStyle(bd).pointerEvents };
+        });
+        await check(
+          t2,
+          "sidebar móvil: cierra con backdrop y vuelve a pointer-events none",
+          drawerClosed.opacity === "0" && drawerClosed.pointerEvents === "none",
+          JSON.stringify(drawerClosed)
+        );
 
         const err = errors.find((e) => !/favicon/i.test(e));
         await check(t2, "docente e2e: sin errores JS", !err, err || "");

@@ -112,7 +112,7 @@ export default function ReporteNotasPage() {
 
   if (loading) {
     return (
-      <main className="flex items-center justify-center gap-2 py-24 text-slate-500">
+      <main className="flex items-center justify-center gap-2 py-24 text-ink-subtle">
         <Loader2 className="h-5 w-5 animate-spin text-[#1E3A5F]" /> Cargando reporte...
       </main>
     );
@@ -131,7 +131,7 @@ export default function ReporteNotasPage() {
               setEstudianteId(e.target.value);
               setPeriodo("");
             }}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           >
             <option value="">Seleccionar estudiante</option>
             {estudiantes.map((e) => (
@@ -148,7 +148,7 @@ export default function ReporteNotasPage() {
             value={periodo}
             onChange={(e) => setPeriodo(e.target.value)}
             disabled={!estudianteId || periodos.length === 0}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm disabled:opacity-50"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm disabled:opacity-50"
           >
             <option value="">Todos los periodos</option>
             {periodos.map((p) => (
@@ -173,21 +173,21 @@ export default function ReporteNotasPage() {
       )}
 
       {!estudianteId ? (
-        <div className="elc-card border-dashed p-10 text-center text-slate-400">
+        <div className="elc-card border-dashed p-10 text-center text-ink-faint">
           Selecciona un estudiante para ver su informe de calificaciones
         </div>
       ) : loadingNotas ? (
-        <div className="flex items-center justify-center gap-2 py-16 text-slate-500">
+        <div className="flex items-center justify-center gap-2 py-16 text-ink-subtle">
           <Loader2 className="h-5 w-5 animate-spin text-[#1E3A5F]" /> Cargando calificaciones...
         </div>
       ) : notas.length === 0 ? (
-        <div className="elc-card border-dashed p-10 text-center text-slate-400">
+        <div className="elc-card border-dashed p-10 text-center text-ink-faint">
           Este estudiante aún no tiene calificaciones registradas
         </div>
       ) : (
         <div className="elc-card overflow-x-auto p-4">
           <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left">
+            <thead className="bg-surface-sunken text-left">
               <tr>
                 <th scope="col" className="p-2 text-[#1E3A5F]">Fecha</th>
                 <th scope="col" className="p-2 text-[#1E3A5F]">Periodo</th>
@@ -201,18 +201,18 @@ export default function ReporteNotasPage() {
             </thead>
             <tbody>
               {notas.map((n) => (
-                <tr key={n.id} className="border-t border-slate-200">
+                <tr key={n.id} className="border-t border-line">
                   <td className="p-2 whitespace-nowrap">{formatDate(n.fechaRegistro)}</td>
                   <td className="p-2 whitespace-nowrap">
                     {n.periodo}
-                    <span className="block text-xs text-slate-400">{n.tipoPeriodo}</span>
+                    <span className="block text-xs text-ink-faint">{n.tipoPeriodo}</span>
                   </td>
                   <td className="p-2">{n.unidad}</td>
                   <td className="p-2">{n.descripcion}</td>
                   <td className="p-2 whitespace-nowrap">{n.docente.nombre}</td>
                   <td className="p-2 text-right font-semibold">{Number(n.calificacion).toFixed(2)}</td>
                   <td className="p-2">{n.escalaLetras}</td>
-                  <td className="p-2 text-slate-500">{n.observaciones ?? "—"}</td>
+                  <td className="p-2 text-ink-subtle">{n.observaciones ?? "—"}</td>
                 </tr>
               ))}
             </tbody>

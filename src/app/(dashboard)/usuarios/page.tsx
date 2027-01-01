@@ -130,7 +130,7 @@ export default function UsuariosPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Usuarios</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-ink-subtle">
             Cuentas de acceso para administradores, docentes y estudiantes
           </p>
         </div>
@@ -157,18 +157,18 @@ export default function UsuariosPage() {
             placeholder="Buscar por nombre, correo o rol..."
           />
         </div>
-        <span className="text-xs font-medium text-slate-400">
+        <span className="text-xs font-medium text-ink-faint">
           {totalItems} usuario{totalItems === 1 ? "" : "s"}
         </span>
       </div>
 
       {loading ? (
-        <p className="mt-6 text-sm text-slate-400">Cargando usuarios...</p>
+        <p className="mt-6 text-sm text-ink-faint">Cargando usuarios...</p>
       ) : (
         <div className="elc-card mt-6 overflow-hidden">
           <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left">
+            <thead className="bg-surface-sunken text-left">
               <tr>
                 <th scope="col" className="p-3">Nombre</th>
                 <th scope="col" className="p-3">Correo</th>
@@ -187,24 +187,24 @@ export default function UsuariosPage() {
                     ? u.docente.nombre
                     : "—";
                 return (
-                  <tr key={u.id} className="border-t border-slate-200">
+                  <tr key={u.id} className="border-t border-line">
                     <td className="p-3">
                       {u.nombre}
-                      {esPropia && <span className="ml-1 text-xs text-slate-400">(tú)</span>}
+                      {esPropia && <span className="ml-1 text-xs text-ink-faint">(tú)</span>}
                     </td>
                     <td className="p-3">{u.email}</td>
                     <td className="p-3">
-                      <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${ROLE_BADGE[u.role] ?? "bg-slate-100 text-slate-700"}`}>
+                      <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${ROLE_BADGE[u.role] ?? "bg-surface-muted text-ink-mid"}`}>
                         {ROLE_LABEL[u.role] ?? u.role}
                       </span>
                     </td>
                     <td className="p-3">
-                      <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${u.activo ? "text-emerald-700" : "text-slate-500"}`}>
+                      <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${u.activo ? "text-emerald-700" : "text-ink-subtle"}`}>
                         <span className={`h-2 w-2 rounded-full ${u.activo ? "bg-emerald-500" : "bg-slate-400"}`} aria-hidden="true" />
                         {u.activo ? "Activo" : "Inactivo"}
                       </span>
                     </td>
-                    <td className="p-3 text-slate-600">{vinculo}</td>
+                    <td className="p-3 text-ink-muted">{vinculo}</td>
                     <td className="p-3">
                       <div className="flex gap-2">
                         <button
@@ -233,7 +233,7 @@ export default function UsuariosPage() {
               })}
               {filtrados.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="p-6 text-center text-slate-400">
+                  <td colSpan={6} className="p-6 text-center text-ink-faint">
                     {usuarios.length === 0 ? "No hay usuarios registrados" : "Sin resultados para la búsqueda"}
                   </td>
                 </tr>

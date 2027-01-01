@@ -214,7 +214,7 @@ export default function LibrosAdminPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Libros</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-ink-subtle">
             Sube material en PDF, Word o PowerPoint para descarga de usuarios con sesion
           </p>
         </div>
@@ -243,12 +243,12 @@ export default function LibrosAdminPage() {
         <div className="mt-6 space-y-3">
           {libros.length === 0 && (
             <div className="elc-card p-8 text-center">
-              <BookOpen className="mx-auto h-10 w-10 text-slate-300" />
-              <p className="mt-3 text-sm text-slate-500">No hay libros subidos aun.</p>
+              <BookOpen className="mx-auto h-10 w-10 text-ink-ghost" />
+              <p className="mt-3 text-sm text-ink-subtle">No hay libros subidos aun.</p>
             </div>
           )}
           {libros.length > 0 && filtrados.length === 0 && (
-            <div className="elc-card border-dashed p-8 text-center text-sm text-slate-400">
+            <div className="elc-card border-dashed p-8 text-center text-sm text-ink-faint">
               Sin resultados para la busqueda
             </div>
           )}
@@ -256,7 +256,7 @@ export default function LibrosAdminPage() {
           {pageItems.length > 0 && (
             <div className="elc-card overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="bg-slate-50 text-left">
+                <thead className="bg-surface-sunken text-left">
                   <tr>
                     <th scope="col" className="p-3">Libro</th>
                     <th scope="col" className="p-3">Formato</th>
@@ -267,12 +267,12 @@ export default function LibrosAdminPage() {
                 </thead>
                 <tbody>
                   {pageItems.map((l) => (
-                    <tr key={l.id} className="border-t border-slate-200">
+                    <tr key={l.id} className="border-t border-line">
                       <td className="p-3">
-                        <p className="font-semibold text-slate-900">{l.titulo}</p>
-                        {l.autor && <p className="text-xs text-slate-500">{l.autor}</p>}
+                        <p className="font-semibold text-ink">{l.titulo}</p>
+                        {l.autor && <p className="text-xs text-ink-subtle">{l.autor}</p>}
                         {l.descripcion && (
-                          <p className="mt-1 line-clamp-2 max-w-md text-xs text-slate-500">
+                          <p className="mt-1 line-clamp-2 max-w-md text-xs text-ink-subtle">
                             {l.descripcion}
                           </p>
                         )}
@@ -280,19 +280,19 @@ export default function LibrosAdminPage() {
                       <td className="p-3">
                         <span
                           className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                            FORMATO_BADGE[l.formato] ?? "bg-slate-100 text-slate-600"
+                            FORMATO_BADGE[l.formato] ?? "bg-surface-muted text-ink-muted"
                           }`}
                         >
                           {FORMATO_LABEL[l.formato] ?? l.formato}
                         </span>
                       </td>
                       <td className="p-3">
-                        <p className="max-w-[14rem] truncate text-xs text-slate-600" title={l.archivoNombre}>
+                        <p className="max-w-[14rem] truncate text-xs text-ink-muted" title={l.archivoNombre}>
                           {l.archivoNombre}
                         </p>
-                        <p className="text-xs text-slate-400">{formatBytes(l.archivoTamano)}</p>
+                        <p className="text-xs text-ink-faint">{formatBytes(l.archivoTamano)}</p>
                       </td>
-                      <td className="whitespace-nowrap p-3 text-xs text-slate-500">
+                      <td className="whitespace-nowrap p-3 text-xs text-ink-subtle">
                         {formatDate(l.createdAt)}
                       </td>
                       <td className="p-3">
@@ -300,7 +300,7 @@ export default function LibrosAdminPage() {
                           <button
                             type="button"
                             onClick={() => descargar(l)}
-                            className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-700 transition hover:bg-slate-200"
+                            className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-muted text-ink-mid transition hover:bg-surface-strong"
                             title="Descargar"
                             aria-label={`Descargar libro: ${l.titulo}`}
                           >
@@ -334,7 +334,7 @@ export default function LibrosAdminPage() {
           )}
 
           {totalItems > pageSize && (
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <div className="overflow-hidden rounded-2xl border border-line bg-surface-raised">
               <Pagination page={page} pageSize={pageSize} totalItems={totalItems} onPageChange={setPage} />
             </div>
           )}
@@ -373,15 +373,15 @@ export default function LibrosAdminPage() {
           />
 
           {editing ? (
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm">
-              <p className="font-medium text-slate-700">{editing.archivoNombre}</p>
-              <p className="text-xs text-slate-500">
+            <div className="rounded-xl border border-line bg-surface-sunken p-3 text-sm">
+              <p className="font-medium text-ink-mid">{editing.archivoNombre}</p>
+              <p className="text-xs text-ink-subtle">
                 {FORMATO_LABEL[editing.formato]} · {formatBytes(editing.archivoTamano)}
               </p>
             </div>
           ) : (
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label className="block text-sm font-medium text-ink-mid mb-1">
                 Archivo <span className="text-red-500">*</span>
               </label>
               <input
@@ -389,13 +389,13 @@ export default function LibrosAdminPage() {
                 accept={LIBRO_ACCEPT}
                 onChange={handleFileChange}
                 required
-                className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10 file:mr-4 file:rounded-lg file:border-0 file:bg-[#1E3A5F] file:px-3 file:py-1 file:text-sm file:text-white file:font-semibold hover:file:bg-[#2E5587]"
+                className="w-full rounded-xl border border-line px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10 file:mr-4 file:rounded-lg file:border-0 file:bg-[#1E3A5F] file:px-3 file:py-1 file:text-sm file:text-white file:font-semibold hover:file:bg-[#2E5587]"
               />
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-ink-subtle">
                 PDF, Word o PowerPoint. Maximo 50 MB.
               </p>
               {file && (
-                <p className="mt-2 flex items-center gap-2 text-xs text-slate-600">
+                <p className="mt-2 flex items-center gap-2 text-xs text-ink-muted">
                   <Upload className="h-3.5 w-3.5" />
                   {file.name} · {formatBytes(file.size)}
                 </p>
@@ -403,7 +403,7 @@ export default function LibrosAdminPage() {
               {saving && progress > 0 && (
                 <div className="mt-3">
                   <div
-                    className="h-2 w-full overflow-hidden rounded-full bg-slate-100"
+                    className="h-2 w-full overflow-hidden rounded-full bg-surface-muted"
                     role="progressbar"
                     aria-valuemin={0}
                     aria-valuemax={100}
@@ -415,7 +415,7 @@ export default function LibrosAdminPage() {
                       style={{ width: `${progress}%` }}
                     />
                   </div>
-                  <p className="mt-1 text-xs text-slate-500">Subiendo... {progress}%</p>
+                  <p className="mt-1 text-xs text-ink-subtle">Subiendo... {progress}%</p>
                 </div>
               )}
             </div>

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronDown, LogOut, Menu, Settings2, User2 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
-import { isAdminRole } from "@/lib/access";
+import { isAdminRole, roleLabel } from "@/lib/access";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 export function DashboardHeader({ onToggleSidebar }: { onToggleSidebar: () => void }) {
@@ -31,7 +31,7 @@ export function DashboardHeader({ onToggleSidebar }: { onToggleSidebar: () => vo
     .slice(0, 2)
     .toUpperCase();
 
-  const roleLabel = user?.role ? user.role.replace("_", " ") : "";
+  const role = roleLabel(user?.role);
 
   return (
     <header className="sticky top-0 z-20 mb-6 border-b border-white/10 bg-[linear-gradient(180deg,#13273f_0%,#1E3A5F_100%)] px-4 py-3 text-white shadow-lg shadow-slate-950/10 backdrop-blur-xl md:px-6 print:hidden">
@@ -57,7 +57,7 @@ export function DashboardHeader({ onToggleSidebar }: { onToggleSidebar: () => vo
             </span>
             <div className="hidden text-left sm:block">
               <p className="text-sm font-semibold text-white">{user?.nombre ?? "Usuario"}</p>
-              <p className="text-xs text-white/70">{roleLabel || "Sin rol"}</p>
+              <p className="text-xs text-white/70">{role || "Sin rol"}</p>
             </div>
             <ChevronDown className="h-4 w-4 text-white/70" />
           </button>
@@ -72,7 +72,7 @@ export function DashboardHeader({ onToggleSidebar }: { onToggleSidebar: () => vo
               <div className="min-w-0">
                 <p className="truncate font-semibold text-white">{user?.nombre ?? "Usuario"}</p>
                 <p className="truncate text-sm text-white/70">{user?.email ?? ""}</p>
-                <p className="text-xs uppercase tracking-[0.2em] text-white/50">{roleLabel || "Sin rol"}</p>
+                <p className="text-xs uppercase tracking-[0.2em] text-white/50">{role || "Sin rol"}</p>
               </div>
             </div>
 

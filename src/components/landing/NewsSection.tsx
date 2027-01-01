@@ -96,35 +96,35 @@ export function NewsSection() {
   const items = noticias;
 
   return (
-    <section id="noticias" className="bg-white py-12 sm:py-16">
+    <section id="noticias" className="bg-surface-raised py-12 sm:py-16">
       <div className="mx-auto max-w-6xl px-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <h2 className="font-serif text-3xl font-black text-primary md:text-4xl">Noticias y novedades</h2>
-          <p className="max-w-xl text-slate-500">Comunicados, eventos y logros que publica el centro.</p>
+          <p className="max-w-xl text-ink-subtle">Comunicados, eventos y logros que publica el centro.</p>
         </div>
 
         <div
           key={loading ? "skeleton" : "content"}
-          className="mt-10 animate-fade-in border-t border-slate-200"
+          className="mt-10 animate-fade-in border-t border-line"
         >
           {loading
             ? Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="flex animate-pulse items-center gap-6 border-b border-slate-200 py-6">
-                  <div className="h-20 w-32 shrink-0 rounded-xl bg-slate-200 md:h-24 md:w-56" />
+                <div key={i} className="flex animate-pulse items-center gap-6 border-b border-line py-6">
+                  <div className="h-20 w-32 shrink-0 rounded-xl bg-surface-strong md:h-24 md:w-56" />
                   <div className="flex-1 space-y-3">
-                    <div className="h-4 w-24 rounded bg-slate-200" />
-                    <div className="h-6 w-2/3 rounded bg-slate-200" />
+                    <div className="h-4 w-24 rounded bg-surface-strong" />
+                    <div className="h-6 w-2/3 rounded bg-surface-strong" />
                   </div>
                 </div>
               ))
             : items.length === 0
-            ? <p className="py-8 text-center text-sm text-slate-500">Aún no hay noticias publicadas.</p>
+            ? <p className="py-8 text-center text-sm text-ink-subtle">Aún no hay noticias publicadas.</p>
             : items.slice(0, 6).map((item) => {
                 const firstImage = item.imagenes?.[0];
                 return (
                   <article
                     key={item.id}
-                    className="flex flex-col gap-4 border-b border-slate-200 py-6 md:flex-row md:items-center md:gap-6"
+                    className="flex flex-col gap-4 border-b border-line py-6 md:flex-row md:items-center md:gap-6"
                   >
                     {firstImage && (
                       <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-xl md:w-56">
@@ -142,9 +142,9 @@ export function NewsSection() {
                         <span className="text-xs font-semibold uppercase tracking-[0.14em] text-primary-light">
                           {item.categoria}
                         </span>
-                        <span className="text-xs text-slate-500">{formatDate(item.createdAt)}</span>
+                        <span className="text-xs text-ink-subtle">{formatDate(item.createdAt)}</span>
                       </div>
-                      <h3 className="mt-2 text-lg font-bold text-slate-900 md:text-xl">{item.titulo}</h3>
+                      <h3 className="mt-2 text-lg font-bold text-ink md:text-xl">{item.titulo}</h3>
                     </div>
                   </article>
                 );
@@ -154,7 +154,7 @@ export function NewsSection() {
         <div className="mx-auto mt-14 max-w-lg">
           <div className="elc-card-pro p-8">
             <h3 className="text-center font-serif text-xl font-bold text-primary">Comenta una noticia</h3>
-            <p className="mt-2 text-center text-sm text-slate-500">Tu comentario lo revisa el equipo antes de publicarlo.</p>
+            <p className="mt-2 text-center text-sm text-ink-subtle">Tu comentario lo revisa el equipo antes de publicarlo.</p>
 
             {sent ? (
               <div className="mt-6 rounded-2xl bg-green-50 p-6 text-center">
@@ -169,7 +169,7 @@ export function NewsSection() {
                   onClick={toggleForm}
                   aria-expanded={formOpen}
                   aria-controls="form-comentario"
-                  className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-bold text-slate-700 transition hover:border-primary/40 hover:text-primary"
+                  className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-line bg-surface-raised px-6 py-3 text-sm font-bold text-ink-mid transition hover:border-primary/40 hover:text-primary"
                 >
                   <PenLine className="h-4 w-4" />
                   Escribir un comentario
@@ -203,7 +203,7 @@ export function NewsSection() {
                         value={correo}
                         onChange={(e) => setCorreo(e.target.value)}
                         required
-                        className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm placeholder:text-slate-500 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
+                        className="w-full rounded-xl border border-line px-4 py-3 text-sm placeholder:text-ink-subtle outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
                       />
                     </div>
                     <div>
@@ -215,7 +215,7 @@ export function NewsSection() {
                         value={mensaje}
                         onChange={(e) => setMensaje(e.target.value)}
                         required
-                        className="w-full resize-none rounded-xl border border-slate-200 px-4 py-3 text-sm placeholder:text-slate-500 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
+                        className="w-full resize-none rounded-xl border border-line px-4 py-3 text-sm placeholder:text-ink-subtle outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
                       />
                     </div>
                     {error && <p className="text-sm text-red-600">{error}</p>}

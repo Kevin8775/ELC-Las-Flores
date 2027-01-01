@@ -134,7 +134,7 @@ export default function ReporteInventarioPage() {
 
   if (loading) {
     return (
-      <main className="flex items-center justify-center gap-2 py-24 text-slate-500">
+      <main className="flex items-center justify-center gap-2 py-24 text-ink-subtle">
         <Loader2 className="h-5 w-5 animate-spin text-[#1E3A5F]" /> Cargando reporte...
       </main>
     );
@@ -156,7 +156,7 @@ export default function ReporteInventarioPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Inventario de estudiantes</h1>
-          <p className="mt-1 text-sm text-slate-500">Listado completo con datos de contacto, grupo, docente y estado</p>
+          <p className="mt-1 text-sm text-ink-subtle">Listado completo con datos de contacto, grupo, docente y estado</p>
         </div>
         <ReportActions
           onExport={() => downloadCsv(`inventario-estudiantes-${fechaArchivo()}`, CSV_COLUMNS, filtrados)}
@@ -178,7 +178,7 @@ export default function ReporteInventarioPage() {
           <select
             value={estado}
             onChange={(e) => setEstado(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           >
             <option value="">Todos los estados</option>
             <option value="ACTIVO">Activo</option>
@@ -191,7 +191,7 @@ export default function ReporteInventarioPage() {
           <select
             value={nivel}
             onChange={(e) => setNivel(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           >
             <option value="">Todos los niveles</option>
             <option value="BASICO">Básico</option>
@@ -204,7 +204,7 @@ export default function ReporteInventarioPage() {
           <select
             value={turno}
             onChange={(e) => setTurno(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           >
             <option value="">Todos los turnos</option>
             <option value="MATUTINO">Mañana</option>
@@ -217,7 +217,7 @@ export default function ReporteInventarioPage() {
           <select
             value={grupoId}
             onChange={(e) => setGrupoId(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           >
             <option value="">Todos los grupos</option>
             {grupos.map(([id, nombre]) => (
@@ -229,27 +229,27 @@ export default function ReporteInventarioPage() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Mostrados</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Mostrados</p>
           <p className="mt-1 text-2xl font-black text-[#1E3A5F]">{totales.total}</p>
         </div>
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Activos</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Activos</p>
           <p className="mt-1 text-2xl font-black text-emerald-700">{totales.activos}</p>
         </div>
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Inactivos / egresados</p>
-          <p className="mt-1 text-2xl font-black text-slate-700">{totales.inactivos}</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Inactivos / egresados</p>
+          <p className="mt-1 text-2xl font-black text-ink-mid">{totales.inactivos}</p>
         </div>
       </div>
 
       {filtrados.length === 0 ? (
-        <div className="elc-card border-dashed p-10 text-center text-slate-400">
+        <div className="elc-card border-dashed p-10 text-center text-ink-faint">
           Sin resultados para los filtros seleccionados
         </div>
       ) : (
         <div className="elc-card overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left">
+            <thead className="bg-surface-sunken text-left">
               <tr>
                 <th scope="col" className="p-2">Matrícula</th>
                 <th scope="col" className="p-2">Estudiante</th>
@@ -266,7 +266,7 @@ export default function ReporteInventarioPage() {
             </thead>
             <tbody>
               {filtrados.map((e) => (
-                <tr key={e.id} className="border-t border-slate-200">
+                <tr key={e.id} className="border-t border-line">
                   <td className="whitespace-nowrap p-2 font-mono text-xs">{e.numeroMatricula}</td>
                   <td className="p-2 font-medium">{e.nombre}</td>
                   <td className="p-2 text-right">{e.edad}</td>
@@ -279,7 +279,7 @@ export default function ReporteInventarioPage() {
                       className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
                         e.estado === "ACTIVO"
                           ? "bg-emerald-100 text-emerald-800"
-                          : "bg-slate-100 text-slate-600"
+                          : "bg-surface-muted text-ink-muted"
                       }`}
                     >
                       {e.estado}
@@ -287,7 +287,7 @@ export default function ReporteInventarioPage() {
                   </td>
                   <td className="p-2">
                     {e.tutorNombre}
-                    <span className="block text-xs text-slate-400">{e.tutorParentesco}</span>
+                    <span className="block text-xs text-ink-faint">{e.tutorParentesco}</span>
                   </td>
                   <td className="whitespace-nowrap p-2">{e.tutorTelefono}</td>
                   <td className="whitespace-nowrap p-2">{formatDate(e.fechaInscripcion)}</td>

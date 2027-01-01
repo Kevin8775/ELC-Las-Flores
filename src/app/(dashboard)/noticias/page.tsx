@@ -151,13 +151,13 @@ export default function NoticiasAdminPage() {
       label: "Imagenes",
       children: (
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">Imagenes (opcional, max. 10)</label>
+          <label className="block text-sm font-medium text-ink-mid mb-1">Imagenes (opcional, max. 10)</label>
           <input
             type="file"
             accept="image/*"
             multiple
             onChange={handleFileChange}
-            className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10 file:mr-4 file:rounded-lg file:border-0 file:bg-[#1E3A5F] file:px-3 file:py-1 file:text-sm file:text-white file:font-semibold hover:file:bg-[#2E5587]"
+            className="w-full rounded-xl border border-line px-4 py-3 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10 file:mr-4 file:rounded-lg file:border-0 file:bg-[#1E3A5F] file:px-3 file:py-1 file:text-sm file:text-white file:font-semibold hover:file:bg-[#2E5587]"
           />
           {previews.length > 0 && (
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -176,7 +176,7 @@ export default function NoticiasAdminPage() {
             </div>
           )}
           {files.length === 0 && (
-            <p className="mt-3 text-sm text-slate-400">No has seleccionado imagenes aun.</p>
+            <p className="mt-3 text-sm text-ink-faint">No has seleccionado imagenes aun.</p>
           )}
         </div>
       ),
@@ -220,7 +220,7 @@ export default function NoticiasAdminPage() {
             setPage(1);
           }}
           aria-label="Filtrar por categoría"
-          className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
+          className="rounded-xl border border-line px-3 py-2.5 text-sm outline-none transition focus:border-[#1E3A5F] focus:ring-2 focus:ring-[#1E3A5F]/10"
         >
           <option value="">Todas las categorías</option>
           {CATEGORIAS.map((c) => (
@@ -237,12 +237,12 @@ export default function NoticiasAdminPage() {
         <div className="mt-6 space-y-3">
           {items.length === 0 && (
             <div className="elc-card p-8 text-center">
-              <Megaphone className="mx-auto h-10 w-10 text-slate-300" />
-              <p className="mt-3 text-sm text-slate-500">No hay noticias aun. Crea la primera.</p>
+              <Megaphone className="mx-auto h-10 w-10 text-ink-ghost" />
+              <p className="mt-3 text-sm text-ink-subtle">No hay noticias aun. Crea la primera.</p>
             </div>
           )}
           {items.length > 0 && filtrados.length === 0 && (
-            <div className="elc-card border-dashed p-8 text-center text-sm text-slate-400">
+            <div className="elc-card border-dashed p-8 text-center text-sm text-ink-faint">
               Sin resultados para la búsqueda
             </div>
           )}
@@ -250,16 +250,16 @@ export default function NoticiasAdminPage() {
             <div key={n.id} className="elc-card flex items-start justify-between gap-4 p-5">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#2E5587]">
+                  <span className="rounded-full bg-surface-muted px-2.5 py-0.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#2E5587]">
                     {CATEGORIAS.find((c) => c.value === n.categoria)?.label ?? n.categoria}
                   </span>
-                  <span className="text-xs text-slate-400">{formatDate(n.createdAt)}</span>
+                  <span className="text-xs text-ink-faint">{formatDate(n.createdAt)}</span>
                   {n.imagenes.length > 0 && (
-                    <span className="text-xs text-slate-400">({n.imagenes.length} fotos)</span>
+                    <span className="text-xs text-ink-faint">({n.imagenes.length} fotos)</span>
                   )}
                 </div>
-                <h3 className="mt-2 text-lg font-bold text-slate-900">{n.titulo}</h3>
-                <p className="mt-1 line-clamp-2 text-sm text-slate-600">{n.contenido}</p>
+                <h3 className="mt-2 text-lg font-bold text-ink">{n.titulo}</h3>
+                <p className="mt-1 line-clamp-2 text-sm text-ink-muted">{n.contenido}</p>
                 {n.imagenes.length > 0 && (
                   <div className="mt-3 flex gap-2 overflow-x-auto">
                     {n.imagenes.map((img) => (
@@ -282,7 +282,7 @@ export default function NoticiasAdminPage() {
             </div>
           ))}
           {totalItems > pageSize && (
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <div className="overflow-hidden rounded-2xl border border-line bg-surface-raised">
               <Pagination page={page} pageSize={pageSize} totalItems={totalItems} onPageChange={setPage} />
             </div>
           )}

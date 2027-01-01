@@ -243,23 +243,23 @@ export default function DashboardPage() {
 
   return (
     <main className="space-y-6">
-      <section className="rounded-[28px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
+      <section className="rounded-[28px] border border-line bg-surface-raised p-6 shadow-sm md:p-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#2E5587]">
               Dashboard administrativo
             </p>
-            <h1 className="mt-3 font-serif text-3xl font-black text-slate-900 md:text-5xl">
+            <h1 className="mt-3 font-serif text-3xl font-black text-ink md:text-5xl">
               Dashboard
             </h1>
-            <p className="mt-2 text-sm text-slate-500">
+            <p className="mt-2 text-sm text-ink-subtle">
               Resumen operativo, financiero y alertas del centro.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <div className="rounded-2xl bg-slate-50 px-4 py-3">
-              <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Estado</p>
-              <p className="mt-1 text-sm font-semibold text-slate-900">
+            <div className="rounded-2xl bg-surface-sunken px-4 py-3">
+              <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Estado</p>
+              <p className="mt-1 text-sm font-semibold text-ink">
                 {loading && !data ? "Cargando..." : "Operativo"}
               </p>
             </div>
@@ -267,7 +267,7 @@ export default function DashboardPage() {
               type="button"
               onClick={load}
               disabled={loading}
-              className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-[#1E3A5F] transition hover:border-[#1E3A5F]/40 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-2xl border border-line bg-surface-raised px-4 py-3 text-sm font-semibold text-[#1E3A5F] transition hover:border-[#1E3A5F]/40 disabled:opacity-50"
             >
               <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
               Actualizar
@@ -282,7 +282,7 @@ export default function DashboardPage() {
         </div>
       )}
       {loading && !data && !error && (
-        <div className="flex items-center justify-center gap-2 py-6 text-sm text-slate-500">
+        <div className="flex items-center justify-center gap-2 py-6 text-sm text-ink-subtle">
           <Loader2 className="h-4 w-4 animate-spin text-[#1E3A5F]" /> Cargando resumen...
         </div>
       )}
@@ -309,7 +309,7 @@ export default function DashboardPage() {
                     ? "border-red-200 bg-red-50 text-red-900"
                     : a.severidad === "media"
                       ? "border-amber-200 bg-amber-50 text-amber-900"
-                      : "border-slate-200 bg-slate-50 text-slate-800";
+                      : "border-line bg-surface-sunken text-ink-soft";
                 return (
                   <Link
                     key={a.key}
@@ -340,15 +340,15 @@ export default function DashboardPage() {
             <article key={item.label} className="elc-card p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <p className="text-sm text-slate-500">{item.label}</p>
-                  <p className="mt-2 truncate text-2xl font-black text-slate-900">{item.value}</p>
+                  <p className="text-sm text-ink-subtle">{item.label}</p>
+                  <p className="mt-2 truncate text-2xl font-black text-ink">{item.value}</p>
                   <p
                     className={`mt-2 flex items-center gap-1 text-xs font-medium ${
                       esIngreso && data?.stats.ingresosMesAnterior
                         ? variacionNegativa
                           ? "text-red-600"
                           : "text-emerald-700"
-                        : "text-slate-400"
+                        : "text-ink-faint"
                     }`}
                   >
                     {esIngreso && data?.stats.ingresosMesAnterior ? (
@@ -377,7 +377,7 @@ export default function DashboardPage() {
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#2E5587]">Finanzas</p>
-                <h2 className="mt-2 text-xl font-bold text-slate-900">Ingresos últimos 6 meses</h2>
+                <h2 className="mt-2 text-xl font-bold text-ink">Ingresos últimos 6 meses</h2>
               </div>
               <span className="rounded-full bg-[#F4C430]/20 px-3 py-1 text-xs font-semibold text-[#1E3A5F]">
                 {formatMoney(data.stats.ingresosMes)} este mes
@@ -390,7 +390,7 @@ export default function DashboardPage() {
 
           <article className="elc-card p-6 shadow-sm md:p-7">
             <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#2E5587]">Matrícula</p>
-            <h2 className="mt-2 text-xl font-bold text-slate-900">Estudiantes por nivel</h2>
+            <h2 className="mt-2 text-xl font-bold text-ink">Estudiantes por nivel</h2>
             <div className="mt-6">
               <DonutChart data={nivelData} titulo="Estudiantes activos por nivel" centroLabel="Activos" />
             </div>
@@ -402,7 +402,7 @@ export default function DashboardPage() {
         {data && (
           <article className="elc-card p-6 shadow-sm md:p-7">
             <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#2E5587]">Cartera</p>
-            <h2 className="mt-2 text-xl font-bold text-slate-900">Pagos por estado</h2>
+            <h2 className="mt-2 text-xl font-bold text-ink">Pagos por estado</h2>
             <div className="mt-6">
               <EstadosPagoBars data={estadoData} />
             </div>
@@ -417,30 +417,30 @@ export default function DashboardPage() {
         )}
 
         <article className="elc-card p-6 shadow-sm md:p-7">
-          <div className="flex items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div className="flex items-center justify-between gap-3 border-b border-line pb-4">
             <div>
               <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#2E5587]">Últimos pagos</p>
-              <h2 className="mt-2 text-xl font-bold text-slate-900">Actividad reciente</h2>
+              <h2 className="mt-2 text-xl font-bold text-ink">Actividad reciente</h2>
             </div>
-            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+            <span className="rounded-full bg-surface-muted px-3 py-1 text-xs font-semibold text-ink-muted">
               {data?.ultimosPagos.length ?? 0} registros
             </span>
           </div>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             {(data?.ultimosPagos ?? []).map((pago) => (
-              <div key={pago.id} className="flex items-center justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-3">
+              <div key={pago.id} className="flex items-center justify-between gap-3 rounded-2xl bg-surface-sunken px-4 py-3">
                 <div className="min-w-0">
-                  <p className="truncate font-semibold text-slate-900">{pago.estudiante.nombre}</p>
-                  <p className="mt-0.5 truncate text-xs text-slate-500">{pago.concepto}</p>
+                  <p className="truncate font-semibold text-ink">{pago.estudiante.nombre}</p>
+                  <p className="mt-0.5 truncate text-xs text-ink-subtle">{pago.concepto}</p>
                 </div>
                 <div className="shrink-0 text-right">
-                  <p className="text-sm font-semibold text-slate-900">{formatMoney(pago.montoPagado)}</p>
-                  <p className="text-xs text-slate-500">{pago.estadoPago}</p>
+                  <p className="text-sm font-semibold text-ink">{formatMoney(pago.montoPagado)}</p>
+                  <p className="text-xs text-ink-subtle">{pago.estadoPago}</p>
                 </div>
               </div>
             ))}
             {!loading && (data?.ultimosPagos.length ?? 0) === 0 && (
-              <div className="rounded-2xl border border-dashed border-slate-200 p-6 text-sm text-slate-500 sm:col-span-2">
+              <div className="rounded-2xl border border-dashed border-line p-6 text-sm text-ink-subtle sm:col-span-2">
                 Sin pagos recientes
               </div>
             )}
@@ -456,35 +456,35 @@ export default function DashboardPage() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="flex flex-col items-start gap-2 rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:border-[#2E5587] hover:shadow-sm"
+                className="flex flex-col items-start gap-2 rounded-2xl border border-line bg-surface-raised p-4 text-left transition hover:border-[#2E5587] hover:shadow-sm"
               >
-                <span className="text-xs uppercase tracking-[0.2em] text-slate-400">Acción</span>
-                <span className="text-sm font-semibold text-slate-800">{item.label}</span>
+                <span className="text-xs uppercase tracking-[0.2em] text-ink-faint">Acción</span>
+                <span className="text-sm font-semibold text-ink-soft">{item.label}</span>
               </Link>
             ))}
           </div>
-          <div className="mt-6 flex items-center gap-3 rounded-3xl bg-slate-50 p-5">
+          <div className="mt-6 flex items-center gap-3 rounded-3xl bg-surface-sunken p-5">
             <ShieldCheck className="h-5 w-5 text-[#1E3A5F]" aria-hidden="true" />
-            <p className="font-semibold text-slate-900">Sistema protegido</p>
+            <p className="font-semibold text-ink">Sistema protegido</p>
           </div>
         </article>
 
         <article className="elc-card p-6 shadow-sm md:p-7">
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#2E5587]">Noticias recientes</p>
-            <ArrowUpRight className="h-4 w-4 text-slate-400" aria-hidden="true" />
+            <ArrowUpRight className="h-4 w-4 text-ink-faint" aria-hidden="true" />
           </div>
           <div className="mt-4 space-y-3">
             {(data?.ultimasNoticias ?? []).map((noticia) => (
-              <div key={noticia.id} className="rounded-2xl bg-slate-50 p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
+              <div key={noticia.id} className="rounded-2xl bg-surface-sunken p-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ink-faint">
                   {noticia.categoria}
                 </p>
-                <p className="mt-1.5 font-semibold text-slate-900">{noticia.titulo}</p>
+                <p className="mt-1.5 font-semibold text-ink">{noticia.titulo}</p>
               </div>
             ))}
             {!loading && (data?.ultimasNoticias.length ?? 0) === 0 && (
-              <div className="rounded-2xl border border-dashed border-slate-200 p-6 text-sm text-slate-500">
+              <div className="rounded-2xl border border-dashed border-line p-6 text-sm text-ink-subtle">
                 Sin noticias recientes
               </div>
             )}
@@ -495,18 +495,18 @@ export default function DashboardPage() {
       <section className="elc-card grid gap-6 p-6 shadow-sm md:p-7 lg:grid-cols-2">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#2E5587]">Próximo calendario</p>
-          <h2 className="mt-2 text-2xl font-bold text-slate-900">Resumen operativo</h2>
+          <h2 className="mt-2 text-2xl font-bold text-ink">Resumen operativo</h2>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl bg-slate-50 p-4">
+          <div className="rounded-2xl bg-surface-sunken p-4">
             <CalendarClock className="h-5 w-5 text-[#1E3A5F]" aria-hidden="true" />
-            <p className="mt-3 text-sm font-semibold text-slate-900">Clases sabatinas</p>
-            <p className="text-sm text-slate-500">Programación activa</p>
+            <p className="mt-3 text-sm font-semibold text-ink">Clases sabatinas</p>
+            <p className="text-sm text-ink-subtle">Programación activa</p>
           </div>
-          <div className="rounded-2xl bg-slate-50 p-4">
+          <div className="rounded-2xl bg-surface-sunken p-4">
             <CreditCard className="h-5 w-5 text-[#1E3A5F]" aria-hidden="true" />
-            <p className="mt-3 text-sm font-semibold text-slate-900">Pagos del mes</p>
-            <p className="text-sm text-slate-500">Seguimiento y control</p>
+            <p className="mt-3 text-sm font-semibold text-ink">Pagos del mes</p>
+            <p className="text-sm text-ink-subtle">Seguimiento y control</p>
           </div>
         </div>
       </section>

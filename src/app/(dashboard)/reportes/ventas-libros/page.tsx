@@ -49,7 +49,7 @@ interface Respuesta {
 }
 
 const ESTADO_BADGE: Record<string, string> = {
-  PENDIENTE: "bg-slate-100 text-slate-600",
+  PENDIENTE: "bg-surface-muted text-ink-muted",
   PARCIAL: "bg-amber-100 text-amber-800",
   VENCIDO: "bg-red-100 text-red-800",
   PAGADO: "bg-emerald-100 text-emerald-800",
@@ -145,7 +145,7 @@ export default function ReporteVentasLibrosPage() {
 
   if (loading) {
     return (
-      <main className="flex items-center justify-center gap-2 py-24 text-slate-500">
+      <main className="flex items-center justify-center gap-2 py-24 text-ink-subtle">
         <Loader2 className="h-5 w-5 animate-spin text-[#1E3A5F]" /> Cargando reporte...
       </main>
     );
@@ -167,7 +167,7 @@ export default function ReporteVentasLibrosPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Ventas de libros</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-ink-subtle">
             Pagos de tipo libro con filtros por libro, formato, estado y fecha
           </p>
         </div>
@@ -191,7 +191,7 @@ export default function ReporteVentasLibrosPage() {
           <select
             value={libroId}
             onChange={(e) => setLibroId(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           >
             <option value="">Todos los libros</option>
             {data.libros.map((l) => (
@@ -204,7 +204,7 @@ export default function ReporteVentasLibrosPage() {
           <select
             value={formato}
             onChange={(e) => setFormato(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           >
             <option value="">Todos los formatos</option>
             <option value="PDF">PDF</option>
@@ -217,7 +217,7 @@ export default function ReporteVentasLibrosPage() {
           <select
             value={estado}
             onChange={(e) => setEstado(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           >
             <option value="">Todos los estados</option>
             <option value="PAGADO">Pagado</option>
@@ -232,7 +232,7 @@ export default function ReporteVentasLibrosPage() {
             type="date"
             value={desde}
             onChange={(e) => setDesde(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           />
         </label>
         <label className="block text-sm">
@@ -241,32 +241,32 @@ export default function ReporteVentasLibrosPage() {
             type="date"
             value={hasta}
             onChange={(e) => setHasta(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           />
         </label>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Ventas</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Ventas</p>
           <p className="mt-1 text-2xl font-black text-[#1E3A5F]">{totales.cantidad}</p>
         </div>
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Total vendido</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Total vendido</p>
           <p className="mt-1 text-2xl font-black text-[#1E3A5F]">{formatMoney(totales.total)}</p>
         </div>
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Total cobrado</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Total cobrado</p>
           <p className="mt-1 text-2xl font-black text-emerald-700">{formatMoney(totales.totalPagado)}</p>
         </div>
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Saldo pendiente</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Saldo pendiente</p>
           <p className="mt-1 text-2xl font-black text-red-700">{formatMoney(totales.saldo)}</p>
         </div>
       </div>
 
       {filtrados.length === 0 ? (
-        <div className="elc-card border-dashed p-10 text-center text-slate-400">
+        <div className="elc-card border-dashed p-10 text-center text-ink-faint">
           {data.ventas.length === 0
             ? "No hay ventas de libros registradas"
             : "Sin resultados para los filtros seleccionados"}
@@ -274,7 +274,7 @@ export default function ReporteVentasLibrosPage() {
       ) : (
         <div className="elc-card overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left">
+            <thead className="bg-surface-sunken text-left">
               <tr>
                 <th scope="col" className="p-2">Recibo</th>
                 <th scope="col" className="p-2">Fecha</th>
@@ -290,21 +290,21 @@ export default function ReporteVentasLibrosPage() {
             </thead>
             <tbody>
               {filtrados.map((v) => (
-                <tr key={v.id} className="border-t border-slate-200">
+                <tr key={v.id} className="border-t border-line">
                   <td className="whitespace-nowrap p-2 font-mono text-xs">{v.recibo}</td>
                   <td className="whitespace-nowrap p-2 text-xs">
                     {v.fechaPago ? formatDate(v.fechaPago) : "—"}
                   </td>
                   <td className="p-2">
                     <span className="font-medium">{v.estudiante.nombre}</span>
-                    <span className="block text-xs text-slate-400">
+                    <span className="block text-xs text-ink-faint">
                       {v.estudiante.numeroMatricula} · {v.estudiante.nivel}
                     </span>
                   </td>
                   <td className="p-2">
                     {v.libro?.titulo ?? "—"}
                     {v.libro && (
-                      <span className="block text-xs text-slate-400">
+                      <span className="block text-xs text-ink-faint">
                         {FORMATO_LABEL[v.libro.formato] ?? v.libro.formato}
                       </span>
                     )}
@@ -317,7 +317,7 @@ export default function ReporteVentasLibrosPage() {
                   <td className="p-2">
                     <span
                       className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
-                        ESTADO_BADGE[v.estadoPago] ?? "bg-slate-100 text-slate-600"
+                        ESTADO_BADGE[v.estadoPago] ?? "bg-surface-muted text-ink-muted"
                       }`}
                     >
                       {v.estadoPago}

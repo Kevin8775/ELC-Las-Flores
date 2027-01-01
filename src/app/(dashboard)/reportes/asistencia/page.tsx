@@ -70,7 +70,7 @@ export default function ReporteAsistenciaPage() {
 
   if (loading) {
     return (
-      <main className="flex items-center justify-center gap-2 py-24 text-slate-500">
+      <main className="flex items-center justify-center gap-2 py-24 text-ink-subtle">
         <Loader2 className="h-5 w-5 animate-spin text-[#1E3A5F]" /> Cargando reporte...
       </main>
     );
@@ -89,7 +89,7 @@ export default function ReporteAsistenciaPage() {
               setDocenteId(e.target.value);
               setBusqueda("");
             }}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           >
             <option value="">Seleccionar docente</option>
             {docentes.map((d) => (
@@ -126,26 +126,26 @@ export default function ReporteAsistenciaPage() {
       )}
 
       {!docente ? (
-        <div className="elc-card border-dashed p-10 text-center text-slate-400">
+        <div className="elc-card border-dashed p-10 text-center text-ink-faint">
           Selecciona un docente para ver la lista de sus estudiantes
         </div>
       ) : estudiantes.length === 0 ? (
-        <div className="elc-card border-dashed p-10 text-center text-slate-400">
+        <div className="elc-card border-dashed p-10 text-center text-ink-faint">
           Este docente aún no tiene estudiantes asignados
         </div>
       ) : (
         <div className="elc-card p-6">
-          <header className="mb-4 border-b border-slate-200 pb-3">
+          <header className="mb-4 border-b border-line pb-3">
             <h2 className="font-serif text-xl font-bold text-[#1E3A5F]">{docente.nombre}</h2>
-            {docente.especialidad && <p className="text-sm text-slate-500">{docente.especialidad}</p>}
-            <p className="text-sm text-slate-500">
+            {docente.especialidad && <p className="text-sm text-ink-subtle">{docente.especialidad}</p>}
+            <p className="text-sm text-ink-subtle">
               {estudiantes.length} estudiante{estudiantes.length === 1 ? "" : "s"} asignado
               {estudiantes.length === 1 ? "" : "s"}
             </p>
           </header>
 
           <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left">
+            <thead className="bg-surface-sunken text-left">
               <tr>
                 <th scope="col" className="p-2 text-[#1E3A5F]">#</th>
                 <th scope="col" className="p-2 text-[#1E3A5F]">Nombre</th>
@@ -158,8 +158,8 @@ export default function ReporteAsistenciaPage() {
             </thead>
             <tbody>
               {estudiantes.map((e, i) => (
-                <tr key={e.id} className="border-t border-slate-200">
-                  <td className="p-2 text-slate-400">{i + 1}</td>
+                <tr key={e.id} className="border-t border-line">
+                  <td className="p-2 text-ink-faint">{i + 1}</td>
                   <td className="p-2 font-medium">{e.nombre}</td>
                   <td className="p-2 whitespace-nowrap">{e.numeroMatricula}</td>
                   <td className="p-2">{e.nivel}</td>

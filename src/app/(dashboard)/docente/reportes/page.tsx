@@ -30,19 +30,19 @@ export default function DocenteReportesPage() {
     <main>
       <Link
         href="/docente"
-        className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 transition hover:text-[#1E3A5F] print:hidden"
+        className="inline-flex items-center gap-1 text-xs font-medium text-ink-subtle transition hover:text-[#1E3A5F] print:hidden"
       >
         <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Volver al panel docente
       </Link>
       <h1 className="mt-2 font-serif text-3xl font-bold text-[#1E3A5F]">Reportes</h1>
-      <p className="mt-1 text-sm text-slate-500">
+      <p className="mt-1 text-sm text-ink-subtle">
         Reportes de tus grupos. Todos se pueden imprimir o exportar a CSV desde su propia página.
       </p>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         {reportes.map((r) => (
           <Link key={r.href} href={r.href} className="elc-card p-4 hover:border-[#2E5587]">
-            <p className="font-semibold text-slate-900">{r.nombre}</p>
-            <p className="mt-1 text-sm text-slate-500">{r.descripcion}</p>
+            <p className="font-semibold text-ink">{r.nombre}</p>
+            <p className="mt-1 text-sm text-ink-subtle">{r.descripcion}</p>
           </Link>
         ))}
       </div>

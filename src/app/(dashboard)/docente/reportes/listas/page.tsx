@@ -145,7 +145,7 @@ export default function ReporteListasDocentePage() {
 
   if (loading) {
     return (
-      <main className="flex items-center justify-center gap-2 py-24 text-slate-500">
+      <main className="flex items-center justify-center gap-2 py-24 text-ink-subtle">
         <Loader2 className="h-5 w-5 animate-spin text-[#1E3A5F]" /> Cargando reporte...
       </main>
     );
@@ -167,14 +167,14 @@ export default function ReporteListasDocentePage() {
       <div>
         <Link
           href="/docente/reportes"
-          className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 transition hover:text-[#1E3A5F] print:hidden"
+          className="inline-flex items-center gap-1 text-xs font-medium text-ink-subtle transition hover:text-[#1E3A5F] print:hidden"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Reportes del docente
         </Link>
         <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="font-serif text-3xl font-bold text-[#1E3A5F]">Listas de estudiantes</h1>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-ink-subtle">
               Rol imprimible por grupo con matrícula, edad y contacto del tutor
             </p>
           </div>
@@ -201,7 +201,7 @@ export default function ReporteListasDocentePage() {
           <select
             value={grupoId}
             onChange={(e) => setGrupoId(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-line p-2 text-sm"
           >
             <option value="">Todos mis grupos</option>
             {data.grupos.map((g) => (
@@ -215,17 +215,17 @@ export default function ReporteListasDocentePage() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Grupos</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Grupos</p>
           <p className="mt-1 text-2xl font-black text-[#1E3A5F]">{totales.grupos}</p>
         </div>
         <div className="elc-card p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Estudiantes</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-ink-subtle">Estudiantes</p>
           <p className="mt-1 text-2xl font-black text-[#1E3A5F]">{totales.estudiantes}</p>
         </div>
       </div>
 
       {gruposFiltrados.length === 0 ? (
-        <div className="elc-card border-dashed p-10 text-center text-slate-400">
+        <div className="elc-card border-dashed p-10 text-center text-ink-faint">
           {data.grupos.length === 0
             ? "No tienes grupos activos asignados"
             : "Sin resultados para los filtros seleccionados"}
@@ -234,26 +234,26 @@ export default function ReporteListasDocentePage() {
         <div className="space-y-6">
           {gruposFiltrados.map((g) => (
             <section key={g.id} className="elc-card overflow-hidden">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-sunken px-4 py-3">
                 <div>
                   <h2 className="font-serif text-lg font-bold text-[#1E3A5F]">{g.nombre}</h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-ink-subtle">
                     {NIVEL_LABEL[g.nivel] ?? g.nivel} · {TURNO_LABEL[g.turno] ?? g.turno}
                     {g.docente ? ` · Docente: ${g.docente}` : ""}
                   </p>
                 </div>
-                <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-slate-600">
+                <span className="rounded-full bg-surface-raised px-2.5 py-1 text-xs font-semibold text-ink-muted">
                   {g.estudiantes.length} estudiante{g.estudiantes.length === 1 ? "" : "s"}
                 </span>
               </div>
               {g.estudiantes.length === 0 ? (
-                <p className="p-6 text-center text-sm text-slate-400">
+                <p className="p-6 text-center text-sm text-ink-faint">
                   Sin estudiantes activos en este grupo
                 </p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
-                    <thead className="bg-slate-50 text-left">
+                    <thead className="bg-surface-sunken text-left">
                       <tr>
                         <th scope="col" className="p-2">#</th>
                         <th scope="col" className="p-2">Estudiante</th>
@@ -267,11 +267,11 @@ export default function ReporteListasDocentePage() {
                     </thead>
                     <tbody>
                       {g.estudiantes.map((e, i) => (
-                        <tr key={e.id} className="border-t border-slate-200">
-                          <td className="p-2 text-xs text-slate-400">{i + 1}</td>
+                        <tr key={e.id} className="border-t border-line">
+                          <td className="p-2 text-xs text-ink-faint">{i + 1}</td>
                           <td className="p-2 font-medium">
                             {e.nombre}
-                            <span className="block text-xs text-slate-400">
+                            <span className="block text-xs text-ink-faint">
                               {GENERO_LABEL[e.genero] ?? e.genero} · {formatDate(e.fechaNacimiento)}
                             </span>
                           </td>
@@ -282,7 +282,7 @@ export default function ReporteListasDocentePage() {
                           <td className="p-2 text-xs">{e.telefono ?? "—"}</td>
                           <td className="p-2">
                             {e.tutorNombre}
-                            <span className="block text-xs text-slate-400">{e.tutorParentesco}</span>
+                            <span className="block text-xs text-ink-faint">{e.tutorParentesco}</span>
                           </td>
                           <td className="p-2 text-xs">{e.tutorTelefono}</td>
                           <td className="p-2 text-xs">{e.tutorCorreo ?? "—"}</td>

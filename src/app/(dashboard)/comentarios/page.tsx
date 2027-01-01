@@ -85,7 +85,7 @@ export default function ComentariosAdminPage() {
               No leídos ({noLeidos.length})
             </h2>
             <div className="mt-4 space-y-3">
-              {noLeidos.length === 0 && <p className="py-4 text-sm text-slate-500">No hay comentarios nuevos.</p>}
+              {noLeidos.length === 0 && <p className="py-4 text-sm text-ink-subtle">No hay comentarios nuevos.</p>}
               {noLeidos.map((c) => (
                 <Row key={c.id} item={c} formatDate={formatDateTime} marcarLeido={marcarLeido} eliminar={eliminar} />
               ))}
@@ -93,12 +93,12 @@ export default function ComentariosAdminPage() {
           </div>
 
           <div className="elc-card mt-6 p-5">
-            <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.12em] text-slate-500">
-              <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
+            <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+              <span className="h-2.5 w-2.5 rounded-full bg-surface-stronger" />
               Leídos ({leidos.length})
             </h2>
             <div className="mt-4 space-y-3">
-              {leidos.length === 0 && <p className="py-4 text-sm text-slate-500">No hay comentarios leídos.</p>}
+              {leidos.length === 0 && <p className="py-4 text-sm text-ink-subtle">No hay comentarios leídos.</p>}
               {leidos.map((c) => (
                 <Row key={c.id} item={c} formatDate={formatDateTime} marcarLeido={marcarLeido} eliminar={eliminar} />
               ))}
@@ -117,15 +117,15 @@ function Row({ item, formatDate, marcarLeido, eliminar }: {
   eliminar: (id: string) => void;
 }) {
   return (
-    <div className={`rounded-xl border p-4 shadow-sm ${item.leido ? "border-slate-100 bg-white" : "border-amber-100 bg-amber-50/40"}`}>
+    <div className={`rounded-xl border p-4 shadow-sm ${item.leido ? "border-line-soft bg-surface-raised" : "border-amber-100 bg-amber-50/40"}`}>
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            {item.leido ? <MailOpen className="h-4 w-4 text-slate-400" /> : <Mail className="h-4 w-4 text-amber-600" />}
-            <span className="font-semibold text-slate-900">{item.correo}</span>
-            <span className="ml-auto text-xs text-slate-400">{formatDate(item.createdAt)}</span>
+            {item.leido ? <MailOpen className="h-4 w-4 text-ink-faint" /> : <Mail className="h-4 w-4 text-amber-600" />}
+            <span className="font-semibold text-ink">{item.correo}</span>
+            <span className="ml-auto text-xs text-ink-faint">{formatDate(item.createdAt)}</span>
           </div>
-          <p className="mt-2 text-sm leading-6 text-slate-600">{item.mensaje}</p>
+          <p className="mt-2 text-sm leading-6 text-ink-muted">{item.mensaje}</p>
         </div>
         <div className="flex shrink-0 gap-1">
           {!item.leido && (
